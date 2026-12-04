@@ -1093,6 +1093,19 @@ function init() {
       stack: ["GitLab Orbit", "Duo Agent Platform", "YAML", "Python", "GitLab CI/CD"],
       links: [["open on gitlab", "https://gitlab.com/dwijjoshi14/sentinel-orbit-agent", true], ["view on github", "https://github.com/dwijjoshi14/sentinel-orbit-agent"]],
     },
+    "Clause Check": {
+      kicker: "solo project / javascript / security",
+      intro: "A contract reader for freelancers that has no server to lose the contract in.",
+      body: [
+        "Freelancers get sent contracts they have no way to judge. Searching whether net 60 is normal returns law firm marketing and paid review services, nothing that tells you if the clause in front of you is ordinary or the kind that ends badly.",
+        "The rules came from real complaints in r/freelance and r/Upwork, plus a well known writer's list of clauses he refuses to sign. Thirty one patterns across three severities, each quoting the exact sentence, saying why it matters and offering wording to send back to the client.",
+        "Client contracts are confidential, so there is no backend at all: one static page, all logic in the browser, no accounts, no database, no AI API, no analytics, and a Content Security Policy that stops the page making network requests. The privacy claim is enforced by the browser instead of promised in a document, and you can watch it in dev tools.",
+        "Half the work was the trust layer: privacy policy, terms with liability capped at zero, a plain security page, security.txt, and two Node scripts. One runs 31 rule cases plus nine clean sentences at zero false positives; the other audits every shipped file for network calls, storage, dead links and placeholders.",
+      ],
+      facts: [["patterns", "31"], ["dependencies", "0"], ["network calls", "0"], ["page", "40 KB"]],
+      stack: ["JavaScript", "HTML + CSS", "Content Security Policy", "regex and pattern matching", "Node test harnesses", "GitHub Pages"],
+      links: [["open the tool", "https://dwijjoshi14.github.io/clause-check/", true], ["view on github", "https://github.com/dwijjoshi14/clause-check"]],
+    },
     "Heat Management System": {
       kicker: "coursework / mte301 / arduino",
       intro: "A closed loop thermal controller on an Arduino Uno, built for MTE301.",
@@ -1510,6 +1523,8 @@ function init() {
       return "Sentinel — an Orbit-powered MR blast-radius agent built for the GitLab Transcend Hackathon. One /sentinel command in the MR sidebar triggers it to traverse GitLab Orbit's knowledge graph across 8 node types and post a structured impact brief to the MR in under a minute. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>";
     if (/clearshift|clinical|handoff|health/.test(q))
       return "ClearShift — full-stack shift handoff tool for clinical care teams. Structured form captures what happened, open tasks and urgency flags; one tap generates an AI summary for tired incoming staff. Next.js, Supabase, Claude API, shipped live on Vercel during Mind the Product World Product Day. <a href='https://github.com/dwijjoshi14/ClearShift' target='_blank' rel='noopener'>github →</a>";
+    if (/clause|contract|freelance|legal/.test(q))
+      return "Clause Check — a free contract reader for freelancers. Paste a client contract and it quotes the clauses that usually cause trouble, explains why, and gives wording to send back. One static page, no server, no account, no upload, with a Content Security Policy that blocks network requests entirely. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>";
     if (/rtos|freertos|semaphore|queue|mutex/.test(q))
       return "RTOS Task Scheduler — three FreeRTOS tasks in C11 regulating a first-order thermal plant: SensorTask samples every 200 ms, ControlTask runs a hysteresis fan policy with a 1 s watchdog, DisplayTask renders and exports telemetry. Typed queues, a binary semaphore and a mutex; 77 cases / 494 checks, clean under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github →</a>";
     if (/imu|robotic arm|mpu|gyro|servo/.test(q))
@@ -1521,7 +1536,7 @@ function init() {
     if (/mcu|webmaster|course union/.test(q))
       return "Dwij is sole webmaster for the Mechatronics Course Union at TMU — built tmutron.ca from scratch in vanilla HTML/CSS/JS with a custom HUD aesthetic, cut hosting from $240/yr to $20/yr on GitHub Pages.";
     if (/project|built|github|repo/.test(q))
-      return "Eight projects: RTOS Task Scheduler (closed-loop FreeRTOS control, 494 checks), DC Circuit Analyzer (modified nodal analysis that verifies its own answers), Parallax Research (co-founded research publication), IMU Robotic Arm (3-DOF servo arm, sub-10 ms), ClearShift (clinical handoff, live on Vercel), Sentinel (GitLab Orbit agent), Heat Management System, Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>";
+      return "Ten projects: RTOS Task Scheduler (closed-loop FreeRTOS control, 494 checks), DC Circuit Analyzer (modified nodal analysis that verifies its own answers), Parallax Research (co-founded research publication), IMU Robotic Arm (3-DOF servo arm, sub-10 ms), ClearShift (clinical handoff, live on Vercel), Clause Check (free contract reader for freelancers, 31 rules, nothing uploaded), Sentinel (GitLab Orbit agent), Heat Management System, Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>";
     if (/skill|language|tech|cpp|embedded/.test(q))
       return "C and C++ mainly. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, GPIO, PlatformIO. Control: hysteresis loops, EMA filtering, watchdogs, queues/semaphores/mutexes. Numerical: modified nodal analysis, Gaussian elimination, KVL/KCL. AI: GitLab Orbit, Duo Agent Platform, prompt engineering, Claude API. Web: Next.js, Supabase, TypeScript, Vercel. Tools: Git, GitHub Actions, GitLab CI/CD, Make, sanitizers, GCC static analyzer, Linux, KiCad, MATLAB.";
     if (/experience|work|job|safss|rosalie|leacock|can crops/.test(q))
