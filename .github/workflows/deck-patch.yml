@@ -1,0 +1,22 @@
+name: deck-patch
+on:
+  push:
+    paths:
+      - "tools/patch_*.py"
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: run patches
+        run: |
+          for f in tools/patch_*.py; do echo "running $f"; python3 "$f" .; done
+      - name: commit
+        run: |
+          git config user.name dwijjoshi14
+          git config user.email dwijjoshi14@gmail.com
+          git add -A
+          git diff --cached --quiet || git commit -m "Reorder work deck"
+          git push
