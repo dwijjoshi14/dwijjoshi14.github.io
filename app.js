@@ -1542,7 +1542,7 @@ function init() {
     if (/experience|work|job|safss|rosalie|leacock|can crops/.test(q))
       return "Webmaster at MCU/TMU (Apr 2025–present); web designer at Can Crops (May–Jul 2026); intake worker at SAFSS (May–Jul 2026); administrative assistant at Rosalie Hall — rebuilt data systems, cut report time from 3hr to 45min; senior program assistant at Leacock Foundation; league ambassador at JAM Sports.";
     if (/coop|intern|hire|available|recruit/.test(q))
-      return "Looking for co-op or internship in embedded systems / mechatronics starting January 2027, based in Toronto. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>";
+      return "Looking for co-op or internship in embedded systems / mechatronics for Summer 2027 (May to August), based in Toronto. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>";
     if (/education|school|tmu|degree/.test(q))
       return "BEng Mechatronics Engineering at Toronto Metropolitan University, graduating April 2029, transferred from Computer Engineering. Ontario Scholar.";
     if (/contact|email|reach|linkedin|resume/.test(q))
