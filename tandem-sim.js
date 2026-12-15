@@ -5,9 +5,9 @@
    card with its overlay, and the chat. Nothing in app.js is changed. */
 
 const CARD_TITLE = "TANDEM-SIM";
-const REPO = "https://github.com/dwijjoshi14/newProjectX";
+const REPO = "https://github.com/dwijjoshi14/Tandem-Sim";
 const FIGURE =
-  "https://raw.githubusercontent.com/dwijjoshi14/newProjectX/main/docs/figures/day6_pair.png";
+  "https://raw.githubusercontent.com/dwijjoshi14/Tandem-Sim/main/docs/figures/day6_pair.png";
 
 const STORY = {
   kicker: "digital twin / c11 firmware / c++20 simulation",
@@ -54,7 +54,7 @@ const CHAT = [
   {
     match: /project|built|github|repo/,
     text:
-      "Nine projects. The newest is TANDEM-SIM, a switching level digital twin of a haptic joint with real field oriented control firmware inside it, two joints over one UDP socket and 46 test cases. Then RTOS Task Scheduler (closed loop FreeRTOS control, 494 checks), DC Circuit Analyzer (nodal analysis that checks its own answers), Parallax Research (research publication he co founded), IMU Robotic Arm (3 DOF servo arm, under 10 ms), ClearShift (clinical handoff, live on Vercel), Sentinel (GitLab Orbit agent), Heat Management System and Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>",
+      "Sixteen projects, best first. The lead is TANDEM-SIM, a switching level digital twin of a haptic joint with real field oriented control firmware inside it, two joints over one UDP socket and 46 test cases. Then BLDC Drive (20 kHz FOC in C11), PLC/CAN Motor Rig (CAN, DBC, live replay), FPGA UART/SPI Bridge (Verilog, 438 checks), RTOS Task Scheduler (494 checks), Haptic Joint (CAD, FEA, GD&T), Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>",
   },
 ];
 

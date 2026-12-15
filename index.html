@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dwij Joshi — Mechatronics Engineering</title>
-  <meta name="description" content="Mechatronics Engineering at TMU. I build things at the edge of hardware and software — embedded firmware, real-time control, and the web." />
+  <meta name="description" content="Dwij Joshi — Mechatronics Engineering at TMU. Embedded firmware, motor control, FPGA and control systems. Sixteen builds with their numbers attached. Open to a Summer 2027 internship, May to August." />
   <meta name="theme-color" content="#08070a" />
+  <meta property="og:title" content="Dwij Joshi — Mechatronics Engineering" />
+  <meta property="og:description" content="Embedded firmware, motor control, FPGA and control systems. Sixteen builds, numbers attached." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dwijjoshi14.github.io/" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
@@ -156,6 +160,13 @@
           <a href="https://github.com/dwijjoshi14" target="_blank" rel="noopener" class="link-btn magnetic">github</a>
           <a href="https://linkedin.com/in/dwij-joshi-14-tron" target="_blank" rel="noopener" class="link-btn magnetic">linkedin</a>
         </div>
+        <div class="hero-stats" aria-label="Selected numbers">
+          <span><b>16</b> builds</span>
+          <span><b>20 kHz</b> field-oriented control</span>
+          <span><b>438</b> FPGA simulation checks</span>
+          <span><b>494</b> RTOS checks</span>
+          <span class="hero-open">open to Summer 2027 · May–August</span>
+        </div>
       </div>
 
       <div class="scroll-cue" aria-hidden="true">
@@ -174,7 +185,7 @@
         <div class="work-head">
           <p class="eyebrow"><span class="tick"></span>01 — selected work</p>
           <h2 class="work-title">the <em>work</em></h2>
-          <p class="work-sub">Ten builds across embedded firmware, simulation, analog hardware, research and the web. Scroll — or drag the deck — to deal the next one.</p>
+          <p class="work-sub">Sixteen builds across embedded firmware, motor control, FPGA, mechanical design, simulation, research and the web — best first. Scroll — or drag the deck — to deal the next one.</p>
         </div>
 
         <div class="deck" id="deck">
@@ -189,21 +200,78 @@
                 <p class="card-badge">digital twin · c11 firmware · c++20 simulation · 2026</p>
                 <h3 class="card-name">TANDEM-SIM</h3>
                 <div class="card-shot">
-                  <img src="https://raw.githubusercontent.com/dwijjoshi14/newProjectX/main/docs/figures/day6_pair.png" alt="Two simulated joint angles over one UDP socket, with and without a two port passivity controller, both separating into oscillation" loading="lazy" decoding="async" />
+                  <img src="https://raw.githubusercontent.com/dwijjoshi14/Tandem-Sim/main/docs/figures/day6_pair.png" alt="Two simulated joint angles over one UDP socket, with and without a two port passivity controller, both separating into oscillation" loading="lazy" decoding="async" />
                 </div>
                 <p class="card-desc">A switching level twin of a haptic joint, with real field oriented control firmware running inside it unmodified. A pair of joints talks over a UDP socket and ends 0.696 rad apart from a 2 mrad release at 8 ms of delay. Every number simulated and stamped with its commit.</p>
                 <ul class="card-tags"><li>C11</li><li>field oriented control</li><li>space vector modulation</li><li>one UDP socket</li><li>passivity control</li><li>CMake</li></ul>
                 <div class="card-links">
-                  <a href="https://github.com/dwijjoshi14/newProjectX" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                  <a href="https://github.com/dwijjoshi14/Tandem-Sim" target="_blank" rel="noopener" class="card-link">view on github →</a>
                 </div>
               </div>
             </article>
 
-
-            <article class="deck-card" data-index="0">
+            <article class="deck-card" data-index="1">
               <span class="card-corner tl"><b>02</b><i>♦</i></span>
               <span class="card-corner br"><b>02</b><i>♦</i></span>
               <span class="card-ghost" aria-hidden="true">02</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">motor control · c11 · field-oriented control · 2026</p>
+                <h3 class="card-name">BLDC Drive</h3>
+                <div class="card-shot">
+                  <img src="bldc-drive.png" alt="Simulated speed step to 1000 rpm and load step response through the BLDC drive" loading="lazy" decoding="async" />
+                </div>
+                <p class="card-desc">A 20 kHz field-oriented drive for a small 24 V BLDC motor, written in C11 behind one hardware header that a simulator implements over a plant model. Dead-time compensation cuts simulated current error from 0.0271 A rms to 0.0049 A rms at 2 A, protection latches across five conditions, and 44 test entries pass.</p>
+                <ul class="card-tags"><li>C11</li><li>field oriented control</li><li>space vector modulation</li><li>dead-time compensation</li><li>latched protection</li><li>CMake</li></ul>
+                <div class="card-links">
+                  <a href="https://github.com/dwijjoshi14/bldc-drive" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="2">
+              <span class="card-corner tl"><b>03</b><i>♦</i></span>
+              <span class="card-corner br"><b>03</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">03</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">plc · can bus · test automation · 2026</p>
+                <h3 class="card-name">PLC/CAN Motor Rig</h3>
+                <div class="card-shot">
+                  <img src="plc-can-motor-rig.png" alt="PLC/CAN motor rig replay demo at 2,000 rpm, labelled simulated replay" loading="lazy" decoding="async" />
+                </div>
+                <p class="card-desc">A PLC program, a drive node and an I/O node with a latching emergency stop, talking over seven CAN 2.0A messages at 250 kbit/s with the byte layout in one DBC file. 76 tests and 26 acceptance checks run against the simulator, and the live demo replays simulator frames at 2,000 rpm.</p>
+                <ul class="card-tags"><li>CAN 2.0A</li><li>DBC contract</li><li>IEC 61131-3 structured text</li><li>watchdogs</li><li>acceptance testing</li><li>Python</li></ul>
+                <div class="card-links">
+                  <a href="https://dwijjoshi14.github.io/plc-can-motor-rig/" target="_blank" rel="noopener" class="card-link is-live">open the replay ↗</a>
+                  <a href="https://github.com/dwijjoshi14/plc-can-motor-rig" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="3">
+              <span class="card-corner tl"><b>04</b><i>♦</i></span>
+              <span class="card-corner br"><b>04</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">04</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">fpga · verilog · iCE40 · 2026</p>
+                <h3 class="card-name">FPGA UART/SPI Bridge</h3>
+                <div class="card-shot">
+                  <img src="fpga-uart-spi.svg" alt="Diagram of UART and SPI sharing one four-register bank, with simulation and synthesis numbers" loading="lazy" decoding="async" />
+                </div>
+                <p class="card-desc">A UART and an SPI slave sharing one four-register bank, so a host on either bus sees the same state. 438 self-checking simulation checks pass, and synthesis for iCE40 UP5K uses 300 of 5,280 LUT4 with a 59.82 MHz reported maximum against a 12 MHz constraint.</p>
+                <ul class="card-tags"><li>Verilog-2001</li><li>UART</li><li>SPI</li><li>Icarus Verilog</li><li>Yosys</li><li>nextpnr</li></ul>
+                <div class="card-links">
+                  <a href="https://github.com/dwijjoshi14/fpga-uart-spi" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="4">
+              <span class="card-corner tl"><b>05</b><i>♦</i></span>
+              <span class="card-corner br"><b>05</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">05</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
                 <p class="card-badge">embedded systems · c11 · freertos · 2025 – 2026</p>
@@ -219,10 +287,84 @@
               </div>
             </article>
 
-            <article class="deck-card" data-index="1">
-              <span class="card-corner tl"><b>03</b><i>♦</i></span>
-              <span class="card-corner br"><b>03</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">03</span>
+            <article class="deck-card" data-index="5">
+              <span class="card-corner tl"><b>06</b><i>♦</i></span>
+              <span class="card-corner br"><b>06</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">06</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">mechanical design · freecad · fea · gd&t · 2026</p>
+                <h3 class="card-name">Haptic Joint — CAD, FEA and GD&T</h3>
+                <div class="card-shot">
+                  <img src="haptic-joint.png" alt="Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error" loading="lazy" decoding="async" />
+                </div>
+                <p class="card-desc">The mechanical half of a one degree of freedom haptic joint: five machined parts built by script in FreeCAD, checked with CalculiX FEA, and drawn on six A3 sheets with 77 dimensions measured on the built solid. The 0.200 mm bracket gap holds with zero margin, the first mode sits at 73.37 Hz, and the angle budget does not hold as drawn.</p>
+                <ul class="card-tags"><li>FreeCAD</li><li>CalculiX FEA</li><li>GD&T</li><li>tolerance stack-up</li><li>STEP</li><li>Python</li></ul>
+                <div class="card-links">
+                  <a href="https://github.com/dwijjoshi14/joint-cad-fea" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="6">
+              <span class="card-corner tl"><b>07</b><i>♦</i></span>
+              <span class="card-corner br"><b>07</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">07</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">control modelling · xcos · python · 2026</p>
+                <h3 class="card-name">Tandem Control Model</h3>
+                <div class="card-shot">
+                  <img src="https://raw.githubusercontent.com/dwijjoshi14/tandem-control-model/main/docs/figures/step_response.svg" alt="Simulated 0.2 rad position step response on both gain sets" loading="lazy" decoding="async" />
+                </div>
+                <p class="card-desc">A block-diagram control model of the TANDEM-SIM haptic joint with free tools and no MATLAB licence. A position, velocity and current cascade runs over a rotor-frame plant with the twin’s sample delay, and the Xcos diagram agrees with the Python run to 1.0e-05 rad of position. 68 tests.</p>
+                <ul class="card-tags"><li>Python</li><li>Xcos</li><li>cascade control</li><li>feedforward</li><li>plant modelling</li><li>CI figure checks</li></ul>
+                <div class="card-links">
+                  <a href="https://github.com/dwijjoshi14/tandem-control-model" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="7">
+              <span class="card-corner tl"><b>08</b><i>♦</i></span>
+              <span class="card-corner br"><b>08</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">08</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">machine learning · python · fastapi · 2026</p>
+                <h3 class="card-name">Predictive Maintenance ML</h3>
+                <div class="card-shot">
+                  <img src="https://raw.githubusercontent.com/dwijjoshi14/predictive-maintenance-ml/main/artifacts/precision_recall.png" alt="Precision recall curve for the predictive maintenance model" loading="lazy" decoding="async" />
+                </div>
+                <p class="card-desc">Machine failure prediction from process telemetry, with physics features, a time-ordered split and an alarm threshold chosen from a maintenance cost model instead of a default 0.5. On the held-out test block of a synthetic dataset: average precision 0.773 and ROC AUC 0.952. 46 tests and a live FastAPI demo.</p>
+                <ul class="card-tags"><li>Python</li><li>scikit-learn</li><li>FastAPI</li><li>physics features</li><li>cost-based threshold</li><li>Vercel</li></ul>
+                <div class="card-links">
+                  <a href="https://predictive-maintenance-ml-black.vercel.app" target="_blank" rel="noopener" class="card-link is-live">open the demo ↗</a>
+                  <a href="https://github.com/dwijjoshi14/predictive-maintenance-ml" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="8">
+              <span class="card-corner tl"><b>09</b><i>♦</i></span>
+              <span class="card-corner br"><b>09</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">09</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">in progress · 2026</p>
+                <h3 class="card-name">IMU-Based Robotic Arm</h3>
+                <p class="card-desc">A complementary filter fusing MPU-6050 data over I2C for drift free angle estimation on STM32F103. It drives a gesture controlled servo arm with three axes at under 10 ms latency, tested in simulation before it touches hardware.</p>
+                <ul class="card-tags"><li>C++</li><li>STM32</li><li>FreeRTOS</li><li>MPU-6050</li><li>complementary filter</li><li>PWM</li></ul>
+                <div class="card-links">
+                  <a href="https://github.com/dwijjoshi14/imu-robotic-arm" target="_blank" rel="noopener" class="card-link">view on github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="9">
+              <span class="card-corner tl"><b>10</b><i>♦</i></span>
+              <span class="card-corner br"><b>10</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">10</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
                 <p class="card-badge">tooling · c++17 · 2025 – 2026</p>
@@ -231,17 +373,17 @@
                   <img src="dc-circuit-analyzer.png" alt="DC Circuit Analyzer card showing a Wheatstone bridge with node voltages and passing KCL and power checks" loading="lazy" decoding="async" />
                 </div>
                 <p class="card-desc">A C++17 solver for arbitrary resistor networks. It reads netlists, solves them by modified nodal analysis, then checks its own answer against KCL and a power balance. 153 checks, warnings as errors.</p>
-                <ul class="card-tags"><li>C++17</li><li>MNA</li><li>Gaussian elimination</li><li>KVL/KCL</li><li>netlist parser</li></ul>
+                <ul class="card-tags"><li>C++17</li><li>MNA</li><li>Gaussian elimination</li><li>KVL/KCL</li><li>cascade control</li><li>plant modelling</li><li>Xcos</li><li>FEA</li><li>GD&amp;T</li><li>netlist parser</li></ul>
                 <div class="card-links">
                   <a href="https://github.com/dwijjoshi14/dc-circuit-analyzer" target="_blank" rel="noopener" class="card-link">view on github →</a>
                 </div>
               </div>
             </article>
 
-            <article class="deck-card" data-index="2">
-              <span class="card-corner tl"><b>04</b><i>♦</i></span>
-              <span class="card-corner br"><b>04</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">04</span>
+            <article class="deck-card" data-index="10">
+              <span class="card-corner tl"><b>11</b><i>♦</i></span>
+              <span class="card-corner br"><b>11</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">11</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
                 <p class="card-badge">founder · research publication · 2026 – present</p>
@@ -257,29 +399,13 @@
               </div>
             </article>
 
-            <article class="deck-card" data-index="3">
-              <span class="card-corner tl"><b>05</b><i>♦</i></span>
-              <span class="card-corner br"><b>05</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">05</span>
+            <article class="deck-card" data-index="11">
+              <span class="card-corner tl"><b>12</b><i>♦</i></span>
+              <span class="card-corner br"><b>12</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">12</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
-                <p class="card-badge">in progress · 2026</p>
-                <h3 class="card-name">IMU-Based Robotic Arm</h3>
-                <p class="card-desc">A complementary filter fusing MPU-6050 data over I2C for drift free angle estimation on STM32F103. It drives a gesture controlled servo arm with three axes at under 10 ms latency, tested in simulation before it touches hardware.</p>
-                <ul class="card-tags"><li>C++</li><li>STM32</li><li>FreeRTOS</li><li>MPU-6050</li><li>complementary filter</li><li>PWM</li></ul>
-                <div class="card-links">
-                  <a href="https://github.com/dwijjoshi14/imu-robotic-arm" target="_blank" rel="noopener" class="card-link">view on github →</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="deck-card" data-index="1">
-              <span class="card-corner tl"><b>06</b><i>♦</i></span>
-              <span class="card-corner br"><b>06</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">06</span>
-              <span class="card-sheen" aria-hidden="true"></span>
-              <div class="card-body">
-                <p class="card-badge">hackathon · mind the product world product day · jun 2026</p>
+                <p class="card-badge">hackathon · mind the product world product day</p>
                 <h3 class="card-name">ClearShift</h3>
                 <div class="card-shot">
                   <img src="https://raw.githubusercontent.com/dwijjoshi14/ClearShift/main/screenshot.png" alt="ClearShift app screenshot" loading="lazy" decoding="async" />
@@ -293,10 +419,27 @@
               </div>
             </article>
 
-            <article class="deck-card">
-              <span class="card-corner tl"><b>07</b><i>♦</i></span>
-              <span class="card-corner br"><b>07</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">07</span>
+            <article class="deck-card" data-index="12">
+              <span class="card-corner tl"><b>13</b><i>♦</i></span>
+              <span class="card-corner br"><b>13</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">13</span>
+              <span class="card-sheen" aria-hidden="true"></span>
+              <div class="card-body">
+                <p class="card-badge">hackathon · gitlab transcend · jun 2026</p>
+                <h3 class="card-name">Sentinel</h3>
+                <p class="card-desc">An Orbit powered agent on the GitLab Duo Agent Platform. Type /sentinel and it walks the knowledge graph across five node types, then posts a structured impact brief to the merge request in under a minute.</p>
+                <ul class="card-tags"><li>GitLab Orbit</li><li>Duo Agent Platform</li><li>YAML</li><li>Python</li><li>Prompt Engineering</li><li>GitLab CI/CD</li></ul>
+                <div class="card-links">
+                  <a href="https://gitlab.com/dwijjoshi14/sentinel-orbit-agent" target="_blank" rel="noopener" class="card-link is-live">gitlab ↗</a>
+                  <a href="https://github.com/dwijjoshi14/sentinel-orbit-agent" target="_blank" rel="noopener" class="card-link">github →</a>
+                </div>
+              </div>
+            </article>
+
+            <article class="deck-card" data-index="13">
+              <span class="card-corner tl"><b>14</b><i>♦</i></span>
+              <span class="card-corner br"><b>14</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">14</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
                 <p class="card-badge">solo project · javascript · security · 2026</p>
@@ -310,27 +453,10 @@
               </div>
             </article>
 
-            <article class="deck-card" data-index="1">
-              <span class="card-corner tl"><b>08</b><i>♦</i></span>
-              <span class="card-corner br"><b>08</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">08</span>
-              <span class="card-sheen" aria-hidden="true"></span>
-              <div class="card-body">
-                <p class="card-badge">hackathon · gitlab transcend · jun 2026</p>
-                <h3 class="card-name">Sentinel</h3>
-                <p class="card-desc">An Orbit powered agent on the GitLab Duo Agent Platform. Type /sentinel and it walks the knowledge graph across 8 node types, then posts a structured impact brief to the merge request in under a minute.</p>
-                <ul class="card-tags"><li>GitLab Orbit</li><li>Duo Agent Platform</li><li>YAML</li><li>Python</li><li>Prompt Engineering</li><li>GitLab CI/CD</li></ul>
-                <div class="card-links">
-                  <a href="https://gitlab.com/dwijjoshi14/sentinel-orbit-agent" target="_blank" rel="noopener" class="card-link is-live">gitlab ↗</a>
-                  <a href="https://github.com/dwijjoshi14/sentinel-orbit-agent" target="_blank" rel="noopener" class="card-link">github →</a>
-                </div>
-              </div>
-            </article>
-
-            <article class="deck-card" data-index="4">
-              <span class="card-corner tl"><b>09</b><i>♦</i></span>
-              <span class="card-corner br"><b>09</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">09</span>
+            <article class="deck-card" data-index="14">
+              <span class="card-corner tl"><b>15</b><i>♦</i></span>
+              <span class="card-corner br"><b>15</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">15</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
                 <p class="card-badge">group project · MTE301 · fall 2025</p>
@@ -343,10 +469,10 @@
               </div>
             </article>
 
-            <article class="deck-card" data-index="6">
-              <span class="card-corner tl"><b>10</b><i>♦</i></span>
-              <span class="card-corner br"><b>10</b><i>♦</i></span>
-              <span class="card-ghost" aria-hidden="true">10</span>
+            <article class="deck-card" data-index="15">
+              <span class="card-corner tl"><b>16</b><i>♦</i></span>
+              <span class="card-corner br"><b>16</b><i>♦</i></span>
+              <span class="card-ghost" aria-hidden="true">16</span>
               <span class="card-sheen" aria-hidden="true"></span>
               <div class="card-body">
                 <p class="card-badge">capstone · jun 2024</p>
@@ -362,18 +488,24 @@
 
         <div class="deck-ui">
           <button class="deck-arrow" id="deckPrev" type="button" aria-label="Previous project">←</button>
-          <span class="deck-count"><b id="deckIndex">01</b><i>/</i>10</span>
+          <span class="deck-count"><b id="deckIndex">01</b><i>/</i>16</span>
           <div class="deck-dots" id="deckDots">
             <button type="button" class="is-on" aria-label="Project 1, TANDEM-SIM"></button>
-            <button type="button" class="" aria-label="Project 2, RTOS Task Scheduler"></button>
-            <button type="button" class="" aria-label="Project 3, DC Circuit Analyzer"></button>
-            <button type="button" class="" aria-label="Project 4, Parallax Research"></button>
-            <button type="button" class="" aria-label="Project 5, IMU Robotic Arm"></button>
-            <button type="button" class="" aria-label="Project 6, ClearShift"></button>
-            <button type="button" class="" aria-label="Project 7, Clause Check"></button>
-            <button type="button" class="" aria-label="Project 8, Sentinel"></button>
-            <button type="button" class="" aria-label="Project 9, Heat Management System"></button>
-            <button type="button" class="" aria-label="Project 10, Smart Parking Assistant"></button>
+            <button type="button" class="" aria-label="Project 2, BLDC Drive"></button>
+            <button type="button" class="" aria-label="Project 3, PLC/CAN Motor Rig"></button>
+            <button type="button" class="" aria-label="Project 4, FPGA UART/SPI Bridge"></button>
+            <button type="button" class="" aria-label="Project 5, RTOS Task Scheduler"></button>
+            <button type="button" class="" aria-label="Project 6, Haptic Joint — CAD, FEA and GD&T"></button>
+            <button type="button" class="" aria-label="Project 7, Tandem Control Model"></button>
+            <button type="button" class="" aria-label="Project 8, Predictive Maintenance ML"></button>
+            <button type="button" class="" aria-label="Project 9, IMU-Based Robotic Arm"></button>
+            <button type="button" class="" aria-label="Project 10, DC Circuit Analyzer"></button>
+            <button type="button" class="" aria-label="Project 11, Parallax Research"></button>
+            <button type="button" class="" aria-label="Project 12, ClearShift"></button>
+            <button type="button" class="" aria-label="Project 13, Sentinel"></button>
+            <button type="button" class="" aria-label="Project 14, Clause Check"></button>
+            <button type="button" class="" aria-label="Project 15, Heat Management System"></button>
+            <button type="button" class="" aria-label="Project 16, Smart Parking Assistant"></button>
           </div>
           <button class="deck-arrow" id="deckNext" type="button" aria-label="Next project">→</button>
           <span class="deck-hint">drag · scroll · click to open</span>
@@ -396,8 +528,8 @@
         <h2 class="section-title">who I <em>am</em></h2>
         <div class="cap-copy">
           <p>I'm a <strong>Mechatronics Engineering student at Toronto Metropolitan University</strong>, transferred from Computer Engineering because I kept being more interested in the hardware side of everything. That intersection of electronics, firmware, and physical systems is where I want to live.</p>
-          <p>On the technical side I've been building with <span class="hl">embedded C++ firmware</span>, working with <span class="hl">sensor integration</span>, real-time control loops, FreeRTOS, and writing tests that actually catch things before they break in the real world.</p>
-          <p>Every build leaves with its numbers attached — <span class="hl">494 assertions</span> across the RTOS kernel and control logic, a circuit solver that checks its own <span class="hl">KCL and power balance</span>, <span class="hl">±2°C thermal control</span>, <span class="hl">95% sensor reliability</span>, a joint twin that builds its own control firmware in <span class="hl">8271 bytes</span> against a <span class="hl">16384 byte budget</span> — plus the report that shows how I measured them.</p>
+          <p>On the technical side I've been building <span class="hl">embedded firmware in C and C++</span> — field-oriented motor control, FreeRTOS task systems, an FPGA serial bridge in Verilog, and the plant models and tests that catch things before they break in the real world.</p>
+          <p>Every build leaves with its numbers attached — a <span class="hl">20 kHz current loop</span> whose dead-time compensation cuts simulated error to <span class="hl">0.0049 A rms</span>, <span class="hl">438 FPGA checks</span>, <span class="hl">494 RTOS checks</span>, a joint twin whose firmware builds in <span class="hl">8,271 bytes</span>, and a haptic joint whose <span class="hl">0.200 mm gap holds with zero margin</span> — plus the report that shows where each number came from, and what it cannot tell you.</p>
           <p>Outside of engineering, I've spent a few years doing real work in clinical data management, youth programs, and community operations. I'm not choosy about what kind of problem I'm solving — I just want to solve it well.</p>
         </div>
         <div class="stat-grid">
@@ -412,31 +544,31 @@
       <div class="cap-right">
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">01</span><h3 class="sk-title">languages</h3></div>
-          <ul class="sk-tags"><li>C</li><li>C++</li><li>Python</li><li>Java</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li><li>YAML</li></ul>
+          <ul class="sk-tags"><li>C</li><li>C++</li><li>Python</li><li>Verilog</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li><li>YAML</li></ul>
         </div>
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">02</span><h3 class="sk-title">embedded + hardware</h3></div>
-          <ul class="sk-tags"><li>STM32</li><li>Arduino</li><li>FreeRTOS</li><li>PWM</li><li>FOC</li><li>space vector modulation</li><li>ADC</li><li>UART</li><li>I2C</li><li>SPI</li><li>GPIO</li><li>PMOS driver</li><li>PlatformIO</li></ul>
+          <ul class="sk-tags"><li>STM32</li><li>Arduino</li><li>FreeRTOS</li><li>PWM</li><li>FOC</li><li>space vector modulation</li><li>ADC</li><li>UART</li><li>I2C</li><li>SPI</li><li>GPIO</li><li>PMOS driver</li><li>PlatformIO</li><li>CAN 2.0A</li><li>DBC</li><li>IEC 61131-3 PLC</li><li>iCE40 FPGA</li></ul>
         </div>
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">03</span><h3 class="sk-title">control + numerical</h3></div>
-          <ul class="sk-tags"><li>closed-loop control</li><li>digital twin</li><li>passivity control</li><li>hysteresis</li><li>EMA filtering</li><li>state machines</li><li>watchdog timers</li><li>MNA</li><li>Gaussian elimination</li><li>KVL/KCL</li></ul>
+          <ul class="sk-tags"><li>closed-loop control</li><li>digital twin</li><li>passivity control</li><li>hysteresis</li><li>EMA filtering</li><li>state machines</li><li>watchdog timers</li><li>MNA</li><li>Gaussian elimination</li><li>KVL/KCL</li><li>cascade control</li><li>plant modelling</li><li>Xcos</li><li>FEA</li><li>GD&amp;T</li></ul>
         </div>
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">04</span><h3 class="sk-title">ai + agents</h3></div>
-          <ul class="sk-tags"><li>GitLab Orbit</li><li>Duo Agent Platform</li><li>Prompt Engineering</li><li>Knowledge Graph APIs</li><li>Claude API</li></ul>
+          <ul class="sk-tags"><li>GitLab Orbit</li><li>Duo Agent Platform</li><li>scikit-learn</li><li>FastAPI</li><li>Claude API</li></ul>
         </div>
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">05</span><h3 class="sk-title">tools + platforms</h3></div>
-          <ul class="sk-tags"><li>Git</li><li>GitHub</li><li>GitHub Actions</li><li>GitLab</li><li>GitLab CI/CD</li><li>Make</li><li>CMake</li><li>Ninja</li><li>ASan / TSan / UBSan</li><li>GCC static analyzer</li><li>Linux</li><li>VS Code</li><li>Tinkercad</li><li>MATLAB</li><li>KiCad</li></ul>
+          <ul class="sk-tags"><li>Git</li><li>GitHub</li><li>GitHub Actions</li><li>GitLab</li><li>GitLab CI/CD</li><li>Make</li><li>CMake</li><li>Ninja</li><li>ASan / TSan / UBSan</li><li>GCC static analyzer</li><li>Linux</li><li>VS Code</li><li>Tinkercad</li><li>FreeCAD</li><li>CalculiX</li><li>Yosys</li><li>nextpnr</li><li>Icarus Verilog</li><li>MATLAB</li><li>KiCad</li></ul>
         </div>
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">06</span><h3 class="sk-title">web + fullstack</h3></div>
-          <ul class="sk-tags"><li>Next.js</li><li>Supabase</li><li>HTML/CSS</li><li>Vercel</li><li>Node.js</li></ul>
+          <ul class="sk-tags"><li>Next.js</li><li>Supabase</li><li>HTML/CSS</li><li>Vercel</li><li>Node.js</li><li>Tailwind</li><li>MDX</li><li>Figma</li><li>Canva</li></ul>
         </div>
         <div class="sk-group">
           <div class="sk-head"><span class="sk-num mono">07</span><h3 class="sk-title">testing + qa</h3></div>
-          <ul class="sk-tags"><li>unit testing</li><li>black-box</li><li>white-box</li><li>defect tracking</li><li>V&amp;V</li><li>fault injection</li></ul>
+          <ul class="sk-tags"><li>unit testing</li><li>black-box</li><li>white-box</li><li>defect tracking</li><li>V&amp;V</li><li>fault injection</li><li>acceptance testing</li><li>CI figure checks</li><li>sanitizers</li></ul>
         </div>
       </div>
       </div>
@@ -451,7 +583,7 @@
       <div class="exp-head">
         <p class="eyebrow"><span class="tick"></span>03 — where I've been</p>
         <h2 class="section-title">experi<em>ence</em></h2>
-        <p class="exp-sub">Seven roles, one habit: find the messy process, rebuild it properly. Open a row for the detail.</p>
+        <p class="exp-sub">Eight roles, one habit: find the messy process, rebuild it properly. Open a row for the detail.</p>
       </div>
 
       <div class="tl" id="tl">
@@ -550,6 +682,24 @@
             <li>Rebuilt the Excel-based client tracking system for 50+ users — report generation dropped from ~3 hours to under 45 minutes.</li>
             <li>The updated data-entry protocol was adopted across 3 program teams and improved audit readiness.</li>
             <li>Monthly dashboards for clinical leadership that fed directly into staffing and resource decisions.</li>
+          </ul></div></div>
+        </article>
+
+        <article class="tl-entry">
+          <div class="tl-head">
+            <div class="tl-main">
+              <h3 class="tl-role">Program Leader, Take the LEAD</h3>
+              <p class="tl-org">LiftED Literacy and Leadership · Toronto</p>
+            </div>
+            <div class="tl-meta">
+              <span class="tl-date mono">2026 – present</span>
+              <span class="tl-type mono">part-time</span>
+              <span class="tl-toggle mono">expand</span>
+            </div>
+          </div>
+          <div class="tl-body"><div class="tl-body-inner"><ul>
+            <li>Lead a literacy and leadership program for grades 6–8 students.</li>
+            <li>Students build a Community Action Plan and present it at City Hall.</li>
           </ul></div></div>
         </article>
 

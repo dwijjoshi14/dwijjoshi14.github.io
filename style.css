@@ -1271,3 +1271,9 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
   .hero-top,.hero-foot,.plates{opacity:1!important;transform:none!important}
 }
 
+
+/* ── hero stats strip (2026-12 update) ─────────────────────────── */
+.hero-stats{display:flex;flex-wrap:wrap;gap:.45rem 1.4rem;align-items:center;font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--t2)}
+.hero-stats b{color:var(--red);font-weight:400}
+.hero-stats .hero-open{color:var(--t1);border:1px solid var(--line);padding:.28rem .6rem}
+@media (max-width:900px){.hero-stats{gap:.4rem .9rem;font-size:.66rem}}

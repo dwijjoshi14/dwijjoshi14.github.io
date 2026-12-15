@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+<rect width="1200" height="675" fill="#0c0a0d"/>
+<text x="60" y="80" font-family="monospace" font-size="34" fill="#f4f0ec" font-weight="bold">UART + SPI BRIDGE</text>
+<text x="60" y="120" font-family="monospace" font-size="20" fill="#a49a9b">one four-register bank, two ways in · Verilog-2001 · iCE40 UP5K</text>
+<g font-family="monospace" font-size="24" fill="#f4f0ec" text-anchor="middle">
+<rect x="80" y="220" width="260" height="110" fill="none" stroke="#ff2e2e" stroke-width="3"/><text x="210" y="285">UART</text>
+<rect x="80" y="400" width="260" height="110" fill="none" stroke="#ff2e2e" stroke-width="3"/><text x="210" y="465">SPI SLAVE</text>
+<rect x="520" y="300" width="340" height="150" fill="#1a0d10" stroke="#ff2e2e" stroke-width="3"/>
+<text x="690" y="360">REGISTER BANK</text><text x="690" y="400" font-size="20" fill="#a49a9b">4 registers · one source of truth</text>
+<rect x="980" y="300" width="160" height="150" fill="none" stroke="#f4f0ec" stroke-width="2"/><text x="1060" y="385">HOST</text>
+</g>
+<g stroke="#ff7a6b" stroke-width="3" fill="none">
+<path d="M340 275 H470 V345 H520"/><path d="M340 455 H470 V405 H520"/><path d="M860 375 H980"/>
+</g>
+<text x="60" y="600" font-family="monospace" font-size="22" fill="#ff7a6b">438 simulation checks · 300 of 5,280 LUT4 · 59.82 MHz reported max vs 12 MHz constraint</text>
+</svg>

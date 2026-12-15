@@ -1024,6 +1024,78 @@ function init() {
 
   /* ── project detail overlay: a card opens into its own page ───── */
   const PROJECTS = {
+    "BLDC Drive": {
+      kicker: "motor control / c11 / field oriented control",
+      intro: "A 20 kHz field oriented drive that stops itself so hard that stopping is a second fault.",
+      body: [
+        "The firmware talks to the hardware through one header, hal.h, and a simulator implements that same header over a plant model. The loop the tests exercise on the laptop is the loop that will be flashed.",
+        "Dead time is not a rounding error: at 500 ns and 20 kHz it costs 0.0271 A rms of simulated current error at 2 A, and compensation takes that to 0.0049 A rms. Protection latches across five conditions, and a clear is refused while the condition is still raised.",
+        "The fault stop is a brake in the model: outputs off shorts the phases, a shaft turning at 1000 rpm drives 7.17 A through them, and a second fault latches. Coast, a brake resistor or a controlled ramp down is a decision written down for the board. Every period leaves a 24 byte record, so a trip can be replayed to say exactly when it came.",
+      ],
+      facts: [["current loop", "20 kHz"], ["tests", "44 entries"], ["firmware", "6,732 B"], ["release", "v1.0.0-software"]],
+      stack: ["C11", "field oriented control", "space vector modulation", "dead-time compensation", "latched protection", "CMake"],
+      links: [["view on github", "https://github.com/dwijjoshi14/bldc-drive"]],
+    },
+    "PLC/CAN Motor Rig": {
+      kicker: "plc / can bus / test automation",
+      intro: "A motor rig whose message contract is a DBC file, not a paragraph of prose.",
+      body: [
+        "A PLC program, a drive node and an I/O node with a latching emergency stop talk over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file that the code, the tests and any analyser all read.",
+        "76 tests and 26 acceptance checks run against the simulator, and the same acceptance procedure is what will run on the bench. The live demo replays simulator frames at 2,000 rpm and says so on its face.",
+        "The stop button latches: releasing it does not restart the motor. A CAN frame is not a safety device, so the real build has to break drive enable in hardware — that limit is written in the repo, not discovered later.",
+      ],
+      facts: [["bus", "CAN 2.0A"], ["rate", "250 kbit/s"], ["tests", "76"], ["acceptance", "26 checks"]],
+      stack: ["CAN 2.0A", "DBC", "IEC 61131-3 structured text", "watchdogs", "acceptance testing", "Python"],
+      links: [["open the replay", "https://dwijjoshi14.github.io/plc-can-motor-rig/", true], ["view on github", "https://github.com/dwijjoshi14/plc-can-motor-rig"]],
+    },
+    "FPGA UART/SPI Bridge": {
+      kicker: "fpga / verilog / ice40",
+      intro: "Two serial buses, one register bank, one source of truth.",
+      body: [
+        "A UART and an SPI slave both read and write the same four registers, so a host on either bus sees the same state. That is the peripheral pattern behind sensor bridges, debug ports and bus converters.",
+        "Written in Verilog-2001 and verified with Icarus Verilog: 4 suites, 438 self-checking checks, directed and randomized traffic on both buses and across them.",
+        "Synthesised and placed and routed with Yosys and nextpnr for iCE40 UP5K: 300 of 5,280 LUT4, 9 of 39 IO pins, 59.82 MHz reported maximum against a 12 MHz constraint.",
+      ],
+      facts: [["checks", "438"], ["logic", "300 LUT4"], ["clock", "59.82 MHz max"], ["target", "iCE40 UP5K"]],
+      stack: ["Verilog-2001", "UART", "SPI", "Icarus Verilog", "Yosys", "nextpnr"],
+      links: [["view on github", "https://github.com/dwijjoshi14/fpga-uart-spi"]],
+    },
+    "Haptic Joint — CAD, FEA and GD&T": {
+      kicker: "mechanical design / freecad / fea / gd&t",
+      intro: "My joint holds its tightest gap by exactly nothing.",
+      body: [
+        "Five machined parts for a one degree of freedom haptic joint, built by script headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle.",
+        "The tightest clearance, shaft in bracket foot hole, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm. The angle budget does not hold as drawn, and the report says so.",
+        "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz clear of the loop and the anti-resonance keep-out, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
+      ],
+      facts: [["gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 x A3"]],
+      stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack-up", "STEP", "Python"],
+      links: [["view on github", "https://github.com/dwijjoshi14/joint-cad-fea"]],
+    },
+    "Tandem Control Model": {
+      kicker: "control modelling / xcos / python",
+      intro: "The same joint, modelled a second way, with no MATLAB licence.",
+      body: [
+        "A block diagram control model of the TANDEM-SIM haptic joint built with free tools. The reference plant is checked open loop against the twin's own plant, then written a second time in the rotor frame.",
+        "A position, velocity and current cascade runs over it with the twin's own sample to actuation delay, back EMF and cross coupling feed forward. The Xcos diagram is built from code on both gain sets and agrees with the matching Python run to 1.0e-05 rad of position.",
+        "CI regenerates the figure and fails if the committed file has drifted. 68 tests.",
+      ],
+      facts: [["tests", "68"], ["agreement", "1.0e-05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
+      stack: ["Python", "Xcos", "cascade control", "feedforward", "plant modelling"],
+      links: [["view on github", "https://github.com/dwijjoshi14/tandem-control-model"]],
+    },
+    "Predictive Maintenance ML": {
+      kicker: "machine learning / python / fastapi",
+      intro: "The interesting part is not the classifier. It is everything around it.",
+      body: [
+        "A pipeline that reads process telemetry and raises an alarm before a machine tool fails. The split respects time, the physics features make the model cheap, and the alarm threshold comes from a maintenance cost model rather than a default of 0.5.",
+        "On the held-out test block of a synthetic dataset, average precision is 0.773 against a 0.020 base rate, with ROC AUC 0.952. The chosen threshold trades precision for recall on purpose, and the cost model says why.",
+        "46 tests, CI retrains the model on every push, and the same model is served by a FastAPI endpoint with a page you can use in a browser.",
+      ],
+      facts: [["avg precision", "0.773"], ["ROC AUC", "0.952"], ["tests", "46"], ["dataset", "synthetic"]],
+      stack: ["Python", "scikit-learn", "FastAPI", "physics features", "cost-based threshold", "Vercel"],
+      links: [["open the demo", "https://predictive-maintenance-ml-black.vercel.app", true], ["view on github", "https://github.com/dwijjoshi14/predictive-maintenance-ml"]],
+    },
     "RTOS Task Scheduler": {
       kicker: "embedded systems / c11 / freertos",
       intro: "A temperature controller on three FreeRTOS tasks, built so it cannot quietly trust a sensor that has failed.",
@@ -1086,10 +1158,10 @@ function init() {
       kicker: "hackathon / gitlab / agents",
       intro: "A GitLab agent that answers the question every reviewer actually has: what else does this merge request touch?",
       body: [
-        "Type /sentinel in the merge request sidebar and it walks GitLab Orbit's knowledge graph across eight node types, including files, imports, definitions, pipelines, vulnerabilities and contributors. Then it posts a structured impact brief back to the request in under a minute.",
+        "Type /sentinel in the merge request sidebar and it walks GitLab Orbit's knowledge graph across five node types, including files, imports, definitions, pipelines, vulnerabilities and contributors. Then it posts a structured impact brief back to the request in under a minute.",
         "Built on the Duo Agent Platform for the GitLab Transcend hackathon, with YAML for the agent and Python for the graph traversal. The interesting part was deciding what a blast radius even means for a repository, and which edges are worth following before the brief stops being useful.",
       ],
-      facts: [["command", "/sentinel"], ["node types", "8"], ["response", "under 60 s"], ["event", "GitLab Transcend"]],
+      facts: [["command", "/sentinel"], ["node types", "5"], ["response", "under 60 s"], ["event", "GitLab Transcend"]],
       stack: ["GitLab Orbit", "Duo Agent Platform", "YAML", "Python", "GitLab CI/CD"],
       links: [["open on gitlab", "https://gitlab.com/dwijjoshi14/sentinel-orbit-agent", true], ["view on github", "https://github.com/dwijjoshi14/sentinel-orbit-agent"]],
     },
@@ -1520,7 +1592,7 @@ function init() {
   function respond(text) {
     const q = text.toLowerCase();
     if (/sentinel|orbit|blast.radius|knowledge graph/.test(q))
-      return "Sentinel — an Orbit-powered MR blast-radius agent built for the GitLab Transcend Hackathon. One /sentinel command in the MR sidebar triggers it to traverse GitLab Orbit's knowledge graph across 8 node types and post a structured impact brief to the MR in under a minute. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>";
+      return "Sentinel — an Orbit-powered MR blast-radius agent built for the GitLab Transcend Hackathon. One /sentinel command in the MR sidebar triggers it to traverse GitLab Orbit's knowledge graph across five node types and post a structured impact brief to the MR in under a minute. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>";
     if (/clearshift|clinical|handoff|health/.test(q))
       return "ClearShift — full-stack shift handoff tool for clinical care teams. Structured form captures what happened, open tasks and urgency flags; one tap generates an AI summary for tired incoming staff. Next.js, Supabase, Claude API, shipped live on Vercel during Mind the Product World Product Day. <a href='https://github.com/dwijjoshi14/ClearShift' target='_blank' rel='noopener'>github →</a>";
     if (/clause|contract|freelance|legal/.test(q))
@@ -1536,7 +1608,7 @@ function init() {
     if (/mcu|webmaster|course union/.test(q))
       return "Dwij is sole webmaster for the Mechatronics Course Union at TMU — built tmutron.ca from scratch in vanilla HTML/CSS/JS with a custom HUD aesthetic, cut hosting from $240/yr to $20/yr on GitHub Pages.";
     if (/project|built|github|repo/.test(q))
-      return "Ten projects: RTOS Task Scheduler (closed-loop FreeRTOS control, 494 checks), DC Circuit Analyzer (modified nodal analysis that verifies its own answers), Parallax Research (co-founded research publication), IMU Robotic Arm (3-DOF servo arm, sub-10 ms), ClearShift (clinical handoff, live on Vercel), Clause Check (free contract reader for freelancers, 31 rules, nothing uploaded), Sentinel (GitLab Orbit agent), Heat Management System, Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>";
+      return "Sixteen projects, best first: TANDEM-SIM (switching-level twin with unmodified FOC firmware), BLDC Drive (20 kHz field oriented control in C11, 44 test entries), PLC/CAN Motor Rig (CAN 2.0A, DBC contract, 76 tests, live replay), FPGA UART/SPI Bridge (Verilog, 438 checks, iCE40), RTOS Task Scheduler (closed-loop FreeRTOS control, 494 checks), Haptic Joint (FreeCAD, FEA, GD&T), Tandem Control Model (Xcos + Python, 68 tests), Predictive Maintenance ML (average precision 0.773, live demo), IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System, Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>";
     if (/skill|language|tech|cpp|embedded/.test(q))
       return "C and C++ mainly. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, GPIO, PlatformIO. Control: hysteresis loops, EMA filtering, watchdogs, queues/semaphores/mutexes. Numerical: modified nodal analysis, Gaussian elimination, KVL/KCL. AI: GitLab Orbit, Duo Agent Platform, prompt engineering, Claude API. Web: Next.js, Supabase, TypeScript, Vercel. Tools: Git, GitHub Actions, GitLab CI/CD, Make, sanitizers, GCC static analyzer, Linux, KiCad, MATLAB.";
     if (/experience|work|job|safss|rosalie|leacock|can crops/.test(q))
