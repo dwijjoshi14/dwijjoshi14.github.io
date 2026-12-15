@@ -1280,3 +1280,15 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
 .hero-foot{padding-bottom:4.4rem}
 .scroll-cue{pointer-events:none}
 @media (max-width:900px){.hero-foot{padding-bottom:3.2rem}}
+/* Short laptop viewports: keep deck controls clear of the front card.
+   Append to style.css. At ~863px tall the pinned stage compresses and the
+   arrows/counter/dots row overlays the card's bottom description line;
+   at 1000px tall there is a clear gap, so this only applies below 920px. */
+@media (max-height:920px) and (min-width:901px){
+  .work-stage{padding-top:clamp(3.6rem,8vh,5rem);gap:.6rem}
+  .deck{height:min(29rem,52svh)}
+  .card-shot{height:5.6rem}
+  .card-art{height:4.4rem}
+  .card-desc{font-size:.86rem;line-height:1.5}
+  .deck-ui{margin-top:.35rem}
+}
