@@ -1277,3 +1277,6 @@ body.cursor-on,body.cursor-on a,body.cursor-on button{cursor:none}
 .hero-stats b{color:var(--red);font-weight:400}
 .hero-stats .hero-open{color:var(--t1);border:1px solid var(--line);padding:.28rem .6rem}
 @media (max-width:900px){.hero-stats{gap:.4rem .9rem;font-size:.66rem}}
+.hero-foot{padding-bottom:4.4rem}
+.scroll-cue{pointer-events:none}
+@media (max-width:900px){.hero-foot{padding-bottom:3.2rem}}
