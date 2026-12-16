@@ -1152,7 +1152,7 @@ function init() {
       ],
       facts: [["event", "World Product Day"], ["ship time", "one weekend"], ["database", "Supabase"], ["status", "live"], ["summary", "Claude API"]],
       stack: ["Next.js", "TypeScript", "Supabase", "Claude API", "Vercel"],
-      links: [["live demo", "https://project-ak4dq-pu47a3emu-dwij-joshi-s-projects.vercel.app/", true], ["view on github", "https://github.com/dwijjoshi14/ClearShift"]],
+      links: [["live demo", "https://project-ak4dq.vercel.app/", true], ["view on github", "https://github.com/dwijjoshi14/ClearShift"]],
     },
     "Sentinel": {
       kicker: "hackathon / gitlab / agents",
