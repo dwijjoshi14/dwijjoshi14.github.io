@@ -12,6 +12,46 @@
    settles small behind the closing line.
    ───────────────────────────────────────────────────────────────── */
 
+/* keep the hero UI clear of the arms: mask the scene to the name stage, hold
+   the action buttons on one row on desktop, and hide the chat nudge in the hero */
+(() => {
+  const style = document.createElement("style");
+  style.textContent = `
+.scene-layer.is-hero{
+  clip-path:inset(var(--scene-top,0px) 0 var(--scene-bottom,0px) 0);
+  -webkit-mask-image:linear-gradient(to bottom,transparent var(--scene-top,0px),#000 calc(var(--scene-top,0px) + 14px),#000 calc(100% - var(--scene-bottom,0px) - 18px),transparent calc(100% - var(--scene-bottom,0px)));
+  mask-image:linear-gradient(to bottom,transparent var(--scene-top,0px),#000 calc(var(--scene-top,0px) + 14px),#000 calc(100% - var(--scene-bottom,0px) - 18px),transparent calc(100% - var(--scene-bottom,0px)));
+}
+.hero-actions{flex-wrap:nowrap;flex:0 0 auto}
+.hero-stats{justify-content:flex-end}
+body.is-hero .chat-hint{opacity:0;pointer-events:none}
+@media (max-width:1180px) and (min-width:901px){
+  .hero-foot{gap:1rem}
+  .hero-stats{font-size:.62rem;gap:.4rem .7rem;letter-spacing:.08em}
+  .hero-stats .hero-open{padding:.24rem .5rem}
+}
+@media (max-width:900px){
+  .hero-actions{flex-wrap:wrap}
+  .hero-stats{justify-content:flex-start;gap:.4rem .9rem;font-size:.66rem}
+}
+@media (max-width:640px){
+  .hero-foot{padding-right:3.7rem}
+}
+`;
+  document.head.appendChild(style);
+
+  const sync = () => {
+    const work = document.getElementById("work");
+    const vh = window.innerHeight || 1;
+    const top = work ? work.getBoundingClientRect().top : vh;
+    const p = Math.min(1, Math.max(0, 1 - top / vh));
+    document.body.classList.toggle("is-hero", p < 0.6);
+  };
+  window.addEventListener("scroll", sync, { passive: true });
+  window.addEventListener("resize", sync, { passive: true });
+  sync();
+})();
+
 const canvas = document.getElementById("scene3d");
 
 const canRun =
@@ -315,9 +355,9 @@ async function boot() {
   /* three machines stand under the word and weld up into it, so their
      heads and nozzles land on the letters */
   const CREW = [
-    { x: -0.56, y: -0.44, nx: -0.64, ny: -0.36, size: 0.34, nsize: 0.19, phase: 0.0 },
-    { x: 0.02, y: -0.52, nx: 0.03, ny: -0.43, size: 0.36, nsize: 0.21, phase: 2.4 },
-    { x: 0.58, y: -0.46, nx: 0.66, ny: -0.37, size: 0.34, nsize: 0.19, phase: 4.1 }
+    { x: -0.56, y: -0.27, nx: -0.64, ny: 0.02, size: 0.34, nsize: 0.18, phase: 0.0 },
+    { x: 0.02, y: -0.35, nx: 0.03, ny: -0.03, size: 0.36, nsize: 0.20, phase: 2.4 },
+    { x: 0.58, y: -0.29, nx: 0.66, ny: 0.02, size: 0.34, nsize: 0.18, phase: 4.1 }
   ].map((cfg) => ({ ...cfg, ...buildArm({ dial: false }), fade: 0 }));
 
   CREW.forEach((c) => {
@@ -367,6 +407,7 @@ async function boot() {
     el: document.getElementById(pose.id)
   }));
   const layer = document.getElementById("sceneLayer");
+  const stageEl = document.getElementById("heroIdentity");
   let ghost = false;
 
   /* the arm eases toward whichever section owns the middle of the screen */
@@ -390,6 +431,7 @@ async function boot() {
       ghost = wantsGhost;
       layer?.classList.toggle("is-ghost", ghost);
     }
+    layer?.classList.toggle("is-hero", !ghost);
   }
 
   const cur = { ...POSES[0] };
@@ -511,6 +553,13 @@ async function boot() {
 
     const t = elapsed;
     const inHero = target.id === "hero";
+
+    /* keep the hero arms inside the name stage, clear of the top and footer UI */
+    if (inHero && stageEl && layer) {
+      const r = stageEl.getBoundingClientRect();
+      layer.style.setProperty("--scene-top", Math.max(0, r.top).toFixed(1) + "px");
+      layer.style.setProperty("--scene-bottom", Math.max(0, h - r.bottom).toFixed(1) + "px");
+    }
 
     /* the lead arm keeps working while you read — and in the hero it is
        pointed straight at the word */
