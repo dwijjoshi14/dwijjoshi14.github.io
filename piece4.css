@@ -592,6 +592,9 @@ main { position: relative; z-index: 1; }
 .demo-head span:last-child { color: var(--blue-bright); }
 .viewer-panel .vn-tag { border-color: var(--red-deep); color: var(--red-deep); }
 .viewer-panel .viewer-note { background: var(--paper); color: var(--muted); }
+.demo-panel .viewer-note { background: var(--paper); color: var(--muted); border-top: 2px solid #050817; }
+.demo-panel .viewer-note .vn-tag { border-color: var(--red-deep); color: var(--red-deep); }
+.demo-panel.live-panel .wokwi-figure img { max-height: 520px; }
 .demo-caption { background: var(--paper); color: var(--muted); border-top-color: #050817; }
 .side-card { box-shadow: 4px 4px 0 var(--blue-deep); }
 .story-link { border-color: #050817; }

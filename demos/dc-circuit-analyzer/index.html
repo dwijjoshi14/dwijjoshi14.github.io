@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>DC Circuit Analyzer: the real solver in your browser</title>
+<meta name="description" content="Paste a resistor netlist and solve it with the DC Circuit Analyzer C++17 solver compiled to WebAssembly. Node voltages, KCL residual and power check come from the real tool." />
+<style>
+  :root {
+    --bg: #050817;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.24), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.28), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, textarea { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1180px, 100% - 32px); margin: 0 auto; padding: 22px 0 46px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 34px 0 8px; }
+  .eyebrow { margin: 0 0 12px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(42px, 7.6vw, 90px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 80ch; margin: 18px 0 0; color: var(--muted); font-size: 13.5px; }
+  .lede b { color: var(--ink); }
+  .window {
+    margin-top: 22px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-head #status.is-bad { color: var(--red); }
+  .win-head #status.is-good { color: var(--green); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); }
+  .pane { min-width: 0; padding: 14px; }
+  .pane + .pane { border-left: 1px solid var(--line); }
+  .pane-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .pane-head b { color: var(--gold); font-weight: 500; }
+  textarea {
+    display: block; width: 100%; min-height: 238px; resize: vertical;
+    background: #060a1a; color: #f4efe2; border: 1px solid rgba(134, 170, 255, 0.22);
+    padding: 12px; font-size: 12px; line-height: 1.6; tab-size: 2; white-space: pre; overflow: auto;
+  }
+  textarea::placeholder { color: var(--dim); }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  button {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 9px 11px; text-align: left; text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 10px; cursor: pointer;
+  }
+  button:hover { background: rgba(240, 197, 106, 0.12); }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; margin-top: 10px; width: 100%; text-align: center; }
+  button.primary:hover { background: #f04f60; }
+  #report {
+    margin: 0; padding: 12px; min-height: 300px; max-height: 460px; overflow: auto;
+    background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.22); color: #dbe3f5;
+    font-size: 11.5px; line-height: 1.65; white-space: pre; tab-size: 2;
+  }
+  #report.is-bad { color: #ffc1c8; border-color: rgba(226, 60, 77, 0.6); }
+  .hint { margin: 10px 0 0; color: var(--dim); font-size: 10.5px; line-height: 1.6; }
+  .hint b { color: var(--muted); font-weight: 500; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { border: 1px solid rgba(240, 197, 106, 0.2); background: rgba(10, 16, 38, 0.64); padding: 14px 15px; }
+  .card h2 { margin: 0 0 8px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  .card p { margin: 0; color: var(--muted); font-size: 11.5px; }
+  .card p + p { margin-top: 8px; }
+  .card code { color: var(--gold); font-size: 11px; }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .pane + .pane { border-left: 0; border-top: 1px solid var(--line); }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 24px, 1180px); padding-top: 16px; }
+    .hero { padding-top: 24px; }
+    .pane { padding: 10px; }
+    #report { font-size: 10.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="https://dwijjoshi14.github.io/#/work/dc-circuit-analyzer">← Back to the story</a>
+    <span>[ REAL SOLVER · BROWSER BUILD ]</span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>SC · LIVE RUN</span> C++17 · modified nodal analysis · browser build</p>
+    <h1>DC <span>SOLVER.</span></h1>
+    <p class="lede">Type a resistor netlist and press solve. This page runs the repo's real <b>C++17 solver</b> in your browser, not a rewrite. The MNA code, parser, report and units files compile to WebAssembly, so the node voltages, KCL residual and power check come straight from the same tool the tests cover.</p>
+  </header>
+
+  <section class="window" aria-labelledby="runHeading">
+    <div class="win-head">
+      <span id="runHeading">[ LIVE NETLIST SOLVER · mna.cpp + netlist.cpp + report.cpp ]</span>
+      <span id="status" role="status">Loading solver…</span>
+    </div>
+    <div class="layout">
+      <div class="pane">
+        <p class="pane-head"><span>Netlist input</span><b>Node 0 is ground</b></p>
+        <label for="netlist" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);">Resistor netlist</label>
+        <textarea id="netlist" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Resistor netlist"></textarea>
+        <div class="presets" role="group" aria-label="Example netlists">
+          <button type="button" data-preset="bridge">Wheatstone bridge</button>
+          <button type="button" data-preset="divider">Voltage divider</button>
+          <button type="button" data-preset="bad">Bad netlist</button>
+          <button type="button" data-preset="floating">No ground path</button>
+        </div>
+        <button type="button" class="primary" id="solve">Solve netlist</button>
+        <p class="hint"><b>Syntax:</b> one element per line. <b>V1 1 0 12</b> is a 12 V source with + at node 1. <b>R1 1 2 4k7</b> is a resistor from node 1 to node 2. <b>*</b> starts a comment. Engineering values like 4k7 and 220 ohms work.</p>
+      </div>
+      <div class="pane">
+        <p class="pane-head"><span>Report</span><b id="timing">-</b></p>
+        <pre id="report" tabindex="0" aria-live="polite">Loading the solver…</pre>
+        <p class="hint"><b>Check it yourself:</b> change R5 from 330 to 220 and solve again. The node voltages and KCL residual update from the real solver, and the last two lines always check KCL and the power balance.</p>
+      </div>
+    </div>
+    <div class="win-foot">
+      <span>C++17 · Gaussian elimination with partial pivoting · 153 repo checks</span>
+      <span>Solver in the browser</span>
+    </div>
+  </section>
+
+  <div class="cards">
+    <section class="card">
+      <h2>What is real</h2>
+      <p>The solver files <code>mna.cpp</code>, <code>netlist.cpp</code>, <code>report.cpp</code> and <code>units.cpp</code> are the repo source, compiled with Zig to WebAssembly. A valid netlist is parsed, solved and checked by that exact code.</p>
+      <p>The report text is printed by the same <code>report.cpp</code> function that the command line tool calls.</p>
+    </section>
+    <section class="card">
+      <h2>What is left out</h2>
+      <p>The command line shell and the legacy interactive series and parallel mode in <code>main.cpp</code> are not part of this page. This build covers the netlist path: arbitrary resistor networks with independent voltage sources.</p>
+      <p>Results are direct current only, same as the repo tool.</p>
+    </section>
+    <section class="card">
+      <h2>Files and build</h2>
+      <p>The harness, build script, WASM file and screenshot are in <a href="https://github.com/dwijjoshi14/dc-circuit-analyzer/tree/main/demo">dc-circuit-analyzer/demo</a>. The repo README covers netlist syntax, the solver method and the 153 checks.</p>
+      <p><a href="https://github.com/dwijjoshi14/dc-circuit-analyzer">Open the repo</a> · <a href="https://dwijjoshi14.github.io/#/work/dc-circuit-analyzer">Story page</a></p>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const netlistEl = $("netlist");
+  const reportEl = $("report");
+  const statusEl = $("status");
+  const timingEl = $("timing");
+  const solveBtn = $("solve");
+
+  const PRESETS = {
+    bridge: "* Wheatstone bridge, unbalanced on purpose.\n* The left leg divides 220/1k and the right leg divides 1k/2k2.\n* R5 carries about 0.55 mA across the two midpoints.\nV1 1 0 5\nR1 1 2 220\nR2 2 0 1k\nR3 1 3 1k\nR4 3 0 2k2\nR5 2 3 330\n",
+    divider: "* Voltage divider: 12 V across 1k and 2k.\n* Node 2 should sit at 8 V.\nV1 1 0 12\nR1 1 2 1k\nR2 2 0 2k\n",
+    bad: "* This one has a resistor with both ends on the same node.\nV1 1 0 12\nR1 1 1 1k\nR2 1 0 1k\n",
+    floating: "* Node 4 sits in a section with no path back to ground.\nV1 1 0 5\nR1 1 2 1k\nR2 3 4 1k\n"
+  };
+
+  let ex = null;
+  let timer = 0;
+  let solveCount = 0;
+
+  function setStatus(text, cls) {
+    statusEl.textContent = text;
+    statusEl.classList.remove("is-good", "is-bad");
+    if (cls) statusEl.classList.add(cls);
+  }
+
+  function solve() {
+    if (!ex) return;
+    const text = netlistEl.value;
+    const enc = new TextEncoder().encode(text + "\0");
+    const cap = ex.dc_buf_size();
+    if (enc.length > cap) {
+      reportEl.textContent = "Netlist is too long for the browser buffer (" + enc.length + " bytes, limit " + cap + ").";
+      reportEl.classList.add("is-bad");
+      setStatus("TOO LONG", "is-bad");
+      return;
+    }
+    const ptr = ex.dc_buf();
+    new Uint8Array(ex.memory.buffer, ptr, enc.length).set(enc);
+    const t0 = performance.now();
+    const ok = ex.dc_solve();
+    const dt = performance.now() - t0;
+    const outPtr = ex.dc_result();
+    const len = ex.dc_result_len();
+    const out = new TextDecoder().decode(new Uint8Array(ex.memory.buffer, outPtr, len));
+    solveCount++;
+    reportEl.textContent = out;
+    reportEl.classList.toggle("is-bad", !ok);
+    timingEl.textContent = dt < 0.1 ? "under 0.1 ms" : dt.toFixed(1) + " ms";
+    if (ok) {
+      const passes = (out.match(/\(pass/g) || []).length;
+      setStatus("SOLVED · " + passes + " CHECKS PASSED", "is-good");
+    } else {
+      setStatus("NETLIST ERROR", "is-bad");
+    }
+  }
+
+  function scheduleSolve() {
+    clearTimeout(timer);
+    timer = setTimeout(solve, 260);
+  }
+
+  netlistEl.addEventListener("input", scheduleSolve);
+  solveBtn.addEventListener("click", solve);
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      netlistEl.value = PRESETS[btn.dataset.preset] || "";
+      solve();
+    });
+  });
+  netlistEl.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); solve(); }
+  });
+
+  async function boot() {
+    netlistEl.value = PRESETS.bridge;
+    try {
+      const res = await fetch("solver.wasm");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const bytes = await res.arrayBuffer();
+      const mod = await WebAssembly.compile(bytes);
+      const imports = { wasi_snapshot_preview1: {} };
+      for (const item of WebAssembly.Module.imports(mod)) {
+        if (item.module === "wasi_snapshot_preview1" && !imports.wasi_snapshot_preview1[item.name]) {
+          imports.wasi_snapshot_preview1[item.name] = () => 0;
+        }
+      }
+      const inst = await WebAssembly.instantiate(mod, imports);
+      ex = inst.instance ? inst.instance.exports : inst.exports;
+      setStatus("SOLVER READY");
+      solve();
+    } catch (err) {
+      reportEl.textContent = "The solver build could not be fetched (" + err.message + ").\nOpen the hosted demo at https://dwijjoshi14.github.io/demos/dc-circuit-analyzer/ or serve this folder over HTTP.";
+      reportEl.classList.add("is-bad");
+      setStatus("COULD NOT LOAD", "is-bad");
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

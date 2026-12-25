@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>RTOS Task Scheduler: real control code in your browser</title>
+<meta name="description" content="Runs the RTOS Task Scheduler control logic, EMA filter and thermal plant from the repo as WebAssembly. Watch the fan step through 40, 70 and 100 percent and test a stuck sensor." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.24), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.28), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1180px, 100% - 32px); margin: 0 auto; padding: 22px 0 46px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 34px 0 8px; }
+  .eyebrow { margin: 0 0 12px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(42px, 7.6vw, 90px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 80ch; margin: 18px 0 0; color: var(--muted); font-size: 13.5px; }
+  .lede b { color: var(--ink); }
+  .window {
+    margin-top: 22px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-head #status.is-fault { color: var(--red); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr); }
+  .stage { min-width: 0; padding: 14px; border-right: 1px solid var(--line); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 520; background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18); }
+  @media (max-width: 560px) { canvas { min-height: 300px; } }
+  .readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .readout { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.62); padding: 8px 10px; min-width: 0; }
+  .readout span { display: block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .readout b { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+  .readout b.is-fault { color: var(--red); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
+  .controls { min-width: 0; padding: 16px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .check { display: flex; align-items: flex-start; gap: 9px; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .check input { accent-color: var(--red); margin-top: 2px; }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .buttons .wide { grid-column: 1 / -1; }
+  button {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 10px 12px; text-align: left; text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: 10.5px; cursor: pointer;
+  }
+  button:hover { background: rgba(240, 197, 106, 0.12); }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  button.primary:hover { background: #f04f60; }
+  button:disabled { opacity: 0.45; cursor: default; }
+  .events { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.62); padding: 10px 11px; font-size: 10.5px; line-height: 1.6; }
+  .events h2 { margin: 0 0 6px; font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+  .events ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .events li { color: var(--muted); }
+  .events li.is-fault { color: #ffb3bc; }
+  .events li.is-empty { color: var(--dim); }
+  .note { border-top: 1px dashed rgba(240, 197, 106, 0.24); padding-top: 12px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .note b { color: var(--gold); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { border: 1px solid rgba(240, 197, 106, 0.2); background: rgba(10, 16, 38, 0.64); padding: 14px 15px; }
+  .card h2 { margin: 0 0 8px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  .card p { margin: 0; color: var(--muted); font-size: 11.5px; }
+  .card p + p { margin-top: 8px; }
+  .error { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--red); background: rgba(226, 60, 77, 0.12); color: #ffd7dc; font-size: 12px; }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: 0; border-bottom: 1px solid var(--line); }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 24px, 1180px); padding-top: 16px; }
+    .hero { padding-top: 24px; }
+    .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .readout b { font-size: 14px; }
+    .stage { padding: 10px; }
+    .controls { padding: 13px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="https://dwijjoshi14.github.io/#/work/rtos-task-scheduler">← Back to the story</a>
+    <span>[ REAL CONTROL CODE · BROWSER BUILD ]</span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>SC · LIVE RUN</span> C11 · thermal plant · 200 ms sample period</p>
+    <h1>RTOS <span>LOOP.</span></h1>
+    <p class="lede">This page runs the repo's real control policy, EMA filter and thermal plant in your browser. The switch is <b>fan_next_state</b> and <b>control_policy_check</b> from <b>control_logic.c</b>, the plant in <b>thermal_model.c</b>, and the filter in <b>signal_filter.c</b>, compiled to WebAssembly. It is a model, not captured hardware data.</p>
+  </header>
+
+  <section class="window" aria-labelledby="runHeading">
+    <div class="win-head">
+      <span id="runHeading">[ LIVE CONTROL RUN · control_logic.c + thermal_model.c ]</span>
+      <span id="status" role="status">Loading control code…</span>
+    </div>
+    <div class="layout">
+      <div class="stage">
+        <canvas id="chart" width="900" height="520" role="img" aria-label="Charts of raw and filtered temperature, the three fan thresholds and the fan duty step for the live run"></canvas>
+        <div class="readouts" aria-label="Live values">
+          <div class="readout"><span>Filtered temperature</span><b id="rTemp">25.0 C</b></div>
+          <div class="readout"><span>Fan state</span><b id="rFan">OFF · 0%</b></div>
+          <div class="readout"><span>Raw sensor</span><b id="rRaw">25.0 C</b></div>
+          <div class="readout"><span>Sensor health</span><b id="rFault">OK</b></div>
+          <div class="readout"><span>Peak filtered</span><b id="rPeak">25.0 C</b></div>
+          <div class="readout"><span>Sample and time</span><b id="rTime">0 / 80 · 0.0 s</b></div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:#f0c56a"></i>Filtered temperature</span>
+          <span><i style="background:#86aaff"></i>Raw sensor</span>
+          <span><i style="background:#e23c4d"></i>Fan duty</span>
+          <span><i style="background:rgba(240,197,106,.45)"></i>Workload burst</span>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Controls">
+        <label class="check" for="stuck">
+          <input id="stuck" type="checkbox" />
+          <span>Stuck sensor from sample 12 · tests the health check and fail safe hold</span>
+        </label>
+        <div class="buttons">
+          <button id="play" type="button" class="primary">Pause</button>
+          <button id="step" type="button">+200 ms</button>
+          <button id="finish" type="button">Run all 16 s</button>
+          <button id="reset" type="button">Reset</button>
+        </div>
+        <div class="events" aria-label="Events">
+          <h2>STATE TRANSITIONS</h2>
+          <ol id="log"><li class="is-empty">Waiting for the first sample.</li></ol>
+        </div>
+        <div class="note">
+          <b>What runs:</b> the real C11 decision and plant functions, compiled with Zig to WebAssembly. The browser harness steps one sample every 200 ms. The FreeRTOS task file, queues and POSIX port stay in the repo; the kernel is not part of this browser build. The same seed and constants give the committed 80.8 C peak.
+        </div>
+      </aside>
+    </div>
+    <div class="win-foot">
+      <span>Thresholds 30 / 50 / 75 C · 2 C guard band · EMA 0.35 · burst x6 from 6.0 to 9.5 s</span>
+      <span>Control code in the browser</span>
+    </div>
+  </section>
+
+  <div class="cards">
+    <section class="card">
+      <h2>What is real</h2>
+      <p>The hysteresis policy, sensor plausibility and stuck checks, EMA filter and first order thermal plant are the repo's C files, unchanged. The noise generator uses the same xorshift seed 2026 as <b>sensor_task.c</b>.</p>
+      <p>The fan state, duty and fault flag come straight from the firmware functions.</p>
+    </section>
+    <section class="card">
+      <h2>What the browser build leaves out</h2>
+      <p>The full program runs three FreeRTOS tasks with two queues, a binary semaphore, a mutex and a watchdog over a POSIX port. This page runs the same control logic as a single 200 ms loop so it can live in a browser tab.</p>
+      <p>The repo's <b>make test</b> runs 77 cases and 494 checks under sanitizers.</p>
+    </section>
+    <section class="card">
+      <h2>What to try</h2>
+      <p>Watch the fan step OFF, LOW 40%, HIGH 70% and MAX 100% as the workload burst heats the plant, then step down one state at a time after the burst ends.</p>
+      <p>Tick the stuck sensor box and reset: the health check flags STUCK and the controller holds its last good fan state. Files are in <a href="https://github.com/dwijjoshi14/rtos-task-scheduler/tree/main/demo">rtos-task-scheduler/demo</a>.</p>
+    </section>
+  </div>
+  <div id="error" class="error" hidden></div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("chart");
+  const ctx = canvas.getContext("2d");
+  const statusEl = $("status");
+  const stuckEl = $("stuck"), playBtn = $("play"), stepBtn = $("step"), finishBtn = $("finish"), resetBtn = $("reset");
+  const rTemp = $("rTemp"), rFan = $("rFan"), rRaw = $("rRaw"), rFault = $("rFault"), rPeak = $("rPeak"), rTime = $("rTime");
+  const logEl = $("log");
+
+  const MAX_SAMPLES = 80;
+  const SAMPLE_MS = 200;
+  const HOLD_MS = 160;
+  const FAN_NAMES = ["OFF", "LOW", "HIGH", "MAX"];
+  const DUTIES = [0, 40, 70, 100];
+  const FAULT_NAMES = ["OK", "STUCK", "OUT OF RANGE", "TIMEOUT"];
+
+  let ex = null;
+  let paused = REDUCED;
+  let done = false;
+  let raf = 0;
+  let last = 0;
+  let acc = 0;
+  let samples = [];
+  let peak = 25;
+  let events = [];
+  let lastState = 0;
+  let lastFault = 0;
+
+  function resetRun() {
+    if (!ex) return;
+    const stuck = stuckEl.checked ? 12 : 0;
+    ex.rtos_reset(stuck);
+    samples = [{ t: 0, raw: 25, filt: 25, state: 0, duty: 0, fault: 0 }];
+    peak = 25;
+    events = [];
+    lastState = 0;
+    lastFault = 0;
+    done = false;
+    acc = 0;
+    last = performance.now();
+    playBtn.textContent = paused ? "Run" : "Pause";
+    playBtn.disabled = false;
+    updateUI();
+    draw();
+  }
+
+  function logEvent(text, isFault) {
+    events.push({ text, isFault: !!isFault });
+    if (events.length > 9) events.shift();
+    logEl.innerHTML = events.length
+      ? events.map((e) => '<li' + (e.isFault ? ' class="is-fault"' : '') + '>' + e.text + "</li>").join("")
+      : '<li class="is-empty">No state change yet.</li>';
+  }
+
+  function stepOne() {
+    if (!ex || done) return;
+    ex.rtos_step(1);
+    const seq = ex.rtos_sequence();
+    const state = ex.rtos_fan_state();
+    const duty = ex.rtos_duty();
+    const fault = ex.rtos_fault();
+    const filt = ex.rtos_filtered_c();
+    const raw = ex.rtos_raw_c();
+    const t = ex.rtos_time_ms() / 1000;
+    samples.push({ t, raw, filt, state, duty, fault });
+    if (filt > peak) peak = filt;
+    if (state !== lastState) {
+      logEvent("t=" + t.toFixed(1) + " s · fan " + FAN_NAMES[lastState] + " → " + FAN_NAMES[state] + " · " + duty + "%", false);
+      lastState = state;
+    }
+    if (fault !== lastFault) {
+      if (fault !== 0) logEvent("t=" + t.toFixed(1) + " s · sensor " + FAULT_NAMES[fault] + " · hold fan " + FAN_NAMES[state], true);
+      lastFault = fault;
+    }
+    if (seq >= MAX_SAMPLES) {
+      done = true;
+      paused = true;
+      playBtn.textContent = "Run";
+      playBtn.disabled = true;
+      setStatus();
+      logEvent("t=16.0 s · run complete · peak " + peak.toFixed(1) + " C", false);
+    }
+    updateUI();
+  }
+
+  function setStatus() {
+    if (!ex) return;
+    const fault = ex.rtos_fault();
+    statusEl.classList.toggle("is-fault", fault !== 0);
+    if (done) statusEl.textContent = "RUN COMPLETE · 16.0 s";
+    else if (fault !== 0) statusEl.textContent = (paused ? "PAUSED" : "RUNNING") + " · SENSOR FAULT HELD";
+    else if (paused) statusEl.textContent = "PAUSED · PRESS RUN";
+    else statusEl.textContent = "RUNNING · " + Math.round(ex.rtos_filtered_c()) + " C";
+  }
+
+  function updateUI() {
+    if (!ex) return;
+    const state = ex.rtos_fan_state();
+    const fault = ex.rtos_fault();
+    rTemp.textContent = ex.rtos_filtered_c().toFixed(1) + " C";
+    rFan.textContent = FAN_NAMES[state] + " · " + ex.rtos_duty() + "%";
+    rRaw.textContent = ex.rtos_raw_c().toFixed(1) + " C";
+    rFault.textContent = FAULT_NAMES[fault] || "OK";
+    rFault.classList.toggle("is-fault", fault !== 0);
+    rPeak.textContent = peak.toFixed(1) + " C";
+    rTime.textContent = ex.rtos_sequence() + " / " + MAX_SAMPLES + " · " + (ex.rtos_time_ms() / 1000).toFixed(1) + " s";
+    setStatus();
+  }
+
+  function draw() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 2) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const W = rect.width, H = rect.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#081026");
+    bg.addColorStop(1, "#050817");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    const padL = Math.max(40, W * 0.06), padR = 14, padT = 22;
+    const plotW = W - padL - padR;
+    const plotH = H * 0.6;
+    const dutyY = padT + plotH + 38;
+    const dutyH = H - dutyY - 26;
+    const TMAX = 16, TMIN = 20, TMAX_C = 90;
+    const xTo = (t) => padL + (t / 16) * plotW;
+    const yTo = (temp) => padT + plotH - ((temp - TMIN) / (TMAX_C - TMIN)) * plotH;
+
+    // plot background and border
+    ctx.strokeStyle = "rgba(134,170,255,0.14)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(padL + 0.5, padT + 0.5, plotW - 1, plotH - 1);
+    ctx.strokeRect(padL + 0.5, dutyY + 0.5, plotW - 1, dutyH - 1);
+
+    // burst window
+    ctx.fillStyle = "rgba(240,197,106,0.10)";
+    ctx.fillRect(xTo(6), padT, xTo(9.5) - xTo(6), plotH);
+    ctx.strokeStyle = "rgba(240,197,106,0.35)";
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(xTo(6), padT); ctx.lineTo(xTo(6), padT + plotH);
+    ctx.moveTo(xTo(9.5), padT); ctx.lineTo(xTo(9.5), padT + plotH); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(240,197,106,0.7)";
+    ctx.font = "9px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillText("BURST x6", xTo(6) + 5, padT + 5);
+
+    // temperature ticks
+    ctx.textBaseline = "middle";
+    for (const temp of [20, 30, 50, 75, 90]) {
+      const yy = yTo(temp);
+      ctx.strokeStyle = temp === 30 || temp === 50 || temp === 75 ? "rgba(240,197,106,0.32)" : "rgba(134,170,255,0.11)";
+      if (temp !== 20 && temp !== 90) ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, Math.round(yy) + 0.5); ctx.lineTo(padL + plotW, Math.round(yy) + 0.5); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "rgba(185,194,217,0.7)";
+      ctx.textAlign = "right";
+      ctx.font = "9.5px ui-monospace, monospace";
+      ctx.fillText(temp + " C", padL - 6, yy);
+    }
+    ctx.textAlign = "left";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.fillStyle = "#8491b4";
+    ctx.fillText("TEMPERATURE · C", padL, padT - 11);
+
+    // raw samples and filtered line
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, padT, plotW, plotH); ctx.clip();
+    ctx.fillStyle = "rgba(134,170,255,0.55)";
+    for (const s of samples) {
+      ctx.beginPath();
+      ctx.arc(xTo(s.t), yTo(s.raw), 1.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    if (samples.length > 1) {
+      ctx.strokeStyle = "#f0c56a";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      samples.forEach((s, i) => {
+        const x = xTo(s.t), yy = yTo(Math.max(TMIN, Math.min(TMAX_C, s.filt)));
+        if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      });
+      ctx.stroke();
+      // transition dots
+      let prev = samples[0].state;
+      for (let i = 1; i < samples.length; i++) {
+        if (samples[i].state !== prev) {
+          ctx.fillStyle = "#e23c4d";
+          ctx.beginPath();
+          ctx.arc(xTo(samples[i].t), yTo(Math.max(TMIN, Math.min(TMAX_C, samples[i].filt))), 3.2, 0, Math.PI * 2);
+          ctx.fill();
+          prev = samples[i].state;
+        }
+      }
+    }
+    ctx.restore();
+
+    // x ticks
+    ctx.fillStyle = "rgba(185,194,217,0.62)";
+    ctx.font = "9px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (let t = 0; t <= 16; t += 2) {
+      ctx.fillText(t + " s", xTo(t), padT + plotH + 5);
+    }
+
+    // duty strip
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#8491b4";
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.fillText("FAN DUTY · %", padL, dutyY - 9);
+    const dTo = (d) => dutyY + dutyH - (d / 100) * dutyH;
+    for (const d of [0, 40, 70, 100]) {
+      const yy = dTo(d);
+      ctx.strokeStyle = "rgba(134,170,255,0.10)";
+      ctx.beginPath(); ctx.moveTo(padL, Math.round(yy) + 0.5); ctx.lineTo(padL + plotW, Math.round(yy) + 0.5); ctx.stroke();
+      ctx.fillStyle = "rgba(185,194,217,0.62)";
+      ctx.textAlign = "right";
+      ctx.font = "9px ui-monospace, monospace";
+      ctx.fillText(String(d), padL - 6, yy);
+    }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(padL, dutyY, plotW, dutyH); ctx.clip();
+    ctx.strokeStyle = "#e23c4d";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i < samples.length; i++) {
+      const s = samples[i];
+      const x = xTo(s.t);
+      const yy = dTo(s.duty);
+      if (!started) { ctx.moveTo(x, yy); started = true; }
+      else { ctx.lineTo(x, yy); }
+      if (i + 1 < samples.length) ctx.lineTo(xTo(samples[i + 1].t), yy);
+      else if (s.t < 16) ctx.lineTo(xTo(16), yy);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    if (!ex) {
+      ctx.fillStyle = "rgba(244,239,226,0.8)";
+      ctx.textAlign = "center";
+      ctx.font = "13px ui-monospace, monospace";
+      ctx.fillText("Loading the control code…", W / 2, H / 2);
+    }
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!ex) return;
+    if (paused || done || document.hidden) { last = now; return; }
+    const dt = Math.min(120, now - last);
+    last = now;
+    acc += dt;
+    while (acc >= HOLD_MS && !done) {
+      acc -= HOLD_MS;
+      stepOne();
+    }
+    draw();
+  }
+
+  stuckEl.addEventListener("change", () => { resetRun(); });
+  playBtn.addEventListener("click", () => {
+    if (!ex || done) return;
+    paused = !paused;
+    playBtn.textContent = paused ? "Run" : "Pause";
+    last = performance.now();
+    acc = 0;
+    setStatus();
+  });
+  stepBtn.addEventListener("click", () => {
+    if (!ex || done) return;
+    paused = true;
+    playBtn.textContent = "Run";
+    stepOne();
+    draw();
+  });
+  finishBtn.addEventListener("click", () => {
+    if (!ex) return;
+    paused = true;
+    playBtn.textContent = "Run";
+    while (!done) stepOne();
+    draw();
+  });
+  resetBtn.addEventListener("click", () => {
+    paused = REDUCED;
+    resetRun();
+    last = performance.now();
+    acc = 0;
+  });
+  window.addEventListener("resize", draw);
+
+  async function boot() {
+    try {
+      const res = await fetch("control.wasm");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const bytes = await res.arrayBuffer();
+      const mod = await WebAssembly.compile(bytes);
+      const imports = { wasi_snapshot_preview1: {} };
+      for (const item of WebAssembly.Module.imports(mod)) {
+        if (item.module === "wasi_snapshot_preview1" && !imports.wasi_snapshot_preview1[item.name]) {
+          imports.wasi_snapshot_preview1[item.name] = () => 0;
+        }
+      }
+      const inst = await WebAssembly.instantiate(mod, imports);
+      ex = inst.instance ? inst.instance.exports : inst.exports;
+      resetRun();
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    } catch (err) {
+      statusEl.textContent = "COULD NOT LOAD";
+      statusEl.classList.add("is-fault");
+      const box = $("error");
+      box.hidden = false;
+      box.textContent = "The control build could not be fetched (" + err.message + "). Open the hosted demo at https://dwijjoshi14.github.io/demos/rtos-task-scheduler/ or serve this folder over HTTP.";
+      draw();
+    }
+  }
+
+  draw();
+  boot();
+  window.addEventListener("beforeunload", () => cancelAnimationFrame(raf));
+})();
+</script>
+</body>
+</html>

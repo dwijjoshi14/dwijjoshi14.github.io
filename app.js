@@ -174,7 +174,7 @@ PROJECTS.push({
   limits: "Software-in-the-loop. Coast, brake resistor or controlled ramp-down is a decision written down for the board, not yet measured on hardware.",
   facts: [["current loop", "20 kHz"], ["firmware", "6,732 / 32,768 B"], ["error at 2 A", "0.0271 → 0.0049 A rms"], ["protection", "5 latched faults"], ["tests", "44 entries"], ["bus", "24 V"]],
   stack: ["C11", "field oriented control", "space vector modulation", "dead-time compensation", "latched protection", "CMake"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/bldc-drive" }],
+  links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/bldc-drive/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-drive" }],
   image: { src: "bldc-drive.png", alt: "Simulated speed step to 1000 rpm and load step response through the BLDC drive", cap: "Simulated speed step to 1000 rpm and load step response." },
   demoTag: "three-phase currents",
   demoAlt: "Interactive sketch of three-phase motor currents with dead-time error, comparing compensation on and off",
@@ -273,7 +273,7 @@ PROJECTS.push({
   limits: "Runs on the host through a POSIX layer. The same sources build for an STM32 later; that port is the next step.",
   facts: [["tasks", "3"], ["sample period", "200 ms"], ["checks", "494"], ["cases", "77"], ["peak", "80.8 °C"], ["sanitizers", "ASan · UBSan · TSan"]],
   stack: ["C11", "FreeRTOS", "POSIX threads", "queues and semaphores", "hysteresis control", "EMA filter", "sanitizers", "GitHub Actions"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/rtos-task-scheduler" }],
+  links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/rtos-task-scheduler/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/rtos-task-scheduler" }],
   image: { src: "rtos-thermal-response.png", alt: "Closed-loop thermal response chart: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent", cap: "Recorded response from the repo: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent." },
   demoTag: "hysteresis fan loop",
   demoAlt: "Interactive sketch of a thermal trace with a hysteresis fan controller stepping through 40, 70 and 100 percent duty",
@@ -371,7 +371,7 @@ PROJECTS.push({
     { label: "view on github", href: "https://github.com/dwijjoshi14/predictive-maintenance-ml" },
   ],
   image: { src: "predictive-maintenance.png", alt: "Precision recall curve for the predictive maintenance model", cap: "Committed figure: precision-recall curve for the predictive maintenance model." },
-  demoTag: "cost-based threshold",
+  demoTag: "cost based threshold",
   demoAlt: "Interactive sketch of a precision-recall curve where two cost sliders move the alarm threshold marker",
   demoCaption: "<b>Interactive sketch.</b> Change the cost of a missed failure against a false alarm to move the threshold along a sketch curve. Real model: average precision 0.773, ROC AUC 0.952, base rate 0.020.",
 });
@@ -429,14 +429,14 @@ PROJECTS.push({
     "Each run checks worst KCL residual and source power against resistor dissipation; bad netlists report a line number.",
     "153 checks, warnings as errors, CI on Ubuntu and macOS.",
   ],
-  limits: "Built for DC resistor networks. The live demo on this page solves the bridge in your browser; the real tool is C++17.",
+  limits: "Built for DC resistor networks with resistors and independent voltage sources only. Capacitors, inductors, current sources and dependent sources are out of scope.",
   facts: [["language", "C++17"], ["solver", "nodal analysis"], ["checks", "153"], ["KCL residual", "3.9e-18 A"]],
   stack: ["C++17", "modified nodal analysis", "Gaussian elimination", "netlist parser", "Make", "GitHub Actions"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/dc-circuit-analyzer" }],
+  links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/dc-circuit-analyzer/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/dc-circuit-analyzer" }],
   image: { src: "dc-circuit-analyzer.png", alt: "DC Circuit Analyzer card showing a Wheatstone bridge with node voltages and passing KCL and power checks", cap: "The tool on a Wheatstone bridge: node voltages, KCL and a power balance check." },
-  demoTag: "live bridge solver",
+  demoTag: "bridge solver sketch",
   demoAlt: "Interactive Wheatstone bridge with editable resistors and source voltage, showing solved node voltages and the KCL residual",
-  demoCaption: "<b>This one really solves.</b> It runs modified nodal analysis on the bridge in your browser: edit R1–R5 or Vs and the node voltages, bridge current and KCL residual update. Real tool: C++17, 153 checks, KCL residual 3.9e-18 A.",
+  demoCaption: "<b>Interactive model.</b> Edit R1 to R5 or Vs and this hand drawn sketch solves the bridge. The real C++17 solver runs in the Live demo panel above with the repo's full netlist parser and report; real tool: 153 checks, KCL residual 3.9e-18 A.",
 });
 
 PROJECTS.push({
@@ -563,7 +563,7 @@ PROJECTS.push({
     { label: "open the tool", href: "https://dwijjoshi14.github.io/clause-check/", live: true },
     { label: "view on github", href: "https://github.com/dwijjoshi14/clause-check" },
   ],
-  demoTag: "zero-upload proof",
+  demoTag: "zero upload proof",
   demoAlt: "Interactive sketch of a browser-only contract box with a network request counter that stays at zero",
   demoCaption: "<b>Try it.</b> Type or paste into the box: the outbound counter stays at zero because this page has no backend either. Real Clause Check: 31 patterns, 0 dependencies, 0 network calls, 40 KB, CSP blocks network requests.",
 });
@@ -1858,6 +1858,193 @@ const WOKWI = {
   },
 };
 
+/* ── live demos and real tools ───────────────────────────────────
+   Stories with a real runnable demo get a live panel above the
+   hand drawn model. Browser builds run the repo's own code; the
+   other entries open the real deployed tool or replay. Each entry
+   states what is real and what is simulated.
+──────────────────────────────────────────────────────────────── */
+const LIVEDEMOS = {
+  "bldc-drive": {
+    head: "LIVE DEMO · REAL FIRMWARE IN YOUR BROWSER",
+    tag: "C11 FIRMWARE · WEBASSEMBLY · REAL BUILD",
+    title: "Run the real BLDC firmware",
+    img: "demos/bldc-drive/screenshot.png",
+    alt: "BLDC Drive browser demo with speed and phase current charts, sliders and a trip button",
+    figcap: "Hosted demo running the repo's C11 firmware in the browser at 1000 rpm and 0.02 N m.",
+    lede: "This page runs the repo's real C11 firmware, compiled to WebAssembly with Zig over the simulator hardware layer. Set the target speed and load, watch the speed and phase current charts, switch dead time compensation, and press the overvoltage trip to see the latch stop the outputs.",
+    points: [
+      "Set 1000 rpm and 0.02 N m: the drive reaches the target and holds it.",
+      "Turn dead time compensation off and restart to compare the phase current ripple.",
+      "Press Trip overvoltage: the bus rises to 25 V, the latch trips, and the outputs stay off until you clear and restart.",
+    ],
+    real: "The C11 firmware source, current loop, space vector modulation, dead time compensation, protection and telemetry, compiled unchanged for the browser. Every readout comes from that build.",
+    honest: "The motor and power stage are the repo's simulator plant using average voltage over each period. This is a software model, not a bench measurement. The switching plant is left out of the browser build.",
+    steps: "Open the hosted demo; it starts running at 1000 rpm. The source, harness, build script and WASM file are in the repo demo folder.",
+    runLabel: "Run it in your browser",
+    runHref: "https://dwijjoshi14.github.io/demos/bldc-drive/",
+    filesHref: "https://github.com/dwijjoshi14/bldc-drive/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+  "rtos-task-scheduler": {
+    head: "LIVE DEMO · REAL CONTROL CODE IN YOUR BROWSER",
+    tag: "C11 CONTROL · WEBASSEMBLY · REAL BUILD",
+    title: "Run the real control loop",
+    img: "demos/rtos-task-scheduler/screenshot.png",
+    alt: "RTOS Task Scheduler browser demo with temperature trace, fan duty chart, readouts and state transitions",
+    figcap: "Hosted demo running the repo's control logic and thermal plant: peak 80.8 C and all five fan transitions.",
+    lede: "This page runs the repo's real control policy, EMA filter and thermal plant in the browser. Watch the temperature trace and fan duty step through OFF, LOW, HIGH and MAX, then tick the stuck sensor box to see the health check hold the last good fan state.",
+    points: [
+      "Press Run all 16 s: the peak reaches 80.8 C and the fan steps LOW, HIGH, MAX, HIGH, LOW at the same times as the committed run.",
+      "Tick Stuck sensor from sample 12 and reset: the health check flags STUCK and the fan holds at LOW, 40 percent.",
+      "Press Run or +200 ms to step through the samples by hand.",
+    ],
+    real: "The hysteresis state machine, sensor plausibility and stuck checks, EMA filter, thermal model and seeded noise generator from the repo, compiled to WebAssembly with Zig.",
+    honest: "The browser harness steps one 200 ms sample at a time. The FreeRTOS tasks, queues, semaphore, mutex and POSIX port are not part of the browser build; the same control logic runs as one 200 ms loop here.",
+    steps: "Open the hosted demo and press Run all 16 s, or step one sample at a time with +200 ms. The source, harness, build script and WASM file are in the repo demo folder.",
+    runLabel: "Run it in your browser",
+    runHref: "https://dwijjoshi14.github.io/demos/rtos-task-scheduler/",
+    filesHref: "https://github.com/dwijjoshi14/rtos-task-scheduler/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+  "dc-circuit-analyzer": {
+    head: "LIVE DEMO · REAL SOLVER IN YOUR BROWSER",
+    tag: "C++17 SOLVER · WEBASSEMBLY · REAL BUILD",
+    title: "Solve a netlist with the real solver",
+    img: "demos/dc-circuit-analyzer/screenshot.png",
+    alt: "DC Circuit Analyzer browser demo with a netlist editor and a solver report showing node voltages and passing KCL and power checks",
+    figcap: "Hosted demo running the repo's C++17 solver on the Wheatstone bridge: KCL residual 3.90e-18 A.",
+    lede: "Type or paste a resistor netlist and press Solve netlist. The page runs the repo's real C++17 solver, compiled to WebAssembly with Zig, and prints the report from the same code the command line tool calls.",
+    points: [
+      "The Wheatstone bridge preset gives node voltages 5 V, 3.999 V and 3.817 V and a KCL residual of 3.90e-18 A.",
+      "The Voltage divider preset gives 8 V at node 2; Bad netlist and No ground path show the solver's errors with the line or node named.",
+      "Change R5 from 330 to 220 and press Solve: the report and both checks update from the real solver.",
+    ],
+    real: "The MNA matrix build, Gaussian elimination with partial pivoting, netlist parser, engineering value parser and report writer from src/. The KCL and power checks come from that same code.",
+    honest: "Nothing. The page has no circuit model of its own. The command line shell and the legacy interactive series and parallel mode in main.cpp are left out of the browser build.",
+    steps: "Open the hosted demo, pick a preset or type a netlist, and press Solve netlist. The source, harness, build script and WASM file are in the repo demo folder.",
+    runLabel: "Run it in your browser",
+    runHref: "https://dwijjoshi14.github.io/demos/dc-circuit-analyzer/",
+    filesHref: "https://github.com/dwijjoshi14/dc-circuit-analyzer/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+  "plc-can-motor-rig": {
+    head: "LIVE DEMO · CAN REPLAY",
+    tag: "SIMULATED REPLAY · CAN 2.0A",
+    title: "Open the live replay",
+    img: "plc-can-motor-rig-demo.png",
+    alt: "PLC/CAN motor rig replay page with a motor speed gauge at 1,200 rpm and the PLC program pane",
+    figcap: "Live replay: PLC program driving a drive node over CAN 2.0A, marked SIMULATED REPLAY on its face.",
+    lede: "A browser replay of a simulated bench session: a PLC program drives a drive node over CAN 2.0A at 250 kbit/s. The page is marked SIMULATED REPLAY on its face.",
+    points: [
+      "Watch the speed ramp to 2,000 rpm, then follow the command timeout and heartbeat watchdog bars.",
+      "The PLC program pane shows the latched fault and reset path.",
+    ],
+    real: "The replay runs the repo's PLC state machine, command timeout, heartbeat watchdog and control law over recorded simulator frames in the browser.",
+    honest: "The frames come from the repo simulator, not a physical rig. The repo holds 76 tests and 26 acceptance checks; no hardware capture exists yet.",
+    steps: "Open the replay; it plays on load. The replay source and session data are in the repo demo folder.",
+    runLabel: "Open the live replay",
+    runHref: "https://dwijjoshi14.github.io/plc-can-motor-rig/",
+    filesHref: "https://github.com/dwijjoshi14/plc-can-motor-rig/tree/main/demo",
+    filesLabel: "Replay source on GitHub",
+  },
+  "predictive-maintenance-ml": {
+    head: "LIVE DEMO · DEPLOYED FASTAPI APP",
+    tag: "FASTAPI · LIVE MODEL · VERCEL",
+    title: "Score an observation live",
+    img: "predictive-maintenance-demo.png",
+    alt: "Predictive maintenance live app with process observation inputs and a decision panel showing failure probability",
+    figcap: "Live app: process observation inputs on the left, model decision on the right.",
+    lede: "The real FastAPI app: enter operating values and the deployed model returns a failure probability, the cost based alarm threshold and whether the observation raises an alarm.",
+    points: [
+      "Press Score this observation with the defaults: probability 0.005 percent, no alarm.",
+      "Try a worn tool under load: tool wear 220 and torque 60. The overstrain feature is what those two numbers feed.",
+      "The footer names the model, threshold 0.03, test average precision 0.773 and ROC AUC 0.952.",
+    ],
+    real: "The deployed FastAPI app and model. It returns a failure probability, the cost based alarm threshold and the run or alarm decision from the same model the repo serves.",
+    honest: "The dataset is synthetic, as the page itself says. This is a demonstration of the pipeline, not a validated plant predictor.",
+    steps: "Open the live app and press Score this observation, then change the inputs and score again.",
+    runLabel: "Open the live demo",
+    runHref: "https://predictive-maintenance-ml-black.vercel.app",
+    filesHref: "https://github.com/dwijjoshi14/predictive-maintenance-ml",
+    filesLabel: "Repo on GitHub",
+  },
+  "clearshift": {
+    head: "LIVE DEMO · DEPLOYED APP",
+    tag: "NEXT.JS · SUPABASE · VERCEL",
+    title: "Open the live ClearShift app",
+    img: "screenshot.png",
+    alt: "ClearShift landing page with a sample shift handoff card for the incoming worker",
+    figcap: "The live ClearShift app on Vercel: a sample handoff card with the Needs attention flag.",
+    lede: "The real ClearShift app deployed on Vercel: the landing page, the structured shift handoff form and the sample handoff card for the incoming worker.",
+    points: [
+      "The landing page shows a sample handoff card with the Needs attention flag, what happened and the open items.",
+      "Open End my shift to try the structured handoff flow, or View handoffs to see the saved list.",
+    ],
+    real: "The real ClearShift app deployed on Vercel: the landing page, the structured shift handoff form and the sample handoff card.",
+    honest: "This is the real hackathon build, live on Vercel. It was built in one weekend; treat it as a hackathon build, not a clinical records system.",
+    steps: "Open the live app and try End my shift or View handoffs. Use sample entries only.",
+    runLabel: "Open the live app",
+    runHref: "https://project-ak4dq.vercel.app/",
+    filesHref: "https://github.com/dwijjoshi14/ClearShift",
+    filesLabel: "Repo on GitHub",
+  },
+  "clause-check": {
+    head: "LIVE DEMO · REAL TOOL",
+    tag: "STATIC PAGE · 0 NETWORK CALLS",
+    title: "Open Clause Check live",
+    img: "clause-check-demo.png",
+    alt: "Clause Check live page with the contract box and the before you use it notice",
+    figcap: "The live Clause Check page: paste a contract and it flags wording that commonly causes trouble.",
+    lede: "The real Clause Check page, live on GitHub Pages. Load a sample contract and press Check the contract: it quotes risky clauses, explains why each matters and offers wording to send back.",
+    points: [
+      "Press Load a sample, then Check the contract to see findings across three severities.",
+      "Watch dev tools while you type: the Content Security Policy blocks network requests, so nothing leaves the page.",
+      "The page is free, needs no account and has no backend.",
+    ],
+    real: "The real Clause Check page, live on GitHub Pages: 31 patterns, three severities and the same report and suggested wording the live tool gives.",
+    honest: "Nothing is simulated. The live page has no backend and a Content Security Policy that blocks network requests, so nothing leaves the browser. It is an automated wording check, not legal advice.",
+    steps: "Open the live page, press I understand and want to continue, then Load a sample and Check the contract.",
+    runLabel: "Open Clause Check",
+    runHref: "https://dwijjoshi14.github.io/clause-check/",
+    filesHref: "https://github.com/dwijjoshi14/clause-check",
+    filesLabel: "Repo on GitHub",
+  },
+  "parallax-research": {
+    head: "LIVE SITE · REAL PUBLICATION",
+    tag: "NEXT.JS · SUPABASE · VERCEL",
+    title: "Read the live Parallax site",
+    img: "parallax-research-demo.png",
+    alt: "Parallax Research Group live homepage with the daily morning brief headline and email signup",
+    figcap: "Live site: the Parallax Morning Brief home page with the daily signup.",
+    lede: "The real Parallax Research Group site: the daily morning brief, archive and subscriber signup, built with Next.js, TypeScript and Supabase.",
+    points: [
+      "The home page carries the current brief and the daily signup.",
+      "Use Archive to read past editions; the brief stays readable after the morning it went out.",
+    ],
+    real: "The live Parallax Research Group site: the daily morning brief, archive, about page and subscriber signup.",
+    honest: "Nothing is simulated. This is the production publication; no simulator is involved or needed for a research site.",
+    steps: "Open parallaxresearchgroup.ca.",
+    runLabel: "Open the live site",
+    runHref: "https://www.parallaxresearchgroup.ca",
+    filesHref: "https://github.com/dwijjoshi14/parallax-research",
+    filesLabel: "Repo on GitHub",
+  },
+};
+
+const MODELWHY = {
+  "rtos-task-scheduler": "The compiled control code runs in the Live demo panel above. This sketch stays because it shows the fan steps and the hysteresis band at a glance.",
+  "dc-circuit-analyzer": "The compiled C++17 solver runs in the Live demo panel above. This sketch stays as a quick visual of the bridge; the real answer is in the report above.",
+  "predictive-maintenance-ml": "The deployed model runs in the Live demo panel above. This sketch stays because it shows how the two costs move the alarm threshold.",
+  "parallax-research": "The live publication is linked in the Live demo panel above. This field sketch stays because it is a playful picture of the name, not the site.",
+  "clearshift": "The live app is linked in the Live demo panel above. This card sketch stays because it isolates the urgency flag from the full app.",
+  "clause-check": "The live tool is linked in the Live demo panel above. This sketch stays as a small illustration of the zero upload promise, enforced by the live page's Content Security Policy.",
+  "fpga-uart-spi": "The real bridge is Verilog verified in Icarus Verilog and synthesised for iCE40 UP5K, which needs a desktop toolchain rather than a browser. This hand drawn sketch shows why one shared register bank matters; the 438 checks and synthesis numbers come from the repo.",
+  "tandem-control-model": "The real model is Python and Xcos, which need a desktop install. This block diagram sketch is a hand drawn map of the same cascade; the committed step response above and the 68 tests come from the repo.",
+  "sentinel": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
+  "smart-parking-assistant": "No public repo, pin map or parts list exists for this first year capstone, so there is no circuit to build honestly. This sketch uses only the reported numbers: 95 percent accuracy from 5 to 100 cm and a loop under 50 ms.",
+};
+
 const VIEWERS = {
   "tandem-sim": {
     key: "tandem", tag: "TANDEM-SIM", title: "TANDEM-SIM:",
@@ -1873,7 +2060,7 @@ const VIEWERS = {
     fallback: "A 20 kHz dq field-oriented drive runs on the repo's motor constants: R 0.35 Ω, L 0.35 mH, Kt = Ke 0.043, J 1.2e-5 kg m², 4 pole pairs, 19.5 V bus, 5 A limit. Sliders set speed setpoint and load torque. Dead-time compensation cuts the ripple in this model.",
     fallbackShort: "20 kHz FOC on repo motor constants: R 0.35 Ω, L 0.35 mH, 4 pole pairs, 19.5 V bus.",
     noteTag: "Documented model",
-    note: "Runs on a documented dq motor model with the repo's motor.json constants. The repo has software-in-the-loop results only (dead-time error at 2 A: 0.0271 to 0.0049 A rms, 1000 rpm step, 0.02 N m load step, 44 tests). No bench data.",
+    note: "The compiled firmware runs in the Live demo panel above. This viewer stays because it shows the dq currents and the dead time effect as a clean teaching picture. It runs on a documented dq motor model with the repo's motor.json constants. The repo has software in the loop results only (dead time error at 2 A: 0.0271 to 0.0049 A rms, 1000 rpm step, 0.02 N m load step, 44 tests). No bench data.",
   },
   "plc-can-motor-rig": {
     key: "plc", tag: "PLC · CAN", title: "PLC/CAN Motor Rig:",
@@ -1881,7 +2068,7 @@ const VIEWERS = {
     fallback: "A PLC drives a motor over CAN at 250 kbit/s with the seven DBC messages: speed command 0x100 every 100 ms, drive status 0x180, E-stop 0x020, fault reset 0x101, heartbeat 0x010. Cut the bus and the drive latches fault 3 after a 1.0 s command timeout. E-stop latches fault 4, and releasing it does not restart the motor: hold Reset for 0.5 s, then Start.",
     fallbackShort: "Seven CAN frames at 250 kbit/s, E-stop latch, 1.0 s timeout, 0.5 s reset hold.",
     noteTag: "Documented model",
-    note: "Runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo yet.",
+    note: "The live replay sits in the Live demo panel above. This viewer stays because it slows the CAN frame flow down enough to read each message, and it runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo yet.",
   },
   "joint-cad-fea": {
     key: "haptic", tag: "3D · CAD", title: "Haptic Joint, 3D:",
@@ -1949,10 +2136,37 @@ function wokwiPanelHTML(slug) {
     "</section>"
   );
 }
+function liveDemoPanelHTML(slug) {
+  const d = LIVEDEMOS[slug];
+  if (!d) return "";
+  return (
+    '<section class="demo-panel wokwi-panel live-panel" aria-label="Live demo">' +
+      '<div class="demo-head mono"><span>' + esc(d.head || "LIVE DEMO") + "</span><span>" + esc(d.tag) + "</span></div>" +
+      '<figure class="wokwi-figure">' +
+        '<img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" loading="lazy" decoding="async" />' +
+        '<figcaption>' + esc(d.figcap) + "</figcaption>" +
+      "</figure>" +
+      '<div class="wokwi-copy">' +
+        '<h3 class="wokwi-title">' + esc(d.title) + "</h3>" +
+        "<p>" + esc(d.lede) + "</p>" +
+        '<ul class="wokwi-points">' + d.points.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+        '<div class="wokwi-actions">' +
+          '<a class="story-link is-live" href="' + esc(d.runHref) + '" target="_blank" rel="noopener">' + esc(d.runLabel) + ' <span aria-hidden="true">↗</span></a>' +
+          '<a class="story-link" href="' + esc(d.filesHref) + '" target="_blank" rel="noopener">' + esc(d.filesLabel || "Repo on GitHub") + ' <span aria-hidden="true">↗</span></a>' +
+        "</div>" +
+      "</div>" +
+      '<div class="wokwi-notes">' +
+        '<p><span class="vn-tag">What is real</span>' + esc(d.real) + "</p>" +
+        '<p><span class="vn-tag">What is simulated</span>' + esc(d.honest) + "</p>" +
+        '<p><span class="vn-tag">How to run</span>' + esc(d.steps) + "</p>" +
+      "</div>" +
+    "</section>"
+  );
+}
 function viewerPanelHTML(p, v, catLabel) {
   return (
     '<section class="demo-panel viewer-panel" data-viewer="' + v.key + '" data-mode="full" aria-label="Interactive viewer">' +
-      '<div class="demo-head mono"><span>' + (v.panelLabel || "LIVE VIEWER") + " · " + esc(v.tag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
+      '<div class="demo-head mono"><span>' + (v.panelLabel || "INTERACTIVE MODEL") + " · " + esc(v.tag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
       '<div class="demo-canvas viewer-stage">' +
         '<canvas role="img" aria-label="' + esc(v.alt) + '"></canvas>' +
         '<p class="viewer-fallback"><b>' + esc(v.title) + "</b> " + esc(v.fallback) + ' <span class="vf-status">Loading the interactive viewer…</span></p>' +
@@ -2107,7 +2321,7 @@ function showcaseWindowHTML(p) {
   const v = VIEWERS[p.slug];
   const w = WOKWI[p.slug];
   const ext = p.links.find((l) => l.live);
-  const kind = v ? "INTERACTIVE MODEL" : "LIVE SKETCH";
+  const kind = LIVEDEMOS[p.slug] ? "LIVE DEMO IN STORY" : "INTERACTIVE MODEL";
   const tech = p.stack.slice(0, 5).map((s) => "<li>" + esc(s) + "</li>").join("");
   const fact = p.facts[0] ? p.facts[0][0].toUpperCase() + " · " + p.facts[0][1] : "";
   return (
@@ -2243,13 +2457,16 @@ function storyHTML(p, i) {
   const catLabel = p.cats.map((c) => CATS[c].label).join(" · ");
   const v = VIEWERS[p.slug];
   const wokwiPanel = wokwiPanelHTML(p.slug);
+  const livePanel = liveDemoPanelHTML(p.slug);
+  const why = MODELWHY[p.slug];
   const demoPanel = v
     ? viewerPanelHTML(p, v, catLabel)
-    : '<section class="demo-panel" aria-label="Interactive demo">' +
-        '<div class="demo-head mono"><span>LIVE DEMO · ' + esc(p.demoTag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
+    : '<section class="demo-panel" aria-label="Interactive model">' +
+        '<div class="demo-head mono"><span>INTERACTIVE MODEL · ' + esc(p.demoTag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
         '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
         '<div class="demo-controls" id="storyControls"></div>' +
         '<p class="demo-caption">' + p.demoCaption + "</p>" +
+        (why ? '<p class="viewer-note demo-why"><span class="vn-tag">Why this model</span>' + esc(why) + "</p>" : "") +
       "</section>";
   return (
     '<header class="story-head">' +
@@ -2260,6 +2477,7 @@ function storyHTML(p, i) {
     '<div class="story-layout">' +
       '<div class="story-main">' +
         wokwiPanel +
+        livePanel +
         demoPanel +
         (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
         '<section class="story-sec"><h3>Problem</h3><p>' + esc(p.problem) + "</p></section>" +

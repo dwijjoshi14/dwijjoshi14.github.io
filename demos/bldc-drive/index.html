@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>BLDC Drive: real firmware in your browser</title>
+<meta name="description" content="Runs the BLDC Drive C11 firmware and simulator HAL as WebAssembly in the browser. Change speed and load, toggle dead time compensation, and trip an overvoltage fault." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --panel-2: #0d1533;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.24), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.28), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1180px, 100% - 32px); margin: 0 auto; padding: 22px 0 46px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 34px 0 8px; }
+  .eyebrow { margin: 0 0 12px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(46px, 8vw, 96px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 78ch; margin: 18px 0 0; color: var(--muted); font-size: 13.5px; }
+  .lede b { color: var(--ink); }
+  .window {
+    margin-top: 22px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-head #status.is-fault { color: var(--red); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(260px, 0.85fr); }
+  .stage { min-width: 0; padding: 14px; border-right: 1px solid var(--line); }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 900 / 500; background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18); }
+  @media (max-width: 560px) { canvas { min-height: 320px; } }
+  .readouts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .readout { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.62); padding: 8px 10px; min-width: 0; }
+  .readout span { display: block; font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .readout b { display: block; margin-top: 3px; font-size: 15px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+  .readout b.is-fault { color: var(--red); }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
+  .controls { min-width: 0; padding: 16px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .ctl { display: block; }
+  .ctl-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+  .ctl-head b { color: var(--gold); font-weight: 500; letter-spacing: 0.04em; font-size: 12px; }
+  input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--red); }
+  .check { display: flex; align-items: flex-start; gap: 9px; font-size: 11px; color: var(--muted); cursor: pointer; }
+  .check input { accent-color: var(--red); margin-top: 2px; }
+  .buttons { display: grid; gap: 8px; }
+  button {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 10px 12px; text-align: left; text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: 10.5px; cursor: pointer;
+  }
+  button:hover { background: rgba(240, 197, 106, 0.12); }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  button.primary:hover { background: #f04f60; }
+  .note { border-top: 1px dashed rgba(240, 197, 106, 0.24); padding-top: 12px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .note b { color: var(--gold); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+  .card { border: 1px solid rgba(240, 197, 106, 0.2); background: rgba(10, 16, 38, 0.64); padding: 14px 15px; }
+  .card h2 { margin: 0 0 8px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  .card p { margin: 0; color: var(--muted); font-size: 11.5px; }
+  .card p + p { margin-top: 8px; }
+  .error { margin-top: 14px; padding: 12px 14px; border: 1px solid var(--red); background: rgba(226, 60, 77, 0.12); color: #ffd7dc; font-size: 12px; }
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: 0; border-bottom: 1px solid var(--line); }
+    .cards { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 24px, 1180px); padding-top: 16px; }
+    .hero { padding-top: 24px; }
+    .readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .readout b { font-size: 14px; }
+    .stage { padding: 10px; }
+    .controls { padding: 13px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="https://dwijjoshi14.github.io/#/work/bldc-drive">← Back to the story</a>
+    <span>[ REAL FIRMWARE · BROWSER BUILD ]</span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>SC · LIVE RUN</span> C11 · 20 kHz current loop · browser build</p>
+    <h1>BLDC <span>DRIVE.</span></h1>
+    <p class="lede">This page runs the repo's real C11 firmware in your browser. The switch is the same <b>firmware/drive.c</b>, current loop, space vector modulation, dead time compensation and protection, compiled to WebAssembly over <b>sim/hal_sim.c</b>. It is a software model, not a bench measurement.</p>
+  </header>
+
+  <section class="window" aria-labelledby="runHeading">
+    <div class="win-head">
+      <span id="runHeading">[ LIVE FIRMWARE RUN · drive.c + sim/hal_sim.c ]</span>
+      <span id="status" role="status">Loading firmware…</span>
+    </div>
+    <div class="layout">
+      <div class="stage">
+        <canvas id="chart" width="900" height="500" role="img" aria-label="Charts of motor speed and three phase currents from the live firmware run"></canvas>
+        <div class="readouts" aria-label="Live values">
+          <div class="readout"><span>Speed</span><b id="rSpeed">0 rpm</b></div>
+          <div class="readout"><span>Target</span><b id="rTarget">1000 rpm</b></div>
+          <div class="readout"><span>q axis demand</span><b id="rIq">0.00 A</b></div>
+          <div class="readout"><span>Peak phase current</span><b id="rPeak">0.00 A</b></div>
+          <div class="readout"><span>DC bus</span><b id="rVbus">19.50 V</b></div>
+          <div class="readout"><span>Mode and latch</span><b id="rMode">LOADING</b></div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="background:#e23c4d"></i>Speed</span>
+          <span><i style="background:#f0c56a"></i>Target</span>
+          <span><i style="background:#e23c4d"></i>Phase A</span>
+          <span><i style="background:#86aaff"></i>Phase B</span>
+          <span><i style="background:#f0c56a"></i>Phase C</span>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Controls">
+        <label class="ctl" for="target">
+          <span class="ctl-head"><span>Target speed</span><b id="targetOut">1000 rpm</b></span>
+          <input id="target" type="range" min="0" max="2000" step="50" value="1000" />
+        </label>
+        <label class="ctl" for="load">
+          <span class="ctl-head"><span>Load torque</span><b id="loadOut">0.020 N m</b></span>
+          <input id="load" type="range" min="0" max="0.06" step="0.005" value="0.02" />
+        </label>
+        <label class="check" for="comp">
+          <input id="comp" type="checkbox" checked />
+          <span>Dead time compensation · 500 ns dead time from the repo parameters</span>
+        </label>
+        <div class="buttons">
+          <button id="trip" type="button">Trip overvoltage · set bus to 25 V</button>
+          <button id="restart" type="button" class="primary">Clear the latch and restart</button>
+          <button id="pause" type="button">Pause</button>
+        </div>
+        <div class="note">
+          <b>What runs:</b> the real firmware files plus the repo's simulator HAL, compiled with Zig to WebAssembly. The plant uses average voltage modulation with 500 ns dead time and the motor constants in <b>params/motor.json</b>. The switching plant and the full capture tool are in the repo.
+        </div>
+      </aside>
+    </div>
+    <div class="win-foot">
+      <span>20 kHz current loop · 2 kHz speed loop · 4 pole pairs · 19.5 V bus</span>
+      <span>Firmware in the browser</span>
+    </div>
+  </section>
+
+  <div class="cards">
+    <section class="card">
+      <h2>What is real</h2>
+      <p>The firmware source in <b>firmware/</b> is unchanged. The same C files that build for the target run here, with the simulator HAL implementing the hardware calls. The 25 V trip latches in <b>protect.c</b>; a clear is refused while the condition is still raised.</p>
+      <p>The simulator is a model. It does not claim bench measurements.</p>
+    </section>
+    <section class="card">
+      <h2>What to try</h2>
+      <p>Set 1000 rpm and 0.020 N m. The drive reaches the target and holds it after the load step. Turn dead time compensation off and restart to compare the current trace.</p>
+      <p>Press the overvoltage button: the bus rises to 25 V, the latch trips, and the outputs turn off. Press clear and restart to bring the bus back to 19.5 V and start again.</p>
+    </section>
+    <section class="card">
+      <h2>Files and build</h2>
+      <p>The harness, build script, WASM file and screenshot are in the repo at <a href="https://github.com/dwijjoshi14/bldc-drive/tree/main/demo">bldc-drive/demo</a>. The firmware README has the full software in the loop results and limits.</p>
+      <p><a href="https://github.com/dwijjoshi14/bldc-drive">Open the repo</a> · <a href="https://dwijjoshi14.github.io/#/work/bldc-drive">Story page</a></p>
+    </section>
+  </div>
+  <div id="error" class="error" hidden></div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("chart");
+  const ctx = canvas.getContext("2d");
+  const statusEl = $("status");
+  const targetEl = $("target"), loadEl = $("load"), compEl = $("comp");
+  const targetOut = $("targetOut"), loadOut = $("loadOut");
+  const pauseBtn = $("pause"), tripBtn = $("trip"), restartBtn = $("restart");
+  const rSpeed = $("rSpeed"), rTarget = $("rTarget"), rIq = $("rIq"), rPeak = $("rPeak"), rVbus = $("rVbus"), rMode = $("rMode");
+
+  const PERIODS_PER_FRAME = 40;
+  const SPEED_WINDOW = 260;
+  const CURRENT_WINDOW = 420;
+  const FAULT_NAMES = ["overcurrent", "overvoltage", "undervoltage", "overtemperature", "stall"];
+  const MODE_NAMES = ["IDLE", "RUNNING", "FAULT"];
+
+  let ex = null;
+  let paused = REDUCED;
+  let raf = 0;
+  let simTimeMs = 0;
+  let speedHist = [];
+  let currentHist = [];
+  let lastReadout = 0;
+
+  function faultText(mask) {
+    if (!mask) return "none";
+    const out = [];
+    for (let i = 0; i < FAULT_NAMES.length; i++) if (mask & (1 << i)) out.push(FAULT_NAMES[i]);
+    return out.join(" + ");
+  }
+
+  function fmt(v, n) {
+    return Number.isFinite(v) ? v.toFixed(n) : "0";
+  }
+
+  function setStatus(mode) {
+    if (!ex) return;
+    const fault = ex.bldc_fault();
+    if (mode === 2) {
+      statusEl.textContent = "FAULT LATCHED · " + faultText(fault).toUpperCase();
+      statusEl.classList.add("is-fault");
+      rMode.classList.add("is-fault");
+      rMode.textContent = "FAULT · " + faultText(fault);
+    } else {
+      statusEl.textContent = paused ? "PAUSED" : mode === 1 ? "RUNNING" : "IDLE";
+      statusEl.classList.remove("is-fault");
+      rMode.classList.remove("is-fault");
+      rMode.textContent = MODE_NAMES[mode] + " · latch " + (fault ? faultText(fault) : "clear");
+    }
+  }
+
+  function updateReadouts() {
+    if (!ex) return;
+    const ia = ex.bldc_ia(), ib = ex.bldc_ib(), ic = ex.bldc_ic();
+    const peak = Math.max(Math.abs(ia), Math.abs(ib), Math.abs(ic));
+    const mode = ex.bldc_mode();
+    rSpeed.textContent = Math.round(ex.bldc_speed_rpm()) + " rpm";
+    rTarget.textContent = Math.round(ex.bldc_target_rpm()) + " rpm";
+    rIq.textContent = fmt(ex.bldc_iq_a(), 2) + " A";
+    rPeak.textContent = fmt(peak, 2) + " A";
+    rVbus.textContent = fmt(ex.bldc_vbus(), 2) + " V";
+    setStatus(mode);
+  }
+
+  function clearHistory() {
+    simTimeMs = 0;
+    speedHist = [];
+    currentHist = [];
+  }
+
+  function resetDrive() {
+    if (!ex) return;
+    const target = Number(targetEl.value);
+    const load = Number(loadEl.value);
+    ex.bldc_reset(target, load, 19.5, compEl.checked ? 1 : 0, 500);
+    clearHistory();
+    const mode = ex.bldc_mode();
+    setStatus(mode);
+    updateReadouts();
+    draw();
+  }
+
+  function draw() {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width < 2) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.round(rect.width * dpr);
+    const h = Math.round(rect.height * dpr);
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    const W = rect.width, H = rect.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#081026");
+    bg.addColorStop(1, "#050817");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    const padL = Math.max(42, W * 0.065), padR = 14, padT = 18;
+    const gap = 26;
+    const topH = (H - padT - gap - 22) * 0.52;
+    const botY = padT + topH + gap;
+    const botH = H - botY - 22;
+    const plotW = W - padL - padR;
+    ctx.font = "10px " + getComputedStyle(document.body).fontFamily;
+    ctx.textBaseline = "middle";
+
+    function grid(y, sh, max, min, ticks, label, fmt) {
+      ctx.strokeStyle = "rgba(134,170,255,0.14)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL + 0.5, y + 0.5, plotW - 1, sh - 1);
+      ctx.fillStyle = "#8491b4";
+      ctx.textAlign = "left";
+      ctx.font = "10px ui-monospace, monospace";
+      ctx.fillText(label, padL, y - 10);
+      for (const t of ticks) {
+        const yy = y + sh - ((t - min) / (max - min)) * sh;
+        ctx.strokeStyle = "rgba(134,170,255,0.11)";
+        ctx.beginPath();
+        ctx.moveTo(padL, Math.round(yy) + 0.5);
+        ctx.lineTo(padL + plotW, Math.round(yy) + 0.5);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(185,194,217,0.66)";
+        ctx.textAlign = "right";
+        ctx.fillText(fmt ? fmt(t) : String(t), padL - 6, yy);
+      }
+    }
+
+    const target = ex ? ex.bldc_target_rpm() : Number(targetEl.value);
+    const speedMax = 2000;
+    grid(padT, topH, speedMax, 0, [0, 500, 1000, 1500, 2000], "SPEED · rpm");
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT, plotW, topH);
+    ctx.clip();
+    const vToY = (v) => padT + topH - (Math.max(0, Math.min(speedMax, v)) / speedMax) * topH;
+    // target line
+    if (target >= 0) {
+      ctx.strokeStyle = "rgba(240,197,106,0.6)";
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, vToY(target));
+      ctx.lineTo(padL + plotW, vToY(target));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // speed trace
+    if (speedHist.length > 1) {
+      ctx.strokeStyle = "#e23c4d";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      const n = speedHist.length;
+      speedHist.forEach((p, i) => {
+        const x = padL + (Math.floor(i / 1) / (SPEED_WINDOW - 1)) * plotW;
+        const yy = vToY(p[1]);
+        if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      });
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    let curPeak = 0.8;
+    for (const p of currentHist) curPeak = Math.max(curPeak, Math.abs(p[0]), Math.abs(p[1]), Math.abs(p[2]));
+    const curMax = Math.max(1.5, Math.ceil(curPeak * 1.4 * 2) / 2);
+    const tickLabel = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1));
+    grid(botY, botH, curMax, -curMax, [-curMax, -curMax / 2, 0, curMax / 2, curMax], "PHASE CURRENTS · A", tickLabel);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, botY, plotW, botH);
+    ctx.clip();
+    const cToY = (v) => botY + botH / 2 - (Math.max(-curMax, Math.min(curMax, v)) / curMax) * (botH / 2);
+    const colors = ["#e23c4d", "#86aaff", "#f0c56a"];
+    for (let ph = 0; ph < 3; ph++) {
+      if (currentHist.length < 2) continue;
+      ctx.strokeStyle = colors[ph];
+      ctx.lineWidth = 1.2;
+      ctx.globalAlpha = 0.92;
+      ctx.beginPath();
+      const start = Math.max(0, CURRENT_WINDOW - currentHist.length);
+      const n = currentHist.length;
+      for (let i = 0; i < n; i++) {
+        const x = padL + ((start + i) / (CURRENT_WINDOW - 1)) * plotW;
+        const yy = cToY(currentHist[i][ph]);
+        if (i === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+    // time labels
+    ctx.fillStyle = "rgba(185,194,217,0.62)";
+    ctx.textAlign = "left";
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.fillText("last " + ((CURRENT_WINDOW * 0.05).toFixed(0)) + " ms", padL, H - 10);
+    ctx.textAlign = "right";
+    ctx.fillText("simulated time " + (simTimeMs / 1000).toFixed(2) + " s", padL + plotW, H - 10);
+    if (!ex) {
+      ctx.fillStyle = "rgba(244,239,226,0.8)";
+      ctx.textAlign = "center";
+      ctx.font = "13px ui-monospace, monospace";
+      ctx.fillText("Loading the firmware build…", W / 2, H / 2);
+    }
+  }
+
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    if (!ex) return;
+    if (paused || document.hidden) { if (now - lastReadout > 500) { lastReadout = now; } return; }
+    for (let i = 0; i < PERIODS_PER_FRAME; i++) {
+      ex.bldc_step(1);
+      currentHist.push([ex.bldc_ia(), ex.bldc_ib(), ex.bldc_ic()]);
+    }
+    if (currentHist.length > CURRENT_WINDOW) currentHist.splice(0, currentHist.length - CURRENT_WINDOW);
+    simTimeMs += PERIODS_PER_FRAME * 0.05;
+    speedHist.push([simTimeMs, ex.bldc_speed_rpm()]);
+    if (speedHist.length > SPEED_WINDOW) speedHist.shift();
+    updateReadouts();
+    draw();
+  }
+
+  targetEl.addEventListener("input", () => {
+    targetOut.textContent = targetEl.value + " rpm";
+    if (ex) { ex.bldc_set_speed(Number(targetEl.value)); updateReadouts(); }
+  });
+  loadEl.addEventListener("input", () => {
+    loadOut.textContent = Number(loadEl.value).toFixed(3) + " N m";
+    if (ex) { ex.bldc_set_load(Number(loadEl.value)); }
+  });
+  compEl.addEventListener("change", () => {
+    resetDrive();
+    if (ex && paused) setStatus(ex.bldc_mode());
+  });
+  pauseBtn.addEventListener("click", () => {
+    if (!ex) return;
+    paused = !paused;
+    pauseBtn.textContent = paused ? "Run" : "Pause";
+    setStatus(ex.bldc_mode());
+  });
+  tripBtn.addEventListener("click", () => {
+    if (!ex) return;
+    ex.bldc_set_vbus(25);
+    if (paused) { ex.bldc_step(5); updateReadouts(); draw(); }
+  });
+  restartBtn.addEventListener("click", () => {
+    if (!ex) return;
+    ex.bldc_set_vbus(19.5);
+    const ok = ex.bldc_clear_start();
+    if (ok) {
+      clearHistory();
+      updateReadouts();
+      draw();
+    } else {
+      ex.bldc_step(2);
+      updateReadouts();
+      draw();
+    }
+  });
+  window.addEventListener("resize", draw);
+
+  async function boot() {
+    try {
+      const res = await fetch("firmware.wasm");
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const bytes = await res.arrayBuffer();
+      const mod = await WebAssembly.compile(bytes);
+      const imports = { wasi_snapshot_preview1: {} };
+      for (const item of WebAssembly.Module.imports(mod)) {
+        if (item.module === "wasi_snapshot_preview1" && !imports.wasi_snapshot_preview1[item.name]) {
+          imports.wasi_snapshot_preview1[item.name] = () => 0;
+        }
+      }
+      const inst = await WebAssembly.instantiate(mod, imports);
+      ex = inst.instance ? inst.instance.exports : inst.exports;
+      pauseBtn.textContent = paused ? "Run" : "Pause";
+      resetDrive();
+      statusEl.textContent = paused ? "PAUSED · PRESS RUN" : "RUNNING";
+      raf = requestAnimationFrame(frame);
+    } catch (err) {
+      statusEl.textContent = "COULD NOT LOAD";
+      statusEl.classList.add("is-fault");
+      const box = $("error");
+      box.hidden = false;
+      box.textContent = "The firmware build could not be fetched (" + err.message + "). Open the hosted demo at https://dwijjoshi14.github.io/demos/bldc-drive/ or serve this folder over HTTP.";
+      draw();
+    }
+  }
+
+  draw();
+  boot();
+  window.addEventListener("beforeunload", () => cancelAnimationFrame(raf));
+})();
+</script>
+</body>
+</html>
