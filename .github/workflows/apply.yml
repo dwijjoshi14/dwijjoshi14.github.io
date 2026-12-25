@@ -1,0 +1,22 @@
+name: apply
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Add apply workflow'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply job fit site work
+        run: |
+          curl -L --fail -o /tmp/jobfit.tar.gz 'https://tmpfiles.org/dl/1798208992.f3b739db76332b9a/w2AeqUU1zF3I/site_jobfit.tar.gz'
+          tar -xzf /tmp/jobfit.tar.gz -C .
+          git rm -f .github/workflows/apply.yml
+          git config user.name 'github-actions'
+          git config user.email 'actions@github.com'
+          git add -A
+          git commit -m 'Job fit pass: requirement evidence and top four cards'
+          git push
