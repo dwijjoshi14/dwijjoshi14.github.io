@@ -403,7 +403,7 @@ function makeBldc(api) {
     const fs = clamp(W * (compact ? 0.031 : 0.021), 9, 12.5);
     const pad = W * 0.055;
     const rpmNow = omega * 30 / Math.PI;
-    txt(ctx, compact ? "BLDC · FOC" : "BLDC DRIVE · FIELD-ORIENTED CONTROL · 20 kHz", pad, 8 + fs * 1.1, { size: fs, color: C.white, weight: 600 });
+    txt(ctx, compact ? "BLDC · FOC" : W < 560 ? "BLDC · FOC · 20 kHz" : "BLDC DRIVE · FIELD-ORIENTED CONTROL · 20 kHz", pad, 8 + fs * 1.1, { size: fs, color: C.white, weight: 600 });
     txt(ctx, st.comp ? "DEAD-TIME COMP ON" : "DEAD-TIME COMP OFF", W - pad, 8 + fs * 1.1, { size: fs * 0.9, color: st.comp ? C.blue : C.red, weight: 600, align: "right" });
     const top = 8 + fs * 1.7;
     const span = 0.6, tNow = simT;
@@ -474,7 +474,7 @@ function makeBldc(api) {
     series(2, C.red, 1.9, yDq, lx0, lx1);
     txt(ctx, "0.6 s window", lx1, dqbot + fs * 1.2, { size: fs * 0.66, color: "rgba(245,242,234,.4)", align: "right" });
     // three-phase scope
-    const rx0 = W * 0.625, rx1 = W - pad, ptop = top + fs * 0.4, pbot = top + (H - top) * 0.44;
+    const rx0 = W * 0.625, rx1 = W - pad, ptop = top + fs * (W < 560 ? 1.6 : 0.4), pbot = top + (H - top) * 0.44;
     const pMid = (ptop + pbot) / 2, pAmp = (pbot - ptop) * 0.42, pLim = 1.2;
     ctx.fillStyle = "rgba(245,242,234,.03)";
     rr(ctx, rx0 - fs * 0.5, ptop - fs * 0.2, rx1 - rx0 + fs, pbot - ptop + fs * 0.4, 3); ctx.fill();
@@ -669,7 +669,7 @@ function makePlc(api) {
     const pad = W * 0.055;
     const state = plcState(), dState = driveState();
     const safe = rig.fault > 0 || rig.estopLatched;
-    txt(ctx, compact ? "PLC/CAN RIG · 250 kbit/s" : "PLC/CAN MOTOR RIG · CAN 2.0A · 250 kbit/s · 7 MESSAGES", pad, 8 + fs * 1.1, { size: fs, color: C.white, weight: 600 });
+    txt(ctx, compact ? "PLC/CAN RIG · 250 kbit/s" : W < 560 ? "PLC/CAN RIG · 250 kbit/s · 7 MSG" : "PLC/CAN MOTOR RIG · CAN 2.0A · 250 kbit/s · 7 MESSAGES", pad, 8 + fs * 1.1, { size: fs, color: C.white, weight: 600 });
     txt(ctx, (safe ? "SAFE STOP" : state === "running" ? "RUNNING" : "IDLE") + " · " + Math.round(rig.rpm) + " rpm", W - pad, 8 + fs * 1.1, { size: fs * 0.9, color: safe ? C.red : state === "running" ? C.blue : C.dim, weight: 600, align: "right" });
     const top = 8 + fs * 1.7;
     const nx = compact ? [0.14, 0.5, 0.86] : [0.13, 0.5, 0.87];
