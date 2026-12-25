@@ -735,3 +735,27 @@ main { position: relative; z-index: 1; }
   line-height: 1.7;
   color: var(--muted);
 }
+
+
+/* job fit pass: proof line on every project card, top four first */
+.sw-proof {
+  max-width: 52ch; margin-top: 10px; padding-left: 10px;
+  border-left: 2px solid var(--gold); color: var(--paper);
+  font-size: 12px; line-height: 1.55;
+}
+.sw-proof-tag {
+  display: inline-block; margin-right: 7px; color: var(--gold-bright);
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.12em;
+}
+@media (max-width: 920px) {
+  .index-star { align-items: flex-start; }
+  .index-num { margin-top: 1px; }
+  .index-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .index-title { color: inherit; }
+  .index-proof {
+    color: rgba(245, 240, 226, 0.68); font-size: 8.5px; line-height: 1.38;
+    letter-spacing: 0.01em; text-transform: none;
+  }
+  .index-grid.is-featured { grid-template-columns: minmax(0, 1fr); }
+  .index-grid.is-featured .index-star { border-color: rgba(240, 197, 106, 0.36); background: rgba(13, 21, 51, 0.8); }
+}

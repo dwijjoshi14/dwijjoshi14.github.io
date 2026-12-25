@@ -114,6 +114,86 @@ const FILTER_ORDER = ["all", "firmware", "control", "hardware", "cad", "web", "a
 const PROJECTS = [];
 
 PROJECTS.push({
+  slug: "bldc-driver-board",
+  title: "BLDC Driver Board",
+  subtitle: "A 24 V three phase motor driver board in KiCad",
+  kicker: "PCB design · KiCad 10 · motor drive · 2026",
+  cats: ["hardware", "control"],
+  year: "2026",
+  short: "A real KiCad design for a 24 V three phase motor driver: rev B 6 layer PCB, 4.6 mm power copper, gerbers, BOM and a loss and copper width calculation. Not built or tested.",
+  proves: "Proves schematic and PCB design, IPC 2221 power copper, a bench interlock state machine and a DRC clean KiCad release.",
+  summary: "A 24 V three phase BLDC driver board designed in KiCad. Rev B uses 6 layers with two solid GND planes, one solid +24V plane and 4.6 mm power buses sized from IPC 2221. The schematic, board, local libraries, gerbers, drill files, BOM, pick and place file, copper note and build guide are in the repo. The board passes ERC and DRC and is not built or tested. Scripts read the BOM and compute copper width, loss and junction temperature.",
+  problem: "A motor drive needs more than firmware. It needs a power stage, gate drive, current sense and protection that a person can open, check and order.",
+  build: [
+    "The board takes 24 V on an XT60 connector, protects against reverse polarity with a P channel FET, and makes 5 V and 3.3 V rails for logic. An STM32F103C8T6 makes PWM and talks over SWD, UART and hall or encoder inputs.",
+    "A DRV8301 gate driver controls three half bridges built from six IPD90N04S4-04 MOSFETs. Two 2 mOhm 2512 shunts on the low side feed the current amplifiers. The motor connects to a three pin terminal block. The board is 110 by 90 mm with four M3 mounting holes, 98 parts and 65 named nets.",
+    "The schematic and PCB are generated from one design table with Python scripts, then checked with KiCad 10. ERC reports 0 violations. DRC reports 0 violations and 0 unconnected items. Rev B uses 6 layers: F.Cu, In1 solid GND, In2 signal, In3 solid +24V, In4 solid GND, and B.Cu signal plus wide power buses. The phase, input and shunt feeds are 4.6 mm on 2 oz copper. A script uses IPC 2221 to show the required width at 5, 10, 16, 20 and 30 A for 1 oz and 2 oz.",
+    "tools/power_check.py reads the MOSFET and shunt values from docs/bom.csv and estimates conduction and switching loss at 5, 10, 20 and 30 A and five duty cycles at 20 kHz. It estimates junction temperature with RthJC from the datasheet and a stated case to ambient resistance.",
+  ],
+  works: [
+    "98 parts, 65 named nets, 110 by 90 mm outline and 6 copper layers. REV B on the silkscreen.",
+    "Schematic ERC 0 violations. PCB DRC 0 violations and 0 unconnected items. All exports regenerated for rev B.",
+    "All 63 routable nets routed. Local symbol and footprint libraries, schematic PDF and board renders saved.",
+    "Gerber and drill zip, grouped BOM, pick and place file and schematic image committed.",
+    "At 16 A, duty 0.50 and 20 kHz the estimate is 0.61 W hottest FET loss and 64.4 C junction temperature.",
+    "At 20 A, duty 0.50 and 20 kHz the estimate is 0.93 W hottest FET loss and 77.1 C junction temperature.",
+    "At 30 A, duty 0.10 or 0.90 the estimate is 179.5 C, above the 175 C limit. 2 of 20 table rows are over the limit.",
+    "Two low side 2 mOhm shunts reach about 1.62 W each at 30 A and low side duty 0.90, within the 3 W part rating in this model.",
+    "Bench interlock state machine: 14 host cases and 22 assertions pass in C11. The saved trace latches overcurrent at 110 ms and accepts clear only at 130 ms.",
+    "Measurement budget: expanded phase current uncertainty is 15.64 percent at 16 A, led by the 4 mV DRV8301 offset. Gate dead time at 500 ns has 13.11 ns expanded uncertainty on the example scope assumptions.",
+  ],
+  limits: "The board is designed and not fabricated, assembled or tested. No motor was driven and no measurement exists. The copper width, loss and temperature numbers are calculations from IPC 2221, datasheet values and stated assumptions, not a bench result. Rev B is sized for 16 A continuous. 30 A continuous is outside the 16 A terminal block, the 4.6 mm buses and the Q7 source pin. The shunt amplifier path is not a Kelvin differential pair. The router scripts are custom tools and the board layout needs a person to check it before ordering.",
+  facts: [["parts", "98"], ["named nets", "65"], ["board", "110 by 90 mm"], ["stack", "6 layers · 2 oz"], ["design current", "16 A"], ["power bus", "4.6 mm"], ["fet", "6 x 40 V"], ["shunts", "2 x 2 mOhm"], ["ERC / DRC", "0 / 0"], ["worst Tj", "179.5 C at 30 A"]],
+  stack: ["KiCad 10", "STM32F103C8T6", "DRV8301", "IPD90N04S4-04", "6 layer PCB", "IPC 2221", "Python", "pcbnew", "matplotlib"],
+  links: [
+    { label: "run the live panel", href: "https://dwijjoshi14.github.io/demos/bldc-driver-board/", live: true },
+    { label: "run the fault state machine", href: "https://dwijjoshi14.github.io/demos/fault-sm/" },
+    { label: "measurement budget", href: "https://dwijjoshi14.github.io/demos/measurement-budget/" },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-driver-board" },
+    { label: "schematic PDF", href: "https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/schematic.pdf" },
+    { label: "gerbers zip", href: "https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/gerbers.zip" },
+  ],
+  image: { src: "bldc-driver-board.png", alt: "Top render of the rev B BLDC driver board with XT60 input, six MOSFETs, gate driver, STM32, shunts and headers", cap: "KiCad render of the rev B board file. Design only, not fabricated or tested." },
+  demoTag: "design viewer and loss model",
+  demoAlt: "Interactive board viewer with hover labels and loss and temperature sliders",
+  demoCaption: "<b>Design and calculation.</b> Rev B board render and hover labels from the KiCad files. Copper width from IPC 2221. Loss and temperature from BOM datasheet values and stated assumptions. Not built or tested.",
+});
+
+PROJECTS.push({
+  slug: "bldc-drive",
+  title: "BLDC Drive",
+  subtitle: "20 kHz field oriented control",
+  kicker: "motor control · c11 · field oriented control · 2026",
+  cats: ["firmware", "control"],
+  year: "2026",
+  short: "A 20 kHz field oriented drive in C11. Dead time compensation holds simulated current error to 0.0049 A rms.",
+  proves: "Proves C11 field oriented motor control with dead time compensation and latched fault protection.",
+  summary: "A 20 kHz field oriented drive for a small 24 V BLDC motor, written in C11 behind one hardware header. Dead time compensation cuts simulated current error from 0.0271 to 0.0049 A rms. 44 tests, software in the loop.",
+  problem: "Dead time is not a rounding error. At 500 ns and 20 kHz it distorts phase current, and a drive that only works with ideal switches is not a drive.",
+  build: [
+    "The firmware talks to the hardware through one header, hal.h, and a simulator implements that same header over a plant model. The loop the tests exercise on the laptop is the loop that will be flashed.",
+    "Dead time costs 0.0271 A rms of simulated current error at 2 A, and compensation takes that to 0.0049 A rms. Protection latches across five conditions, and a clear is refused while the condition is still raised.",
+    "The fault stop is a brake in the model: outputs off shorts the phases, a shaft turning at 1000 rpm drives 7.17 A through them, and a second fault latches. Every period leaves a 24 byte record, so a trip can be replayed to say exactly when it came.",
+  ],
+  works: [
+    "24 V drive in 6,732 of 32,768 bytes.",
+    "20 kHz current loop with space vector modulation, dead time compensation and d/q decoupling.",
+    "Simulated current error at 2 A cut from 0.0271 to 0.0049 A rms.",
+    "Latched protection across five faults; a clear is refused while the condition is still raised.",
+    "44 test entries, software in the loop.",
+  ],
+  limits: "Software in the loop. Coast, brake resistor or controlled ramp down is written down for the board, not measured on hardware.",
+  facts: [["current loop", "20 kHz"], ["firmware", "6,732 / 32,768 B"], ["error at 2 A", "0.0271 → 0.0049 A rms"], ["protection", "5 latched faults"], ["tests", "44 entries"], ["bus", "24 V"]],
+  stack: ["C11", "field oriented control", "space vector modulation", "dead time compensation", "latched protection", "CMake"],
+  links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/bldc-drive/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-drive" }],
+  image: { src: "bldc-drive.png", alt: "Simulated speed step to 1000 rpm and load step response through the BLDC drive", cap: "Simulated speed step to 1000 rpm and load step response." },
+  demoTag: "three phase currents",
+  demoAlt: "Interactive sketch of three phase motor currents with dead time error, comparing compensation on and off",
+  demoCaption: "<b>Interactive sketch.</b> Change the speed and toggle dead time compensation. Simulated result at 2 A: current error 0.0271 → 0.0049 A rms.",
+  viewer: "3D motor and inverter, 24 V BLDC and drive board",
+});
+
+PROJECTS.push({
   slug: "tandem-sim",
   title: "TANDEM-SIM",
   subtitle: "Digital twin of a haptic joint",
@@ -121,6 +201,7 @@ PROJECTS.push({
   cats: ["firmware", "control"],
   year: "2026",
   short: "A switching level twin of a haptic joint with real field oriented control firmware running inside it. Two joints, one UDP socket, 46 tests. The story panel models the pair in the browser.",
+  proves: "Proves real C11 firmware inside a switching level plant with C++20 tests and a passivity controller.",
   summary: "A switching level twin of a haptic joint with the real field oriented control firmware running inside it, unmodified. Two joints over one UDP socket separate 0.696 rad at 8 ms of delay; a passivity controller holds them to 0.111 rad. The story panel runs a reduced two joint model of the pair and shares a capture with Tandem Control Model.",
   problem: "A haptic joint feels right only if its control loop is honest down to the switching edge. Testing that on hardware is slow, and mocking the firmware hides the bugs that matter.",
   build: [
@@ -151,80 +232,6 @@ PROJECTS.push({
 });
 
 PROJECTS.push({
-  slug: "bldc-drive",
-  title: "BLDC Drive",
-  subtitle: "20 kHz field oriented control",
-  kicker: "motor control · c11 · field oriented control · 2026",
-  cats: ["firmware", "control"],
-  year: "2026",
-  short: "A 20 kHz field oriented drive in C11. Dead time compensation holds simulated current error to 0.0049 A rms.",
-  summary: "A 20 kHz field oriented drive for a small 24 V BLDC motor, written in C11 behind one hardware header. Dead time compensation cuts simulated current error from 0.0271 to 0.0049 A rms. 44 tests, software in the loop.",
-  problem: "Dead time is not a rounding error. At 500 ns and 20 kHz it distorts phase current, and a drive that only works with ideal switches is not a drive.",
-  build: [
-    "The firmware talks to the hardware through one header, hal.h, and a simulator implements that same header over a plant model. The loop the tests exercise on the laptop is the loop that will be flashed.",
-    "Dead time costs 0.0271 A rms of simulated current error at 2 A, and compensation takes that to 0.0049 A rms. Protection latches across five conditions, and a clear is refused while the condition is still raised.",
-    "The fault stop is a brake in the model: outputs off shorts the phases, a shaft turning at 1000 rpm drives 7.17 A through them, and a second fault latches. Every period leaves a 24 byte record, so a trip can be replayed to say exactly when it came.",
-  ],
-  works: [
-    "24 V drive in 6,732 of 32,768 bytes.",
-    "20 kHz current loop with space vector modulation, dead time compensation and d/q decoupling.",
-    "Simulated current error at 2 A cut from 0.0271 to 0.0049 A rms.",
-    "Latched protection across five faults; a clear is refused while the condition is still raised.",
-    "44 test entries, software in the loop.",
-  ],
-  limits: "Software in the loop. Coast, brake resistor or controlled ramp down is written down for the board, not measured on hardware.",
-  facts: [["current loop", "20 kHz"], ["firmware", "6,732 / 32,768 B"], ["error at 2 A", "0.0271 → 0.0049 A rms"], ["protection", "5 latched faults"], ["tests", "44 entries"], ["bus", "24 V"]],
-  stack: ["C11", "field oriented control", "space vector modulation", "dead time compensation", "latched protection", "CMake"],
-  links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/bldc-drive/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-drive" }],
-  image: { src: "bldc-drive.png", alt: "Simulated speed step to 1000 rpm and load step response through the BLDC drive", cap: "Simulated speed step to 1000 rpm and load step response." },
-  demoTag: "three phase currents",
-  demoAlt: "Interactive sketch of three phase motor currents with dead time error, comparing compensation on and off",
-  demoCaption: "<b>Interactive sketch.</b> Change the speed and toggle dead time compensation. Simulated result at 2 A: current error 0.0271 → 0.0049 A rms.",
-  viewer: "3D motor and inverter, 24 V BLDC and drive board",
-});
-
-PROJECTS.push({
-  slug: "bldc-driver-board",
-  title: "BLDC Driver Board",
-  subtitle: "A 24 V three phase motor driver board in KiCad",
-  kicker: "PCB design · KiCad 10 · motor drive · 2026",
-  cats: ["hardware", "control"],
-  year: "2026",
-  short: "A real KiCad design for a 24 V three phase motor driver: rev B 6 layer PCB, 4.6 mm power copper, gerbers, BOM and a loss and copper width calculation. Not built or tested.",
-  summary: "A 24 V three phase BLDC driver board designed in KiCad. Rev B uses 6 layers with two solid GND planes, one solid +24V plane and 4.6 mm power buses sized from IPC 2221. The schematic, board, local libraries, gerbers, drill files, BOM, pick and place file, copper note and build guide are in the repo. The board passes ERC and DRC and is not built or tested. Scripts read the BOM and compute copper width, loss and junction temperature.",
-  problem: "A motor drive needs more than firmware. It needs a power stage, gate drive, current sense and protection that a person can open, check and order.",
-  build: [
-    "The board takes 24 V on an XT60 connector, protects against reverse polarity with a P channel FET, and makes 5 V and 3.3 V rails for logic. An STM32F103C8T6 makes PWM and talks over SWD, UART and hall or encoder inputs.",
-    "A DRV8301 gate driver controls three half bridges built from six IPD90N04S4-04 MOSFETs. Two 2 mOhm 2512 shunts on the low side feed the current amplifiers. The motor connects to a three pin terminal block. The board is 110 by 90 mm with four M3 mounting holes, 98 parts and 65 named nets.",
-    "The schematic and PCB are generated from one design table with Python scripts, then checked with KiCad 10. ERC reports 0 violations. DRC reports 0 violations and 0 unconnected items. Rev B uses 6 layers: F.Cu, In1 solid GND, In2 signal, In3 solid +24V, In4 solid GND, and B.Cu signal plus wide power buses. The phase, input and shunt feeds are 4.6 mm on 2 oz copper. A script uses IPC 2221 to show the required width at 5, 10, 16, 20 and 30 A for 1 oz and 2 oz.",
-    "tools/power_check.py reads the MOSFET and shunt values from docs/bom.csv and estimates conduction and switching loss at 5, 10, 20 and 30 A and five duty cycles at 20 kHz. It estimates junction temperature with RthJC from the datasheet and a stated case to ambient resistance.",
-  ],
-  works: [
-    "98 parts, 65 named nets, 110 by 90 mm outline and 6 copper layers. REV B on the silkscreen.",
-    "Schematic ERC 0 violations. PCB DRC 0 violations and 0 unconnected items. All exports regenerated for rev B.",
-    "All 63 routable nets routed. Local symbol and footprint libraries, schematic PDF and board renders saved.",
-    "Gerber and drill zip, grouped BOM, pick and place file and schematic image committed.",
-    "At 16 A, duty 0.50 and 20 kHz the estimate is 0.61 W hottest FET loss and 64.4 C junction temperature.",
-    "At 20 A, duty 0.50 and 20 kHz the estimate is 0.93 W hottest FET loss and 77.1 C junction temperature.",
-    "At 30 A, duty 0.10 or 0.90 the estimate is 179.5 C, above the 175 C limit. 2 of 20 table rows are over the limit.",
-    "Two low side 2 mOhm shunts reach about 1.62 W each at 30 A and low side duty 0.90, within the 3 W part rating in this model.",
-  ],
-  limits: "The board is designed and not fabricated, assembled or tested. No motor was driven and no measurement exists. The copper width, loss and temperature numbers are calculations from IPC 2221, datasheet values and stated assumptions, not a bench result. Rev B is sized for 16 A continuous. 30 A continuous is outside the 16 A terminal block, the 4.6 mm buses and the Q7 source pin. The shunt amplifier path is not a Kelvin differential pair. The router scripts are custom tools and the board layout needs a person to check it before ordering.",
-  facts: [["parts", "98"], ["named nets", "65"], ["board", "110 by 90 mm"], ["stack", "6 layers · 2 oz"], ["design current", "16 A"], ["power bus", "4.6 mm"], ["fet", "6 x 40 V"], ["shunts", "2 x 2 mOhm"], ["ERC / DRC", "0 / 0"], ["worst Tj", "179.5 C at 30 A"]],
-  stack: ["KiCad 10", "STM32F103C8T6", "DRV8301", "IPD90N04S4-04", "6 layer PCB", "IPC 2221", "Python", "pcbnew", "matplotlib"],
-  links: [
-    { label: "run the live panel", href: "https://dwijjoshi14.github.io/demos/bldc-driver-board/", live: true },
-    { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-driver-board" },
-    { label: "schematic PDF", href: "https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/schematic.pdf" },
-    { label: "gerbers zip", href: "https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/gerbers.zip" },
-  ],
-  image: { src: "bldc-driver-board.png", alt: "Top render of the rev B BLDC driver board with XT60 input, six MOSFETs, gate driver, STM32, shunts and headers", cap: "KiCad render of the rev B board file. Design only, not fabricated or tested." },
-  demoTag: "design viewer and loss model",
-  demoAlt: "Interactive board viewer with hover labels and loss and temperature sliders",
-  demoCaption: "<b>Design and calculation.</b> Rev B board render and hover labels from the KiCad files. Copper width from IPC 2221. Loss and temperature from BOM datasheet values and stated assumptions. Not built or tested.",
-});
-
-PROJECTS.push({
   slug: "plc-can-motor-rig",
   title: "PLC/CAN Motor Rig",
   subtitle: "One DBC contract, watchdogs, latching emergency stop",
@@ -232,6 +239,7 @@ PROJECTS.push({
   cats: ["firmware", "hardware", "control"],
   year: "2026",
   short: "Seven CAN 2.0A messages, one DBC contract. A structured text PLC, watchdogs and a latching emergency stop.",
+  proves: "Proves a CAN contract, watchdogs, a latching emergency stop and bench acceptance tests.",
   summary: "A PLC program, a drive node and an I/O node with a latching emergency stop, talking over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file. 76 tests and 26 acceptance checks.",
   problem: "A motor rig needs one message contract that the PLC, the drive and the tests all agree on. Prose is not a contract.",
   build: [
@@ -267,6 +275,7 @@ PROJECTS.push({
   cats: ["hardware", "cad", "control"],
   year: "2026",
   short: "An OpenSCAD bench fixture, a Python step test and a mock bench readout. The fixture is not built yet and the mock backend produces synthetic data.",
+  proves: "Proves bench fixture CAD, Python test analysis and a synthetic step test with a pass or fail verdict.",
   summary: "A bench test rig for a small 42 mm BLDC motor: an OpenSCAD fixture with a torque arm against a load cell, a Python step test that writes a pass or fail report and CSV, and a browser readout that runs the same analysis on a synthetic capture. The fixture has not been built or printed yet, and the mock backend produces synthetic data.",
   problem: "Tesla internship accounts show a rig, a capture or measured data. A motor project needs a bench fixture and a test script, not only a model.",
   build: [
@@ -287,6 +296,7 @@ PROJECTS.push({
   stack: ["OpenSCAD", "Python 3", "CSV", "unittest", "JavaScript", "HTML canvas", "BLDC motor", "load cell", "torque arm"],
   links: [
     { label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/motor-test-rig/", live: true },
+    { label: "measurement budget", href: "https://dwijjoshi14.github.io/demos/measurement-budget/" },
     { label: "CAD render", href: "https://github.com/dwijjoshi14/motor-test-rig/blob/main/cad/motor_test_rig.png" },
     { label: "view on github", href: "https://github.com/dwijjoshi14/motor-test-rig" },
   ],
@@ -304,6 +314,7 @@ PROJECTS.push({
   cats: ["firmware", "hardware"],
   year: "2026",
   short: "UART and SPI sharing one register bank, plus an async FIFO version across two clocks. Live cycle accurate demo; 438 and 32 checks.",
+  proves: "Proves RTL design across two clock domains with 470 checks and a cycle accurate bus demo.",
   summary: "A UART and an SPI slave sharing one four register bank, so a host on either bus sees the same state. A second top adds two 16 byte async FIFOs between a 12 MHz UART clock and a 24 MHz core clock. The plain bridge passes 438 checks and the FIFO version passes 32 checks; both run in a cycle accurate browser demo. Plain bridge synthesis uses 300 of 5,280 LUT4 at 59.82 MHz against 12 MHz.",
   problem: "Two serial buses that each keep their own copy of the state will disagree the first time both talk. One shared register bank is the fix.",
   build: [
@@ -337,6 +348,7 @@ PROJECTS.push({
   cats: ["firmware", "control"],
   year: "2026",
   short: "Three FreeRTOS tasks on a thermal plant that pushes back. 494 checks under three sanitizers.",
+  proves: "Proves FreeRTOS tasks, queues, a watchdog and 494 checks under three sanitizers.",
   summary: "Three FreeRTOS tasks regulating a thermal model that pushes back: queues, a binary semaphore and a mutex behind a hysteresis fan policy, plus EMA filtering, a watchdog and injected sensor faults. 494 checks pass under sanitizers.",
   problem: "An earlier version of this ran three tasks on a scripted waveform, which meant nothing could really go wrong. A plant that reacts to the fan makes overshoot, saturation and recovery real. A lighting desk runs cues the same way. A cue has a deadline, and late is late.",
   build: [
@@ -369,6 +381,7 @@ PROJECTS.push({
   cats: ["cad", "hardware"],
   year: "2026",
   short: "Five scripted parts, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; no part is machined yet.",
+  proves: "Proves scripted CAD, CalculiX FEA, GD&T drawings and a tolerance fit check.",
   summary: "Five parts modelled for a one degree of freedom haptic joint, scripted in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin; the angle budget does not hold as drawn. No part has been machined.",
   problem: "The mechanical half of the haptic joint has to fit together, stay stiff and be manufacturable on paper. The tightest gap is decided by how the bracket foot is fixed.",
   build: [
@@ -383,17 +396,22 @@ PROJECTS.push({
     "Three static load cases on three meshes; first mode 73.37 Hz; moving mass 0.194 kg.",
     "Six A3 GD&T sheets, 77 dimensions measured on the built solid, twenty ISO 1101 feature control frames.",
     "Live panel: moving 3D joint, stiffness and damping loop, force at the handle and CalculiX safety factor check.",
+    "Tolerance fit check in the live panel: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm hole hold at 0.266 mm.",
   ],
   limits: "The angle budget does not hold as drawn, and the report says so. No part has been machined. Load scale in the live panel is linear extrapolation, not a new FEA run.",
   facts: [["tightest gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 × A3"], ["dimensions", "77"], ["control frames", "20"]],
   stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack", "STEP", "Python"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/joint-cad-fea" }],
+  links: [
+    { label: "run the live panel", href: "https://dwijjoshi14.github.io/demos/haptic-joint/", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/joint-cad-fea" },
+  ],
   image: { src: "haptic-joint.png", alt: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error", cap: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error." },
   demoTag: "joint model and FEA check",
   demoAlt: "Live joint panel with a moving 3D joint, torque loop, force readout and CalculiX safety factor chart",
   demoCaption: "<b>Live panel above.</b> The 3D body is built from the repo dimensions. Stiffness, damping and hand torque are a model; the FEA strip plots the repo's CalculiX data. No part is machined.",
   viewer: "3D haptic joint (STEP / GLB)",
 });
+
 PROJECTS.push({
   slug: "tandem-control-model",
   title: "Tandem Control Model",
@@ -402,6 +420,7 @@ PROJECTS.push({
   cats: ["control"],
   year: "2026",
   short: "A position, velocity and current cascade built in Xcos and Python. The two agree to 1.0e−05 rad. The story panel runs a browser port of the Python.",
+  proves: "Proves a position, velocity and current cascade checked against an Xcos diagram to 1.0e−05 rad.",
   summary: "A block diagram control model of the TANDEM-SIM joint, built with free tools and no MATLAB licence. A position, velocity and current cascade agrees with the Python run to 1.0e−05 rad of position. 68 tests. The story panel runs a browser port of the same cascade and dq plant with live gain sliders and a shared capture with Tandem Sim.",
   problem: "The joint's control model should not depend on a MATLAB licence, and a diagram that nobody checks drifts away from the code.",
   build: [
@@ -434,6 +453,7 @@ PROJECTS.push({
   cats: ["web", "ai"],
   year: "2026",
   short: "Failure prediction with physics features and a cost based alarm threshold. AP 0.773, ROC AUC 0.952.",
+  proves: "Proves a Python model with a time ordered split, a cost based alarm threshold and a deployed API.",
   summary: "Machine failure prediction from process telemetry, with physics features, a time ordered split and an alarm threshold chosen from a maintenance cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests and a live FastAPI demo.",
   problem: "The classifier was the easy part. The split, the features and the decision the alarm triggers are where the work was.",
   build: [
@@ -469,6 +489,7 @@ PROJECTS.push({
   year: "2026",
   status: "in progress",
   short: "A gesture controlled three axis servo arm on STM32, with a complementary filter and FreeRTOS. In progress.",
+  proves: "Proves STM32 sensor firmware with a complementary filter, FreeRTOS tasks and a Wokwi circuit.",
   summary: "A gesture controlled three axis servo arm on an STM32F103 Blue Pill. A complementary filter fuses MPU-6050 data over I2C for stable angle estimation; three FreeRTOS tasks run on PlatformIO, tested in simulation before hardware.",
   problem: "The MPU-6050 gives you an accelerometer that is noisy and a gyroscope that drifts. The arm needs one stable angle, fast, without dragging a Kalman filter onto the chip.",
   build: [
@@ -500,6 +521,7 @@ PROJECTS.push({
   cats: ["tools"],
   year: "2026",
   short: "A C++17 netlist solver that checks its own answer against KCL and a power balance. 153 checks.",
+  proves: "Proves C++17 parsing, nodal analysis and self checking KCL and power balances.",
   summary: "A C++17 solver for arbitrary resistor networks. It reads netlists, solves by modified nodal analysis, then checks its own answer against KCL and a power balance. 153 checks, warnings as errors.",
   problem: "It started as a way to stop doing voltage dividers by hand in physics lab, and the first version only handled series and parallel strings.",
   build: [
@@ -531,6 +553,7 @@ PROJECTS.push({
   cats: ["leadership", "web"],
   year: "2026",
   short: "Cofounded research group and daily brief. I run the technology desk and built the site.",
+  proves: "Proves research writing, a daily brief and a production site built with Next.js.",
   summary: "Cofounder of Parallax Research Group, an independent research publication and daily morning brief. I run the technology desk and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase.",
   problem: "The same facts look different depending on where you stand. A daily brief should be useful to someone making a decision, not someone scrolling past a headline.",
   build: [
@@ -553,6 +576,7 @@ PROJECTS.push({
   demoAlt: "Interactive parallax sketch where pointer movement shifts two layers of dots in opposite directions",
   demoCaption: "<b>Interactive sketch.</b> Move the pointer (or drag on a touch screen): the two layers shift in opposite directions. The same facts, a different place to stand. Read the real brief at parallaxresearchgroup.ca.",
 });
+
 PROJECTS.push({
   slug: "clearshift",
   title: "ClearShift",
@@ -561,6 +585,7 @@ PROJECTS.push({
   cats: ["web", "ai"],
   year: "2026",
   short: "A clinical shift handoff tool with structured forms and a plain English summary, shipped in a weekend.",
+  proves: "Proves fast product delivery, structured forms and clear handoff writing.",
   summary: "A shift handoff tool for clinical care teams. A structured form captures what happened, flags urgency and writes a plain English summary; it shipped live on Vercel inside the competition window.",
   problem: "Handoff at shift change is where clinical information quietly disappears.",
   build: [
@@ -594,6 +619,7 @@ PROJECTS.push({
   cats: ["web", "ai"],
   year: "2026",
   short: "A GitLab Duo custom agent that walks Orbit from a merge request and posts a blast radius brief as an MR note. The story panel replays its rules on sample data.",
+  proves: "Proves a GitLab Duo agent that traces merge request blast radius and posts a review brief.",
   summary: "Sentinel is a custom agent for the GitLab Duo Agent Platform, built on GitLab Orbit. Run /sentinel on a merge request and it walks the knowledge graph for changed files, downstream imports, definitions, pipelines, open vulnerabilities and recent contributors, then posts a structured impact brief as an MR note. The repo holds the prompt, skill, flow and query set; the story panel replays the rules on the documented sample.",
   problem: "Every reviewer has the same question: what else does this merge request touch? A clean diff does not show the downstream projects, the failing pipeline or the open finding.",
   build: [
@@ -628,6 +654,7 @@ PROJECTS.push({
   cats: ["web"],
   year: "2026",
   short: "A contract reader for freelancers that runs entirely in the browser. 31 patterns, 0 network calls.",
+  proves: "Proves browser only product work with 31 patterns and zero network calls.",
   summary: "A contract reader for freelancers. Paste a client contract and it quotes the clauses that usually cause trouble, explains each in plain English and gives wording to send back. One static page, no server, no upload, with a CSP that blocks network requests.",
   problem: "Freelancers get sent contracts they have no way to judge. Searching whether net 60 is normal returns law firm marketing and paid review services.",
   build: [
@@ -662,6 +689,7 @@ PROJECTS.push({
   cats: ["hardware", "firmware", "control"],
   year: "2025",
   short: "Closed loop thermal control on an Arduino Uno for MTE301, held within ±2 °C.",
+  proves: "Proves closed loop thermal control on an Arduino Uno with a Wokwi circuit.",
   summary: "Closed loop thermal control on an Arduino Uno for MTE301: TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip. It held within ±2 °C, after catching an inverted PWM fault in Tinkercad.",
   problem: "A fan driven through a PMOS high side driver switches backwards: a higher duty means less cooling. The loop has to be right before it reaches hardware.",
   build: [
@@ -692,6 +720,7 @@ PROJECTS.push({
   cats: ["hardware", "firmware"],
   year: "2024",
   short: "A proximity parking aid with 95% accuracy from 5 to 100 cm and a loop under 50 ms, plus a two bay Wokwi circuit.",
+  proves: "Proves sensor firmware and a two bay Wokwi circuit with a timed servo gate.",
   summary: "A proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a feedback loop under 50 ms. Ten edge cases took reliability from 65 to 88%, which is where I learned what testing is for. A Wokwi circuit rebuilds the idea as a two bay Arduino Uno parking assistant with sensors, LEDs, a gate servo, an LCD and serial output.",
   problem: "The first version was unreliable at the edges of its range.",
   build: [
@@ -2053,7 +2082,7 @@ const LIVEDEMOS = {
       "Set 30 A and duty 0.10: the estimate rises to 179.5 C and the card warns that it is over the 175 C limit.",
       "The sliders run the same equations as tools/power_check.py from the BOM datasheet values; the saved plot in the panel uses the same values.",
     ],
-    real: "The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, local libraries, board renders, gerbers, drill files, BOM, pick and place file, trace width script and table, copper note and build guide in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The labels and board images come from those files.",
+    real: "The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, local libraries, board renders, gerbers, drill files, BOM, pick and place file, trace width script and table, copper note, build guide, bench interlock C11 state machine and measurement plan in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The labels and board images come from those files.",
     honest: "The board is not fabricated, assembled or tested. The copper width table uses IPC 2221. The loss and temperature readout is a calculation from BOM datasheet values and stated assumptions, not a measurement. It leaves out gate drive loss, dead time, diode recovery, copper heating and airflow.",
     steps: "Open the hosted panel, hover or tap a marker, then move the three sliders and read the copper width fit. The KiCad files, scripts, reports and build guide are in the repo.",
     runLabel: "Open the live panel",
@@ -2324,10 +2353,10 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · JOINT MODEL AND REPO FEA DATA",
     tag: "STIFFNESS · DAMPING · CALCULIX",
     title: "Feel the joint at the handle",
-    embed: "demos/haptic-joint/index.html?embed=1&v=2",
-    embedTitle: "Haptic Joint live stiffness, damping and FEA check",
-    embedHeight: 1000,
-    embedHeightMobile: 1845,
+    embed: "demos/haptic-joint/index.html?embed=1&v=3",
+    embedTitle: "Haptic Joint live stiffness, damping, FEA and tolerance fit check",
+    embedHeight: 1450,
+    embedHeightMobile: 2600,
     img: "demos/haptic-joint/screenshot.png",
     alt: "Haptic Joint live panel with a moving 3D joint, torque loop, force readout at the handle and a CalculiX safety factor chart",
     figcap: "Live model at k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, with the CalculiX static safety factors at load scale 1.0.",
@@ -2336,9 +2365,10 @@ const LIVEDEMOS = {
       "At k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, the handle swings about ±22° and the peak force is about 5 N.",
       "Raise stiffness to 3.0 N m/rad: the swing shrinks, the loop steepens and the force stays set by the hand torque.",
       "Move Load scale to 15×: shaft push and shaft clamp drop below safety factor 2. At 1× all three CalculiX cases hold, as they do in the repo.",
+      "In the tolerance fit check, switch the foot fastening case: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm hole hold at 0.266 mm.",
     ],
-    real: "The 3D body is built in code from the repo's dimensions and moving inertia. The FEA strip uses the repo's CalculiX static results: yield 276 MPa, finest mesh, safety factor above 2. Shaft mesh convergence pass is in the repo.",
-    honest: "The stiffness, damping, hand torque and handle motion are a single degree of freedom model, not measured values. Load scale is linear extrapolation, not a new FEA run. No part has been machined; the FreeCAD and CalculiX files are a design.",
+    real: "The 3D body is built in code from the repo's dimensions and moving inertia. The FEA strip uses the repo's CalculiX static results: yield 276 MPa, finest mesh, safety factor above 2. The tolerance panel recomputes the repo stack_up.csv contributors for worst case and RSS. Shaft mesh convergence pass is in the repo.",
+    honest: "The stiffness, damping, hand torque and handle motion are a single degree of freedom model, not measured values. Load scale is linear extrapolation, not a new FEA run. The tolerance gap is a CAD stack, not a measurement on a machined part. No part has been machined; the FreeCAD and CalculiX files are a design.",
     steps: "Move the three sliders, drag the 3D view to orbit, and move Load scale in the FEA panel. The page and its copy of the FEA values are in the repo demo folder.",
     runLabel: "Open the demo in a new tab",
     runHref: "https://dwijjoshi14.github.io/demos/haptic-joint/",
@@ -2403,7 +2433,7 @@ const HONEST = {
   },
   "joint-cad-fea": {
     real: "Five FreeCAD scripted parts, six A3 GD&T sheets and the CalculiX static and modal results in the repo. The live panel below plots the repo's static safety factors in its FEA strip.",
-    sim: "The 3D body and the handle torque are a live model built from repo dimensions and stiffness. Load scale is a linear what if, not a new FEA run. No part has been machined."
+    sim: "The 3D body and the handle torque are a live model built from repo dimensions and stiffness. Load scale is a linear what if, not a new FEA run. The tolerance panel recomputes the repo stack; no part has been machined or measured."
   },
   "tandem-control-model": {
     real: "The Python cascade model, dq plant, Xcos diagram and 68 tests in the repo. The live panel is a browser port of that same model and plant.",
@@ -2757,6 +2787,7 @@ function showcaseWindowHTML(p) {
         '<h3 class="sw-title" id="showcaseTitle">' + esc(p.title) + "</h3>" +
         '<p class="sw-sub">' + esc(p.subtitle) + "</p>" +
         '<p class="sw-short">' + esc(p.short) + "</p>" +
+        '<p class="sw-proof"><span class="sw-proof-tag mono">PROVES</span>' + esc(p.proves) + "</p>" +
         '<ul class="sw-tech" aria-label="Tech">' + tech + "</ul>" +
         '<div class="sw-actions">' +
           '<a class="story-link is-live" href="#/work/' + p.slug + '">Open the story <span aria-hidden="true">→</span></a>' +
@@ -2783,14 +2814,21 @@ function showcaseHTML(activeSlug) {
       return p ? showcaseStar(p, p.slug === active.slug) : "";
     }).join("");
   }, "");
-  const index = SHOWCASE_GROUPS.map((g) => {
+  const featured = ["bldc-driver-board", "bldc-drive", "tandem-sim", "plc-can-motor-rig"];
+  const indexGroups = [
+    { key: "featured", tag: "Top four", label: "For hardware roles", slugs: featured, featured: true },
+  ].concat(SHOWCASE_GROUPS.map((g) => ({
+    ...g,
+    slugs: g.slugs.filter((slug) => !featured.includes(slug)),
+  })).filter((g) => g.slugs.length));
+  const index = indexGroups.map((g) => {
     const btns = g.slugs.map((slug) => {
       const p = PROJECTS.find((x) => x.slug === slug);
       if (!p) return "";
       const n = PROJECTS.findIndex((x) => x.slug === slug);
-      return '<button type="button" class="index-star" data-pick="' + p.slug + '" aria-pressed="' + (p.slug === active.slug) + '"><span class="index-num mono">' + pad2(n + 1) + "</span><span>" + esc(p.title) + "</span></button>";
+      return '<button type="button" class="index-star" data-pick="' + p.slug + '" aria-pressed="' + (p.slug === active.slug) + '"><span class="index-num mono">' + pad2(n + 1) + '</span><span class="index-main"><span class="index-title">' + esc(p.title) + '</span><span class="index-proof">' + esc(p.proves) + "</span></span></button>";
     }).join("");
-    return '<div class="index-group"><p class="index-group-head mono">[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</p><div class="index-grid">' + btns + "</div></div>";
+    return '<div class="index-group"><p class="index-group-head mono">[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</p><div class="index-grid' + (g.featured ? " is-featured" : "") + '">' + btns + "</div></div>";
   }).join("");
   return (
     '<div class="showcase-grid">' +

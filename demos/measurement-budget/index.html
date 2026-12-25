@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Measurement budget: shunt current and gate dead time uncertainty</title>
+<meta name="description" content="Calculated uncertainty budget for rev B phase current measurement through the low side shunt and gate dead time measured on a scope. Inputs from BOM, datasheets and stated assumptions. No measurement exists." />
+<style>
+  :root {
+    --bg: #050817; --panel: #0a1026; --panel-2: #0d1533; --ink: #f4efe2;
+    --muted: #b9c2d9; --dim: #8491b4; --gold: #f0c56a; --gold-soft: rgba(240,197,106,.25);
+    --red: #e23c4d; --blue: #86aaff; --green: #79d6a4; --line: rgba(240,197,106,.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--mono); font-size: 13px; line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226,60,77,.22), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45,82,190,.26), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1180px, 100% - 32px); margin: 0 auto; padding: 20px 0 42px; }
+  .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px 18px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 26px 0 8px; }
+  .eyebrow { margin: 0 0 10px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 { margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase; font-size: clamp(40px, 7.5vw, 82px); line-height: .9; letter-spacing: .01em; }
+  h1 span { color: var(--red); }
+  .lede { max-width: 88ch; margin: 14px 0 0; color: var(--muted); font-size: 12.5px; }
+  .lede b { color: var(--ink); }
+  .honest { margin: 12px 0 0; padding: 9px 12px; border-left: 3px solid var(--gold); background: rgba(10,16,38,.72); color: var(--muted); max-width: 108ch; font-size: 11.5px; }
+  .honest b { color: var(--gold); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+  .window { border: 1px solid var(--line); background: rgba(10,16,38,.86); box-shadow: 0 0 0 1px rgba(0,0,0,.7), 0 24px 60px rgba(0,0,0,.38); min-width: 0; }
+  .win-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); background: rgba(13,21,51,.85); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .win-head span:last-child { color: var(--blue); }
+  .win-body { padding: 14px; }
+  .big { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 10px; margin-bottom: 12px; }
+  .readout { border: 1px solid rgba(240,197,106,.22); background: rgba(7,11,27,.55); padding: 9px 10px; min-width: 0; }
+  .readout span { display: block; font-size: 8.5px; letter-spacing: .11em; text-transform: uppercase; color: var(--dim); }
+  .readout b { display: block; margin-top: 3px; font-size: 19px; line-height: 1.1; color: var(--ink); font-weight: 600; }
+  .readout.is-key b { color: var(--gold); font-size: 24px; }
+  .readout small { display: block; margin-top: 3px; color: var(--muted); font-size: 9.5px; line-height: 1.35; }
+  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 4px 0 12px; }
+  .slider-row { min-width: 0; }
+  .slider-row label { display: flex; justify-content: space-between; gap: 8px; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .slider-row output { color: var(--gold); }
+  .slider-row input[type="range"] { width: 100%; accent-color: var(--red); margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+  caption { text-align: left; padding: 0 0 6px; color: var(--dim); font-size: 8.5px; letter-spacing: .1em; text-transform: uppercase; }
+  th { text-align: left; color: var(--dim); font-weight: 500; padding: 4px 5px; border-bottom: 1px solid rgba(240,197,106,.22); font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; }
+  td { padding: 4px 5px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: top; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  tr.is-dom td { color: var(--gold); }
+  .note { margin: 9px 0 0; color: var(--dim); font-size: 10px; line-height: 1.5; }
+  .note b { color: var(--muted); }
+  .verdict { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--red); background: rgba(226,60,77,.08); color: var(--muted); font-size: 10.5px; }
+  .verdict b { color: var(--ink); }
+  .sources { margin-top: 18px; border: 1px solid var(--line); background: rgba(10,16,38,.78); padding: 14px; }
+  .truth { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .truth-box { border: 1px solid rgba(240,197,106,.25); padding: 10px 12px; background: rgba(7,11,27,.58); }
+  .truth-box.sim { border-color: rgba(134,170,255,.32); }
+  .truth-tag { display: inline-block; padding: 2px 6px; border: 1px solid var(--gold-soft); color: var(--gold); font-size: 9px; letter-spacing: .12em; margin-bottom: 5px; }
+  .truth-box.sim .truth-tag { border-color: rgba(134,170,255,.45); color: var(--blue); }
+  .truth-box p { margin: 0; color: var(--muted); font-size: 10.5px; line-height: 1.55; }
+  .foot { display: flex; justify-content: space-between; gap: 8px 14px; flex-wrap: wrap; padding: 14px 2px 0; color: var(--dim); font-size: 9px; letter-spacing: .06em; text-transform: uppercase; }
+  @media (max-width: 860px) {
+    .grid, .truth { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 520px) {
+    main { width: min(1180px, 100% - 22px); padding-top: 14px; }
+    .hero { padding-top: 18px; }
+    h1 { font-size: clamp(38px, 14vw, 58px); }
+    .big { grid-template-columns: minmax(0, 1fr); }
+    .controls { grid-template-columns: minmax(0, 1fr); }
+    .win-body { padding: 11px; }
+    table { font-size: 9px; }
+    th, td { padding: 4px 3px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span>[ MEASUREMENT BUDGET · REV B BENCH PLAN ]</span>
+    <span><a href="../../#/work/bldc-driver-board">back to the story</a> · <a href="https://github.com/dwijjoshi14/bldc-driver-board">repo on GitHub</a></span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>MEASUREMENT BUDGET</span> SHUNT CURRENT · GATE DEAD TIME · NO MEASUREMENT YET</p>
+    <h1>Measure the <span>gap</span></h1>
+    <p class="lede">A measurement without an uncertainty is a guess with a decimal point. Move the inputs and see which term dominates the phase current reading and the gate dead time reading. <b>The numbers are calculated intervals, not captured scope or meter data.</b></p>
+    <p class="honest"><b>Plan and calculation, not a bench result.</b> The board is not built or tested. Current inputs come from the BOM and the DRV8301 and STM32F103 datasheets. Scope inputs are example instrument specs and must be replaced with the specs for the scope in use. The 3V3 reference term is an assumption.</p>
+  </header>
+
+  <div class="grid">
+    <section class="window" aria-labelledby="curTitle">
+      <div class="win-head"><span id="curTitle">PHASE CURRENT · LOW SIDE SHUNT</span><span id="curCheck">CALCULATED</span></div>
+      <div class="win-body">
+        <div class="big">
+          <div class="readout is-key"><span>Expanded uncertainty · k = 2</span><b id="curExp">—</b><small id="curAbs">—</small></div>
+          <div class="readout"><span>Combined standard</span><b id="curComb">—</b><small id="curDom">—</small></div>
+        </div>
+        <div class="controls">
+          <div class="slider-row"><label for="cur">Phase current <output id="curOut">16.0 A</output></label><input id="cur" type="range" min="1" max="30" step="0.5" value="16" /></div>
+          <div class="slider-row"><label for="shuntTol">Shunt tolerance <output id="shuntTolOut">1.0 %</output></label><input id="shuntTol" type="range" min="0.1" max="5" step="0.1" value="1" /></div>
+          <div class="slider-row"><label for="gainErr">DRV8301 gain span <output id="gainErrOut">5.0 %</output></label><input id="gainErr" type="range" min="0" max="10" step="0.5" value="5" /></div>
+          <div class="slider-row"><label for="offset">Input offset RTI <output id="offsetOut">4.0 mV</output></label><input id="offset" type="range" min="0" max="10" step="0.5" value="4" /></div>
+          <div class="slider-row"><label for="adcLsb">STM32 ADC total error <output id="adcLsbOut">2.0 LSB</output></label><input id="adcLsb" type="range" min="0.5" max="8" step="0.5" value="2" /></div>
+          <div class="slider-row"><label for="vrefErr">3V3 reference, assumed <output id="vrefErrOut">1.0 %</output></label><input id="vrefErr" type="range" min="0" max="5" step="0.1" value="1" /></div>
+        </div>
+        <table>
+          <caption>Current budget · relative standard uncertainty</caption>
+          <thead><tr><th>Term</th><th class="num">Bound</th><th class="num">Standard</th></tr></thead>
+          <tbody id="curRows"></tbody>
+        </table>
+        <div class="verdict"><b>Offset is the first thing to fix.</b> At 16 A the shunt drops 32 mV. A 4 mV input offset is 12.5 percent of that drop. Take a zero current reading or use DC_CAL before you trust low current readings. The sense path is single ended, so a Kelvin pair is still a design change for the next revision.</div>
+        <p class="note"><b>Formula:</b> I = V / (0.002 ohm x 10 V/V). Each bound is treated as rectangular, u = bound / sqrt(3), then combined by root sum square. Expanded U = 2u.</p>
+      </div>
+    </section>
+
+    <section class="window" aria-labelledby="deadTitle">
+      <div class="win-head"><span id="deadTitle">GATE DEAD TIME · SCOPE CURSOR</span><span id="deadCheck">CALCULATED</span></div>
+      <div class="win-body">
+        <div class="big">
+          <div class="readout is-key"><span>Expanded uncertainty · k = 2</span><b id="deadExp">—</b><small id="deadAbs">—</small></div>
+          <div class="readout"><span>Combined standard</span><b id="deadComb">—</b><small id="deadDom">—</small></div>
+        </div>
+        <div class="controls">
+          <div class="slider-row"><label for="deadNs">Nominal dead time <output id="deadNsOut">500 ns</output></label><input id="deadNs" type="range" min="100" max="1000" step="10" value="500" /></div>
+          <div class="slider-row"><label for="tbPpm">Timebase accuracy <output id="tbPpmOut">50 ppm</output></label><input id="tbPpm" type="range" min="1" max="200" step="1" value="50" /></div>
+          <div class="slider-row"><label for="sampleNs">Sample interval <output id="sampleNsOut">10.0 ns</output></label><input id="sampleNs" type="range" min="1" max="50" step="0.5" value="10" /></div>
+          <div class="slider-row"><label for="skewNs">Channel skew <output id="skewNsOut">2.0 ns</output></label><input id="skewNs" type="range" min="0" max="10" step="0.5" value="2" /></div>
+          <div class="slider-row"><label for="jitterNs">Threshold jitter <output id="jitterNsOut">5.0 ns</output></label><input id="jitterNs" type="range" min="0" max="20" step="0.5" value="5" /></div>
+        </div>
+        <table>
+          <caption>Dead time budget · absolute standard uncertainty</caption>
+          <thead><tr><th>Term</th><th class="num">Bound</th><th class="num">Standard</th></tr></thead>
+          <tbody id="deadRows"></tbody>
+        </table>
+        <div class="verdict"><b>The sample interval wins.</b> At 100 MS/s the scope only lands every 10 ns. Use a faster scope, a finer timebase or an edge fit that interpolates between samples. Measure both high side fall to low side rise and low side fall to high side rise, then check that the two gates never overlap.</div>
+        <p class="note"><b>Setup:</b> motor disconnected, probes on one half bridge gate pair, trigger on the high side falling edge, timebase 100 ns per division or finer. Record the real scope specs from the datasheet. No scope was connected for this page.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="sources" aria-label="What is real and what is simulated">
+    <div class="truth">
+      <div class="truth-box">
+        <span class="truth-tag">REAL</span>
+        <p>The Python budget and equations in <b>bldc-driver-board/tools/measurement_budget.py</b> and the bench steps in <b>docs/measurement_plan.md</b>. The BOM and datasheet inputs are listed in the report. This panel runs the same equations in JavaScript.</p>
+      </div>
+      <div class="truth-box sim">
+        <span class="truth-tag">SIMULATED</span>
+        <p>The board is not built and no scope or meter is connected. The current inputs are BOM and datasheet limits. The scope inputs are example instrument specs. The output is a calculated interval, not captured data. Replace the inputs with real instrument specs before a bench claim.</p>
+      </div>
+    </div>
+    <p class="note"><b>Sources:</b> Susumu KRL3216T4-M-R002-F-T1 2 mOhm 1 percent shunt in <code>docs/bom.csv</code>; TI DRV8301 datasheet SLOS719F, section 6.6; ST STM32F103x8 and STM32F103xB datasheet DS5319. Full budget table and limits: <code>reports/measurement_budget.md</code> and <code>docs/measurement_plan.md</code>.</p>
+  </section>
+
+  <div class="foot"><span>CALCULATION ONLY · NO BOARD BUILT OR TESTED</span><span>REV B · 16 A DESIGN POINT · 500 ns DEAD TIME TARGET</span></div>
+</main>
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const R3 = Math.sqrt(3);
+  const rect = (bound) => Math.abs(bound) / R3;
+  const rss = (values) => Math.sqrt(values.reduce((sum, v) => sum + v * v, 0));
+  const fmt = (value, digits) => Number(value).toFixed(digits);
+
+  function rowHTML(name, bound, standard, unit, dominant) {
+    return '<tr' + (dominant ? ' class="is-dom"' : '') + '><td>' + name + '</td><td class="num">' + fmt(bound, 3) + ' ' + unit + '</td><td class="num">' + fmt(standard, 3) + ' ' + unit + '</td></tr>';
+  }
+
+  function updateCurrent() {
+    const current = Number($("cur").value);
+    const shuntTol = Number($("shuntTol").value);
+    const gainErr = Number($("gainErr").value);
+    const offset = Number($("offset").value);
+    const adcLsb = Number($("adcLsb").value);
+    const vrefErr = Number($("vrefErr").value);
+    $("curOut").textContent = fmt(current, 1) + " A";
+    $("shuntTolOut").textContent = fmt(shuntTol, 1) + " %";
+    $("gainErrOut").textContent = fmt(gainErr, 1) + " %";
+    $("offsetOut").textContent = fmt(offset, 1) + " mV";
+    $("adcLsbOut").textContent = fmt(adcLsb, 1) + " LSB";
+    $("vrefErrOut").textContent = fmt(vrefErr, 1) + " %";
+    const shuntV = current * 0.002;
+    const ampOut = shuntV * 10;
+    const offsetPct = (offset / 1000) / shuntV * 100;
+    const adcPct = (adcLsb * (3.3 / 4096)) / ampOut * 100;
+    const rows = [
+      ["Shunt tolerance", shuntTol, "percent"],
+      ["DRV8301 gain, G = 10", gainErr, "percent"],
+      ["DRV8301 input offset", offsetPct, "percent"],
+      ["STM32 ADC total error", adcPct, "percent"],
+      ["3V3 reference, assumed", vrefErr, "percent"]
+    ].map(([name, bound, unit]) => ({ name, bound, unit, u: rect(bound) }));
+    let dominant = rows[0];
+    rows.forEach((r) => { if (r.u > dominant.u) dominant = r; });
+    const combined = rss(rows.map((r) => r.u));
+    const expanded = 2 * combined;
+    $("curExp").textContent = fmt(expanded, 2) + " %";
+    $("curAbs").textContent = "± " + fmt(current * expanded / 100, 2) + " A at " + fmt(current, 1) + " A";
+    $("curComb").textContent = fmt(combined, 2) + " %";
+    $("curDom").textContent = "Dominant: " + dominant.name;
+    $("curRows").innerHTML = rows.map((r) => rowHTML(r.name, r.bound, r.u, r.unit, r === dominant)).join("");
+  }
+
+  function updateDead() {
+    const deadNs = Number($("deadNs").value);
+    const tbPpm = Number($("tbPpm").value);
+    const sampleNs = Number($("sampleNs").value);
+    const skewNs = Number($("skewNs").value);
+    const jitterNs = Number($("jitterNs").value);
+    $("deadNsOut").textContent = fmt(deadNs, 0) + " ns";
+    $("tbPpmOut").textContent = fmt(tbPpm, 0) + " ppm";
+    $("sampleNsOut").textContent = fmt(sampleNs, 1) + " ns";
+    $("skewNsOut").textContent = fmt(skewNs, 1) + " ns";
+    $("jitterNsOut").textContent = fmt(jitterNs, 1) + " ns";
+    const timebaseNs = deadNs * tbPpm * 1e-6;
+    const rows = [
+      ["Timebase accuracy", timebaseNs],
+      ["Sample interval", sampleNs],
+      ["Channel skew", skewNs],
+      ["Threshold jitter", jitterNs]
+    ].map(([name, bound]) => ({ name, bound, u: rect(bound) }));
+    let dominant = rows[0];
+    rows.forEach((r) => { if (r.u > dominant.u) dominant = r; });
+    const combined = rss(rows.map((r) => r.u));
+    const expanded = 2 * combined;
+    $("deadExp").textContent = fmt(expanded, 2) + " ns";
+    $("deadAbs").textContent = fmt(expanded / deadNs * 100, 2) + " % at " + fmt(deadNs, 0) + " ns";
+    $("deadComb").textContent = fmt(combined, 2) + " ns";
+    $("deadDom").textContent = "Dominant: " + dominant.name;
+    $("deadRows").innerHTML = rows.map((r) => rowHTML(r.name, r.bound, r.u, "ns", r === dominant)).join("");
+  }
+
+  ["cur", "shuntTol", "gainErr", "offset", "adcLsb", "vrefErr"].forEach((id) => {
+    $(id).addEventListener("input", updateCurrent);
+  });
+  ["deadNs", "tbPpm", "sampleNs", "skewNs", "jitterNs"].forEach((id) => {
+    $(id).addEventListener("input", updateDead);
+  });
+  updateCurrent();
+  updateDead();
+})();
+</script>
+</body>
+</html>

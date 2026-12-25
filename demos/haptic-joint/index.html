@@ -156,6 +156,33 @@
     canvas#feaPlot { height: 150px; }
     .slider-row input[type="range"] { height: 24px; }
   }
+  .tol-window { margin-top: 14px; }
+  .win-head #tolVerdict.is-ok { color: var(--green); }
+  .win-head #tolVerdict.is-bad { color: var(--red); }
+  .tol-summary { display: grid; grid-template-columns: minmax(230px, .85fr) minmax(0, 1.15fr); gap: 10px 14px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .tol-cases { display: grid; gap: 6px; align-content: start; }
+  .tol-cases .ctl-head { color: var(--gold); }
+  .tol-cases button {
+    width: 100%; text-align: left; padding: 6px 8px; border: 1px solid rgba(134, 170, 255, 0.26);
+    background: rgba(5, 8, 23, 0.55); color: var(--muted); font-size: 9.5px; letter-spacing: 0.04em; cursor: pointer;
+  }
+  .tol-cases button:hover { border-color: var(--gold); color: var(--paper); }
+  .tol-cases button.is-on { border-color: var(--red); color: var(--paper); box-shadow: inset 2px 0 0 var(--red); background: rgba(226, 60, 77, 0.12); }
+  .tol-readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; align-content: start; }
+  .tol-body { padding: 10px 12px 12px; }
+  .tol-body table { width: 100%; border-collapse: collapse; font-size: 9px; }
+  .tol-body caption { text-align: left; padding-bottom: 6px; color: var(--dim); font-size: 8.5px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tol-body th { text-align: left; padding: 4px 5px; border-bottom: 1px solid rgba(240, 197, 106, 0.22); color: var(--dim); font-weight: 500; font-size: 8px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .tol-body td { padding: 4px 5px; border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: var(--muted); vertical-align: top; }
+  .tol-body td.num, .tol-body th.num { text-align: right; white-space: nowrap; }
+  .tol-truth { margin-top: 9px; padding: 8px 10px; border-left: 3px solid var(--gold); background: rgba(10, 16, 38, 0.72); color: var(--muted); font-size: 10px; line-height: 1.5; }
+  .tol-truth b { color: var(--gold); }
+  @media (max-width: 640px) {
+    .tol-summary { grid-template-columns: minmax(0, 1fr); }
+    .tol-readouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tol-body table { font-size: 8.5px; }
+    .tol-body th, .tol-body td { padding: 4px 3px; }
+  }
   html.is-embed .top { display: none; }
   html.is-embed main { width: 100%; padding: 10px 12px 12px; }
   html.is-embed .hero { padding: 0 0 6px; }
@@ -240,6 +267,33 @@
       </div>
     </div>
     <div class="win-foot"><span>J 0.000586 kg m² · knob radius 60 mm · torque limit 1.03 N m · first mode 73.37 Hz</span><span>MODEL · CALCULIX DATA · NOT A MACHINED PART</span></div>
+  </section>
+  <section class="window tol-window" aria-label="Tolerance and fit check for the shaft in the bracket foot hole">
+    <div class="win-head"><span>TOLERANCE AND FIT CHECK · SHAFT IN BRACKET FOOT HOLE</span><span id="tolVerdict" class="is-ok">HOLDS</span></div>
+    <div class="tol-summary">
+      <div class="tol-cases" role="group" aria-label="Foot fastening case">
+        <div class="ctl-head"><span>Foot fastening case</span><b>CAD stack</b></div>
+        <button type="button" data-tol="as_drawn" class="is-on" aria-pressed="true">As drawn · foot not fixed</button>
+        <button type="button" data-tol="fixed_with_m3" aria-pressed="false">2 x M3 in clearance holes</button>
+        <button type="button" data-tol="doweled_and_opened" aria-pressed="false">2 dowels + 6.6 H8 hole</button>
+      </div>
+      <div class="tol-readouts">
+        <div class="readout is-key"><span>Worst case minimum gap</span><b id="tolMin">0.200 mm</b></div>
+        <div class="readout"><span>Margin over 0.200 mm</span><b id="tolMargin">0.000 mm</b></div>
+        <div class="readout"><span>RSS minimum gap</span><b id="tolRss">0.2016 mm</b></div>
+        <div class="readout"><span>Worst case maximum gap</span><b id="tolMax">0.215 mm</b></div>
+      </div>
+    </div>
+    <div class="tol-body">
+      <table>
+        <caption>Contributors to the radial gap · nominal 6 mm shaft, 6.4 mm or 6.6 mm foot hole</caption>
+        <thead><tr><th>Contributor</th><th>Fit or band</th><th class="num">Center on gap</th><th class="num">Half band</th></tr></thead>
+        <tbody id="tolRows"></tbody>
+      </table>
+      <p class="panel-note" id="tolNote"><b>As drawn:</b> the foot is not fixed, so the hole centers on the shaft. The worst case gap is 0.200 mm with zero margin.</p>
+      <div class="tol-truth"><b>REAL</b> The nominal fits, contributors and stack data come from the joint-cad-fea repo: <code>docs/stack_up.csv</code> and <code>tools/stack_up.py</code>. This panel recomputes worst case and RSS from the same contributors. <b>SIMULATED</b> No part has been machined or measured; the gap is a CAD stack on the model. A real fit check needs calipers or a gauge on the machined parts.</div>
+    </div>
+    <div class="win-foot"><span>6 h6 SHAFT · 6.4 H8 OR 6.6 H8 HOLE · REQUIRED GAP 0.200 mm · ANGLE BUDGET STILL FAILS AT 0.0509 deg</span><span>CAD STACK · NO PART MACHINED</span></div>
   </section>
   <p class="note-repo">FreeCAD scripts, CalculiX deck, GD&amp;T sheets and the FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The drawings are not a built part. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
 </main>
@@ -735,6 +789,79 @@
     state.lastWall = performance.now();
     state.raf = requestAnimationFrame(frame);
   }
+})();
+</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var REQUIRED = 0.200;
+  var CASES = {
+    as_drawn: {
+      base: 0.200,
+      contributors: [
+        { name: "Shaft diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
+        { name: "Foot hole, 6.4 H8", fit: "6.400 +0.022 / 0", center: 0.0055, half: 0.0055 },
+        { name: "Bracket offset from shaft axis", fit: "foot not fixed", center: 0, half: 0 }
+      ],
+      note: "<b>As drawn:</b> the foot is not fixed, so the hole centers on the shaft. The worst case gap is 0.200 mm with zero margin. The angle budget still fails as drawn at 0.0509 deg against 0.0500 deg."
+    },
+    fixed_with_m3: {
+      base: 0.200,
+      contributors: [
+        { name: "Shaft diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
+        { name: "Foot hole, 6.4 H8", fit: "6.400 +0.022 / 0", center: 0.0055, half: 0.0055 },
+        { name: "Foot hole position", fit: "diameter 0.2", center: 0, half: 0.100 },
+        { name: "M3 clearance play", fit: "3.4 hole on 3.0 screw", center: 0, half: 0.200 }
+      ],
+      note: "<b>Fixed with M3:</b> two M3 screws in clearance holes do not locate the foot. The worst case gap drops to -0.100 mm, short by 0.300 mm. RSS also fails at -0.016 mm. This case does not hold."
+    },
+    doweled_and_opened: {
+      base: 0.300,
+      contributors: [
+        { name: "Shaft diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
+        { name: "Foot hole, 6.6 H8", fit: "6.600 +0.022 / 0", center: 0.0055, half: 0.0055 },
+        { name: "Dowel hole position", fit: "diameter 0.05", center: 0, half: 0.025 },
+        { name: "Dowel fit play", fit: "3.012 hole on 2.994 pin", center: 0, half: 0.009 }
+      ],
+      note: "<b>2 dowels and a 6.6 mm hole:</b> the foot is located by two 3 mm dowels and the hole is opened to 6.6 H8. Worst case minimum gap is 0.266 mm, margin 0.066 mm. This is the recommended change."
+    }
+  };
+  var active = "as_drawn";
+  function fmt(v) { return (v >= 0 ? "" : "") + v.toFixed(3) + " mm"; }
+  function renderTol() {
+    var c = CASES[active];
+    var mean = c.base;
+    var sumHalf = 0;
+    var sumSq = 0;
+    c.contributors.forEach(function (row) { mean += row.center; sumHalf += row.half; sumSq += row.half * row.half; });
+    var worstMin = mean - sumHalf;
+    var worstMax = mean + sumHalf;
+    var rssHalf = Math.sqrt(sumSq);
+    var rssMin = mean - rssHalf;
+    var margin = worstMin - REQUIRED;
+    var holds = margin >= -1e-9;
+    $("tolMin").textContent = fmt(worstMin);
+    $("tolMargin").textContent = fmt(margin);
+    $("tolRss").textContent = fmt(rssMin);
+    $("tolMax").textContent = fmt(worstMax);
+    var verdict = $("tolVerdict");
+    verdict.textContent = holds ? "HOLDS" : "FAILS";
+    verdict.className = holds ? "is-ok" : "is-bad";
+    $("tolRows").innerHTML = c.contributors.map(function (row) {
+      return '<tr><td>' + row.name + '</td><td>' + row.fit + '</td><td class="num">' + (row.center >= 0 ? "+" : "") + row.center.toFixed(4) + '</td><td class="num">' + row.half.toFixed(4) + '</td></tr>';
+    }).join("");
+    $("tolNote").innerHTML = c.note + " Mean gap " + mean.toFixed(4) + " mm; RSS half band " + rssHalf.toFixed(4) + " mm.";
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tol]"), function (btn) {
+      var on = btn.getAttribute("data-tol") === active;
+      btn.classList.toggle("is-on", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-tol]"), function (btn) {
+    btn.addEventListener("click", function () { active = btn.getAttribute("data-tol"); renderTol(); });
+  });
+  renderTol();
 })();
 </script>
 </body>
