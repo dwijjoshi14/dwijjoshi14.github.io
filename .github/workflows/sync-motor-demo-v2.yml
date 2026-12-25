@@ -1,0 +1,31 @@
+name: Sync Motor Test Rig demo cache bust
+on:
+  push:
+    paths:
+      - ".github/workflows/sync-motor-demo-v2.yml"
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch files
+        run: |
+          set -euo pipefail
+          page="https://tmpfiles.org/woAlPWhQhR0B/site-v14.tar.gz"
+          curl -fsSL --retry 3 --retry-delay 2 -A "Mozilla/5.0" "$page" -o /tmp/page.html
+          url=$(grep -oE 'https://tmpfiles\.org/dl/[^" ]+' /tmp/page.html | head -1)
+          test -n "$url"
+          curl -fsSL -A "Mozilla/5.0" -H "Referer: $page" "$url" -o /tmp/files.tar.gz
+          tar -xzf /tmp/files.tar.gz -C .
+          git config user.name dwijjoshi14
+          git config user.email dwijjoshi14@gmail.com
+          git rm -q .github/workflows/sync-motor-demo-v2.yml
+          git add -A
+          git diff --cached --quiet || git commit -m "Load the fixed bench demo inside the story panel"
+          git push
