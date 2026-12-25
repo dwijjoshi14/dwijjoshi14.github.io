@@ -460,7 +460,7 @@
       $("progress").textContent = "idle";
       return;
     }
-    const idx = Math.min(N - 1, state.revealed - 1);
+    const idx = Math.max(0, Math.min(N - 1, state.revealed - 1));
     const row = rows[idx];
     $("progress").textContent = "step " + (Number(row.step) + 1) + " / " + stepBands.length + " · " + Number(row.duty_pct).toFixed(0) + "%";
   }
@@ -548,9 +548,9 @@
 
   function tick(now) {
     if (!state.running) return;
-    const p = Math.min(1, (now - state.start) / DURATION_MS);
+    const p = Math.max(0, Math.min(1, (now - state.start) / DURATION_MS));
     state.progress = p;
-    const idx = Math.min(N - 1, Math.floor(p * (N - 1)));
+    const idx = Math.max(0, Math.min(N - 1, Math.floor(p * (N - 1))));
     state.revealed = idx + 1;
     const row = rows[idx];
     showLive(row);
