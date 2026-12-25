@@ -120,44 +120,44 @@ PROJECTS.push({
   kicker: "digital twin · c11 firmware · c++20 simulation · 2026",
   cats: ["firmware", "control"],
   year: "2026",
-  short: "A switching-level twin of a haptic joint with real field-oriented control firmware running inside it. Two joints, one UDP socket, 46 tests.",
-  summary: "A switching-level twin of a haptic joint with the real field-oriented control firmware running inside it, unmodified. Two joints over one UDP socket separate 0.696 rad at 8 ms of delay; a passivity controller holds them to 0.111 rad.",
+  short: "A switching level twin of a haptic joint with real field oriented control firmware running inside it. Two joints, one UDP socket, 46 tests.",
+  summary: "A switching level twin of a haptic joint with the real field oriented control firmware running inside it, unmodified. Two joints over one UDP socket separate 0.696 rad at 8 ms of delay; a passivity controller holds them to 0.111 rad.",
   problem: "A haptic joint feels right only if its control loop is honest down to the switching edge. Testing that on hardware is slow, and mocking the firmware hides the bugs that matter.",
   build: [
-    "The firmware is not a mock. It is C11 written for a Cortex-M4: Clarke and Park transforms, space vector modulation, a 20 kHz current loop with d/q decoupling and back-EMF feedforward, dead-time compensation, a speed loop, a position cascade, a 20 kHz impedance mode and a passivity observer. It includes only its own headers, hal.h and three standard headers, links no libm, and builds to 8,271 bytes of .text and .data against a 16,384 byte budget. A build step fails if it ever includes a simulator header, and the same sources cross-compile for the target.",
-    "Two plants sit behind that one interface: an average voltage source, and a switching inverter that resolves a 1 MHz carrier, signs its own dead-time error by phase current, counts device transitions and moves a 100 uF bus. The inverter is modelled to the measurement: 500 ns of dead time at 36 V and 20 kHz gives 1.66 percent THD and 29.7 mA of fifth harmonic at 1.96 A, and compensation after the limiter takes that to 0.27 percent.",
+    "The firmware is not a mock. It is C11 written for a Cortex-M4: Clarke and Park transforms, space vector modulation, a 20 kHz current loop with d/q decoupling and back EMF feedforward, dead time compensation, a speed loop, a position cascade, a 20 kHz impedance mode and a passivity observer. It includes only its own headers, hal.h and three standard headers, links no libm, and builds to 8,271 bytes of .text and .data against a 16,384 byte budget. A build step fails if it ever includes a simulator header, and the same sources build for the target.",
+    "Two plants sit behind that one interface: an average voltage source, and a switching inverter that resolves a 1 MHz carrier, signs its own dead time error by phase current, counts device transitions and moves a 100 uF bus. The inverter is modelled to the measurement: 500 ns of dead time at 36 V and 20 kHz gives 1.66 percent THD and 29.7 mA of fifth harmonic at 1.96 A, and compensation after the limiter takes that to 0.27 percent.",
     "The pair is real as well. Each joint is its own process with its own plant, encoder noise and bridge, and the two talk over a UDP socket in 40 byte packets, one per control window. At 8 ms of delay and 40 N m/rad the two angles end 0.696 rad apart from a 2 mrad release, and a passivity controller at each end holds that to 0.111 rad.",
   ],
   works: [
     "20 kHz current loop inside a 1 MHz switching inverter.",
     "C11 firmware builds for a Cortex-M4 in 8,271 of 16,384 bytes; no libm.",
-    "Dead-time compensation: 1.66% THD down to 0.27% at 1.96 A.",
+    "Dead time compensation: 1.66% THD down to 0.27% at 1.96 A.",
     "Two joints at 8 ms delay: 0.696 rad apart, 0.111 rad with a passivity controller at each end.",
     "46 test cases, sanitizers, static analysis and CI.",
   ],
-  limits: "Every number is simulated and stamped with its commit. The two-port observer was a few percent off the one-port controller everywhere and 17% worse at the longest delay; that negative is published beside the wins.",
+  limits: "Every number is simulated and stamped with its commit. The two port observer was a few percent off the one port controller everywhere and 17% worse at the longest delay; that negative is published beside the wins.",
   facts: [["firmware", "8,271 / 16,384 B"], ["current loop", "20 kHz"], ["inverter", "1 MHz switching"], ["pair gap", "0.696 → 0.111 rad"], ["tests", "46 cases"], ["wire", "40 B per window"]],
   stack: ["C11", "field oriented control", "space vector modulation", "C++20 simulation", "1 MHz switching plant", "two port passivity", "UDP sockets", "CMake", "sanitizers", "GitHub Actions"],
   links: [
     { label: "view on github", href: "https://github.com/dwijjoshi14/Tandem-Sim" },
     { label: "results and figures", href: "https://github.com/dwijjoshi14/Tandem-Sim/blob/main/docs/results.md" },
   ],
-  image: { src: "tandem-sim-pair.png", alt: "Two simulated joint angles over one UDP socket, with and without a two-port passivity controller", cap: "Committed figure from the repo: two joint angles over one UDP socket, with and without passivity control." },
+  image: { src: "tandem-sim-pair.png", alt: "Two simulated joint angles over one UDP socket, with and without a two port passivity controller", cap: "Committed figure from the repo: two joint angles over one UDP socket, with and without passivity control." },
   demoTag: "coupled joint pair",
   demoAlt: "Interactive sketch of two simulated joint angles over a delayed link, with and without a passivity controller",
-  demoCaption: "<b>Interactive sketch.</b> Move the link delay and toggle the passivity controller. The real twin is C11 and C++20; measured at 8 ms: 0.696 rad apart, 0.111 rad with passivity.",
-  viewer: "3D joint viewer slot — haptic joint geometry",
+  demoCaption: "<b>Interactive sketch.</b> Move the link delay and toggle the passivity controller. The real twin is C11 and C++20. Simulated at 8 ms: 0.696 rad apart, 0.111 rad with passivity.",
+  viewer: "3D haptic joint geometry",
 });
 
 PROJECTS.push({
   slug: "bldc-drive",
   title: "BLDC Drive",
-  subtitle: "20 kHz field-oriented control",
+  subtitle: "20 kHz field oriented control",
   kicker: "motor control · c11 · field oriented control · 2026",
   cats: ["firmware", "control"],
   year: "2026",
-  short: "A 20 kHz field-oriented drive in C11. Dead-time compensation holds simulated current error to 0.0049 A rms.",
-  summary: "A 20 kHz field-oriented drive for a small 24 V BLDC motor, written in C11 behind one hardware header. Dead-time compensation cuts simulated current error from 0.0271 to 0.0049 A rms; 44 tests, software-in-the-loop.",
+  short: "A 20 kHz field oriented drive in C11. Dead time compensation holds simulated current error to 0.0049 A rms.",
+  summary: "A 20 kHz field oriented drive for a small 24 V BLDC motor, written in C11 behind one hardware header. Dead time compensation cuts simulated current error from 0.0271 to 0.0049 A rms. 44 tests, software in the loop.",
   problem: "Dead time is not a rounding error. At 500 ns and 20 kHz it distorts phase current, and a drive that only works with ideal switches is not a drive.",
   build: [
     "The firmware talks to the hardware through one header, hal.h, and a simulator implements that same header over a plant model. The loop the tests exercise on the laptop is the loop that will be flashed.",
@@ -166,30 +166,30 @@ PROJECTS.push({
   ],
   works: [
     "24 V drive in 6,732 of 32,768 bytes.",
-    "20 kHz current loop with space vector modulation, dead-time compensation and d/q decoupling.",
+    "20 kHz current loop with space vector modulation, dead time compensation and d/q decoupling.",
     "Simulated current error at 2 A cut from 0.0271 to 0.0049 A rms.",
     "Latched protection across five faults; a clear is refused while the condition is still raised.",
-    "44 test entries, software-in-the-loop.",
+    "44 test entries, software in the loop.",
   ],
-  limits: "Software-in-the-loop. Coast, brake resistor or controlled ramp-down is a decision written down for the board, not yet measured on hardware.",
+  limits: "Software in the loop. Coast, brake resistor or controlled ramp down is written down for the board, not measured on hardware.",
   facts: [["current loop", "20 kHz"], ["firmware", "6,732 / 32,768 B"], ["error at 2 A", "0.0271 → 0.0049 A rms"], ["protection", "5 latched faults"], ["tests", "44 entries"], ["bus", "24 V"]],
-  stack: ["C11", "field oriented control", "space vector modulation", "dead-time compensation", "latched protection", "CMake"],
+  stack: ["C11", "field oriented control", "space vector modulation", "dead time compensation", "latched protection", "CMake"],
   links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/bldc-drive/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-drive" }],
   image: { src: "bldc-drive.png", alt: "Simulated speed step to 1000 rpm and load step response through the BLDC drive", cap: "Simulated speed step to 1000 rpm and load step response." },
-  demoTag: "three-phase currents",
-  demoAlt: "Interactive sketch of three-phase motor currents with dead-time error, comparing compensation on and off",
-  demoCaption: "<b>Interactive sketch.</b> Change the speed and toggle dead-time compensation. Real measured result at 2 A: simulated current error 0.0271 → 0.0049 A rms.",
-  viewer: "3D motor + inverter viewer slot — 24 V BLDC and drive board",
+  demoTag: "three phase currents",
+  demoAlt: "Interactive sketch of three phase motor currents with dead time error, comparing compensation on and off",
+  demoCaption: "<b>Interactive sketch.</b> Change the speed and toggle dead time compensation. Simulated result at 2 A: current error 0.0271 → 0.0049 A rms.",
+  viewer: "3D motor and inverter, 24 V BLDC and drive board",
 });
 
 PROJECTS.push({
   slug: "plc-can-motor-rig",
   title: "PLC/CAN Motor Rig",
-  subtitle: "One DBC contract, watchdogs, latching e-stop",
+  subtitle: "One DBC contract, watchdogs, latching emergency stop",
   kicker: "plc · can bus · test automation · 2026",
   cats: ["firmware", "hardware", "control"],
   year: "2026",
-  short: "Seven CAN 2.0A messages, one DBC contract. A structured-text PLC, watchdogs and a latching e-stop.",
+  short: "Seven CAN 2.0A messages, one DBC contract. A structured text PLC, watchdogs and a latching emergency stop.",
   summary: "A PLC program, a drive node and an I/O node with a latching emergency stop, talking over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file. 76 tests and 26 acceptance checks.",
   problem: "A motor rig needs one message contract that the PLC, the drive and the tests all agree on. Prose is not a contract.",
   build: [
@@ -211,10 +211,10 @@ PROJECTS.push({
     { label: "view on github", href: "https://github.com/dwijjoshi14/plc-can-motor-rig" },
   ],
   image: { src: "plc-can-motor-rig.png", alt: "PLC/CAN motor rig replay demo at 2,000 rpm, labelled simulated replay", cap: "Live replay at 2,000 rpm, labelled as a simulated replay." },
-  demoTag: "latched e-stop state machine",
+  demoTag: "latched emergency stop state machine",
   demoAlt: "Interactive sketch of a motor rig state machine with start, latching emergency stop and reset over seven CAN frames",
-  demoCaption: "<b>Interactive sketch.</b> Press E-stop: the drive trips and latches. Releasing it does not restart the motor; only Reset then Start does. Real rig: 7 CAN 2.0A messages at 250 kbit/s, 76 tests.",
-  viewer: "3D bench rig viewer slot — PLC, drive and I/O nodes",
+  demoCaption: "<b>Interactive sketch.</b> Press the emergency stop: the drive trips and latches. Releasing it does not restart the motor; only Reset then Start does. Real rig: 7 CAN 2.0A messages at 250 kbit/s, 76 tests.",
+  viewer: "3D bench rig, PLC, drive and I/O nodes",
 });
 
 PROJECTS.push({
@@ -225,26 +225,26 @@ PROJECTS.push({
   cats: ["firmware", "hardware"],
   year: "2026",
   short: "UART and SPI sharing one register bank. 438 checks; 300 of 5,280 LUT4 on iCE40 UP5K.",
-  summary: "A UART and an SPI slave sharing one four-register bank, so a host on either bus sees the same state. 438 self-checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 and reports 59.82 MHz against 12 MHz.",
+  summary: "A UART and an SPI slave sharing one four register bank, so a host on either bus sees the same state. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 and reports 59.82 MHz against 12 MHz.",
   problem: "Two serial buses that each keep their own copy of the state will disagree the first time both talk. One shared register bank is the fix.",
   build: [
     "A UART and an SPI slave both read and write the same four registers, so a host on either bus sees the same state. That is the peripheral pattern behind sensor bridges, debug ports and bus converters.",
-    "Written in Verilog-2001 and verified with Icarus Verilog: 4 suites, 438 self-checking checks, directed and randomized traffic on both buses and across them.",
+    "Written in Verilog 2001 and verified with Icarus Verilog: 4 suites, 438 self checking checks, directed and randomized traffic on both buses and across them.",
     "Synthesised and placed and routed with Yosys and nextpnr for iCE40 UP5K: 300 of 5,280 LUT4, 9 of 39 IO pins, 59.82 MHz reported maximum against a 12 MHz constraint.",
   ],
   works: [
-    "438 self-checking simulation checks in 4 suites.",
+    "438 self checking simulation checks in 4 suites.",
     "300 of 5,280 LUT4 and 9 of 39 IO pins on iCE40 UP5K.",
     "59.82 MHz reported maximum against a 12 MHz constraint.",
-    "UART and SPI slave share one four-register bank.",
+    "UART and SPI slave share one four register bank.",
   ],
-  limits: "Not yet on hardware. Simulation and synthesis only.",
+  limits: "Not on hardware. Simulation and synthesis only.",
   facts: [["checks", "438"], ["logic", "300 / 5,280 LUT4"], ["clock", "59.82 MHz vs 12 MHz"], ["target", "iCE40 UP5K"], ["registers", "4 shared"], ["io", "9 of 39 pins"]],
-  stack: ["Verilog-2001", "UART", "SPI", "Icarus Verilog", "Yosys", "nextpnr"],
+  stack: ["Verilog 2001", "UART", "SPI", "Icarus Verilog", "Yosys", "nextpnr"],
   links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/fpga-uart-spi" }],
-  image: { src: "fpga-uart-spi.svg", alt: "Diagram of UART and SPI sharing one four-register bank, with simulation and synthesis numbers", cap: "UART and SPI sharing one register bank, with the simulation and synthesis numbers." },
-  demoTag: "shared 4-register bank",
-  demoAlt: "Interactive sketch of a UART and an SPI host writing to the same four-register bank",
+  image: { src: "fpga-uart-spi.svg", alt: "Diagram of UART and SPI sharing one four register bank, with simulation and synthesis numbers", cap: "UART and SPI sharing one register bank, with the simulation and synthesis numbers." },
+  demoTag: "shared 4 register bank",
+  demoAlt: "Interactive sketch of a UART and an SPI host writing to the same four register bank",
   demoCaption: "<b>Interactive sketch.</b> Write to a register from the UART host, then read it from the SPI host: it is the same bank. Real bridge: 438 checks, 300 of 5,280 LUT4, 59.82 MHz max.",
 });
 
@@ -257,7 +257,7 @@ PROJECTS.push({
   year: "2026",
   short: "Three FreeRTOS tasks on a thermal plant that pushes back. 494 checks under three sanitizers.",
   summary: "Three FreeRTOS tasks regulating a thermal model that pushes back: queues, a binary semaphore and a mutex behind a hysteresis fan policy, plus EMA filtering, a watchdog and injected sensor faults. 494 checks pass under sanitizers.",
-  problem: "An earlier version of this ran three tasks on a scripted waveform, which meant nothing could really go wrong. A plant that reacts to the fan makes overshoot, saturation and recovery real.",
+  problem: "An earlier version of this ran three tasks on a scripted waveform, which meant nothing could really go wrong. A plant that reacts to the fan makes overshoot, saturation and recovery real. A lighting desk runs cues the same way. A cue has a deadline, and late is late.",
   build: [
     "This version samples a first order thermal model that heats up from a workload and cools from the fan the controller commands. SensorTask samples every 200 ms, ControlTask runs the fan policy, DisplayTask renders and exports telemetry.",
     "ControlTask runs a hysteresis state machine with a 2 °C guard band. It escalates the moment a reading crosses a threshold and steps down one state at a time, only after the temperature falls a full band below the line that caused the step.",
@@ -274,7 +274,7 @@ PROJECTS.push({
   facts: [["tasks", "3"], ["sample period", "200 ms"], ["checks", "494"], ["cases", "77"], ["peak", "80.8 °C"], ["sanitizers", "ASan · UBSan · TSan"]],
   stack: ["C11", "FreeRTOS", "POSIX threads", "queues and semaphores", "hysteresis control", "EMA filter", "sanitizers", "GitHub Actions"],
   links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/rtos-task-scheduler/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/rtos-task-scheduler" }],
-  image: { src: "rtos-thermal-response.png", alt: "Closed-loop thermal response chart: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent", cap: "Recorded response from the repo: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent." },
+  image: { src: "rtos-thermal-response.png", alt: "Closed loop thermal response chart: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent", cap: "Recorded response from the repo: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent." },
   demoTag: "hysteresis fan loop",
   demoAlt: "Interactive sketch of a thermal trace with a hysteresis fan controller stepping through 40, 70 and 100 percent duty",
   demoCaption: "<b>Interactive sketch.</b> Move the workload and watch the fan step through 40, 70 and 100 percent with a 2 °C guard band. Recorded run: peak 80.8 °C, 494 checks.",
@@ -288,12 +288,12 @@ PROJECTS.push({
   cats: ["cad", "hardware"],
   year: "2026",
   short: "Five scripted parts, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin.",
-  summary: "Five machined parts for a one-degree-of-freedom haptic joint, built by script in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin; the angle budget does not hold as drawn.",
+  summary: "Five machined parts for a one degree of freedom haptic joint, built by script in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin; the angle budget does not hold as drawn.",
   problem: "The mechanical half of the haptic joint has to fit together, stay stiff and be manufacturable on paper. The tightest gap is decided by how the bracket foot is fixed.",
   build: [
     "Five machined parts built headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle.",
     "The tightest clearance, shaft in bracket foot hole, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm.",
-    "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz clear of the loop and the anti-resonance keep-out, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
+    "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz, clear of the loop and the anti resonance band, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
   ],
   works: [
     "Five machined parts built headless in FreeCAD, exported to STEP.",
@@ -303,13 +303,13 @@ PROJECTS.push({
   ],
   limits: "The angle budget does not hold as drawn, and the report says so.",
   facts: [["tightest gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 × A3"], ["dimensions", "77"], ["control frames", "20"]],
-  stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack-up", "STEP", "Python"],
+  stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack", "STEP", "Python"],
   links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/joint-cad-fea" }],
   image: { src: "haptic-joint.png", alt: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error", cap: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error." },
   demoTag: "clearance stack-up",
   demoAlt: "Interactive sketch of the bracket foot clearance for three mounting options: as drawn, two M3 screws and two dowels",
-  demoCaption: "<b>Interactive sketch of the tolerance stack.</b> Values from the report: as drawn 0.200 mm with zero margin, two M3 clearance screws -0.100 mm (fails), two dowels and a 6.6 mm hole 0.266 mm (holds).",
-  viewer: "CAD viewer slot — five-part haptic joint (STEP / GLB)",
+  demoCaption: "<b>Interactive sketch of the tolerance stack.</b> Values from the report: as drawn 0.200 mm with zero margin, two M3 clearance screws minus 0.100 mm (fails), two dowels and a 6.6 mm hole 0.266 mm (holds).",
+  viewer: "3D haptic joint (STEP / GLB)",
 });
 PROJECTS.push({
   slug: "tandem-control-model",
@@ -318,28 +318,28 @@ PROJECTS.push({
   kicker: "control modelling · xcos · python · 2026",
   cats: ["control"],
   year: "2026",
-  short: "A position-velocity-current cascade built in Xcos and Python. The two agree to 1.0e-05 rad.",
-  summary: "A block-diagram control model of the TANDEM-SIM joint, built with free tools and no MATLAB licence. A position, velocity and current cascade agrees with the Python run to 1.0e-05 rad of position. 68 tests.",
+  short: "A position, velocity and current cascade built in Xcos and Python. The two agree to 1.0e−05 rad.",
+  summary: "A block diagram control model of the TANDEM-SIM joint, built with free tools and no MATLAB licence. A position, velocity and current cascade agrees with the Python run to 1.0e−05 rad of position. 68 tests.",
   problem: "The joint's control model should not depend on a MATLAB licence, and a diagram that nobody checks drifts away from the code.",
   build: [
     "A block diagram control model of the TANDEM-SIM haptic joint built with free tools. The reference plant is checked open loop against the twin's own plant, then written a second time in the rotor frame.",
-    "A position, velocity and current cascade runs over it with the twin's own sample to actuation delay, back EMF and cross coupling feed forward. The Xcos diagram is built from code on both gain sets and agrees with the matching Python run to 1.0e-05 rad of position.",
+    "A position, velocity and current cascade runs over it with the twin's own sample to actuation delay, back EMF and cross coupling feed forward. The Xcos diagram is built from code on both gain sets and agrees with the matching Python run to 1.0e−05 rad of position.",
     "CI regenerates the figure and fails if the committed file has drifted. 68 tests.",
   ],
   works: [
     "Reference plant checked open loop against the twin's own plant, then written again in the rotor frame.",
-    "Position, velocity and current cascade with the twin's sample-to-actuation delay, back EMF and cross-coupling feedforward.",
-    "Xcos diagram agrees with the Python run to 1.0e-05 rad of position on both gain sets.",
+    "Position, velocity and current cascade with the twin's sample to actuation delay, back EMF and cross coupling feedforward.",
+    "Xcos diagram agrees with the Python run to 1.0e−05 rad of position on both gain sets.",
     "68 tests. CI regenerates the figure and fails if the committed file drifts.",
   ],
   limits: "A model of the twin, not a hardware measurement.",
-  facts: [["tests", "68"], ["agreement", "1.0e-05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
+  facts: [["tests", "68"], ["agreement", "1.0e−05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
   stack: ["Python", "Xcos", "cascade control", "feedforward", "plant modelling", "CI figure checks"],
   links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/tandem-control-model" }],
   image: { src: "tandem-control-step.svg", alt: "Simulated 0.2 rad position step response on both gain sets", cap: "Committed figure: simulated 0.2 rad position step response on both gain sets." },
   demoTag: "cascade block diagram",
   demoAlt: "Interactive block diagram of the position, velocity and current cascade into the joint plant",
-  demoCaption: "<b>Interactive diagram.</b> Click a block to see its role in the cascade. The real step response is above; Xcos agrees with Python to 1.0e-05 rad, 68 tests.",
+  demoCaption: "<b>Interactive diagram.</b> Click a block to see its role in the cascade. The real step response is above; Xcos agrees with Python to 1.0e−05 rad, 68 tests.",
 });
 
 PROJECTS.push({
@@ -349,43 +349,43 @@ PROJECTS.push({
   kicker: "machine learning · python · fastapi · 2026",
   cats: ["web", "ai"],
   year: "2026",
-  short: "Failure prediction with physics features and a cost-based alarm threshold. AP 0.773, ROC AUC 0.952.",
-  summary: "Machine failure prediction from process telemetry, with physics features, a time-ordered split and an alarm threshold chosen from a maintenance cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests and a live FastAPI demo.",
-  problem: "The interesting part is not the classifier. It is everything around it: the split, the features and the decision the alarm triggers.",
+  short: "Failure prediction with physics features and a cost based alarm threshold. AP 0.773, ROC AUC 0.952.",
+  summary: "Machine failure prediction from process telemetry, with physics features, a time ordered split and an alarm threshold chosen from a maintenance cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests and a live FastAPI demo.",
+  problem: "The classifier was the easy part. The split, the features and the decision the alarm triggers are where the work was.",
   build: [
     "A pipeline that reads process telemetry and raises an alarm before a machine tool fails. The split respects time, the physics features make the model cheap, and the alarm threshold comes from a maintenance cost model rather than a default of 0.5.",
-    "On the held-out test block of a synthetic dataset, average precision is 0.773 against a 0.020 base rate, with ROC AUC 0.952. The chosen threshold trades precision for recall on purpose, and the cost model says why.",
+    "On the held out test block of a synthetic dataset, average precision is 0.773 against a 0.020 base rate, with ROC AUC 0.952. The chosen threshold trades precision for recall on purpose, and the cost model says why.",
     "46 tests, CI retrains the model on every push, and the same model is served by a FastAPI endpoint with a page you can use in a browser.",
   ],
   works: [
     "Average precision 0.773 against a 0.020 base rate; ROC AUC 0.952.",
-    "Time-ordered split and physics features keep the model cheap and honest.",
+    "A split that respects time, plus physics features, keeps the model small.",
     "Alarm threshold set from a maintenance cost model, not a default 0.5.",
     "46 tests; CI retrains on every push; served by FastAPI with a browser page.",
   ],
-  limits: "Held-out results are on a synthetic dataset.",
+  limits: "Held out results are on a synthetic dataset.",
   facts: [["avg precision", "0.773"], ["ROC AUC", "0.952"], ["base rate", "0.020"], ["tests", "46"], ["dataset", "synthetic"]],
-  stack: ["Python", "scikit-learn", "FastAPI", "physics features", "cost-based threshold", "Vercel"],
+  stack: ["Python", "scikit learn", "FastAPI", "physics features", "cost based threshold", "Vercel"],
   links: [
     { label: "open the demo", href: "https://predictive-maintenance-ml-black.vercel.app", live: true },
     { label: "view on github", href: "https://github.com/dwijjoshi14/predictive-maintenance-ml" },
   ],
-  image: { src: "predictive-maintenance.png", alt: "Precision recall curve for the predictive maintenance model", cap: "Committed figure: precision-recall curve for the predictive maintenance model." },
+  image: { src: "predictive-maintenance.png", alt: "Precision recall curve for the predictive maintenance model", cap: "Committed figure: precision recall curve for the predictive maintenance model." },
   demoTag: "cost based threshold",
-  demoAlt: "Interactive sketch of a precision-recall curve where two cost sliders move the alarm threshold marker",
+  demoAlt: "Interactive sketch of a precision recall curve where two cost sliders move the alarm threshold marker",
   demoCaption: "<b>Interactive sketch.</b> Change the cost of a missed failure against a false alarm to move the threshold along a sketch curve. Real model: average precision 0.773, ROC AUC 0.952, base rate 0.020.",
 });
 
 PROJECTS.push({
   slug: "imu-robotic-arm",
-  title: "IMU-Based Robotic Arm",
+  title: "IMU Robotic Arm",
   subtitle: "A servo arm that follows your hand",
   kicker: "robotics · stm32 · mpu-6050 · in progress",
   cats: ["firmware", "control", "hardware"],
   year: "2026",
   status: "in progress",
-  short: "A gesture-controlled three-axis servo arm on STM32, with a complementary filter and FreeRTOS. In progress.",
-  summary: "A gesture-controlled three-axis servo arm on an STM32F103 Blue Pill. A complementary filter fuses MPU-6050 data over I2C for drift-free angle estimation; three FreeRTOS tasks run on PlatformIO, tested in simulation before hardware.",
+  short: "A gesture controlled three axis servo arm on STM32, with a complementary filter and FreeRTOS. In progress.",
+  summary: "A gesture controlled three axis servo arm on an STM32F103 Blue Pill. A complementary filter fuses MPU-6050 data over I2C for stable angle estimation; three FreeRTOS tasks run on PlatformIO, tested in simulation before hardware.",
   problem: "The MPU-6050 gives you an accelerometer that is noisy and a gyroscope that drifts. The arm needs one stable angle, fast, without dragging a Kalman filter onto the chip.",
   build: [
     "A complementary filter fuses the two over I2C, which is enough for a stable angle at under 10 ms without a heavy estimator on the chip.",
@@ -403,9 +403,9 @@ PROJECTS.push({
   stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "SG90 servos", "complementary filter", "PlatformIO"],
   links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484357180806489089", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi" }],
   demoTag: "3-axis servo arm",
-  demoAlt: "Interactive three-axis arm sketch driven by base, shoulder and elbow sliders",
+  demoAlt: "Interactive three axis arm sketch driven by base, shoulder and elbow sliders",
   demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO. In progress.",
-  viewer: "3D arm viewer slot — three-axis SG90 servo arm",
+  viewer: "3D arm, three axis SG90 servo arm",
 });
 
 PROJECTS.push({
@@ -430,13 +430,13 @@ PROJECTS.push({
     "153 checks, warnings as errors, CI on Ubuntu and macOS.",
   ],
   limits: "Built for DC resistor networks with resistors and independent voltage sources only. Capacitors, inductors, current sources and dependent sources are out of scope.",
-  facts: [["language", "C++17"], ["solver", "nodal analysis"], ["checks", "153"], ["KCL residual", "3.9e-18 A"]],
+  facts: [["language", "C++17"], ["solver", "nodal analysis"], ["checks", "153"], ["KCL residual", "3.9e−18 A"]],
   stack: ["C++17", "modified nodal analysis", "Gaussian elimination", "netlist parser", "Make", "GitHub Actions"],
   links: [{ label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/dc-circuit-analyzer/", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/dc-circuit-analyzer" }],
   image: { src: "dc-circuit-analyzer.png", alt: "DC Circuit Analyzer card showing a Wheatstone bridge with node voltages and passing KCL and power checks", cap: "The tool on a Wheatstone bridge: node voltages, KCL and a power balance check." },
   demoTag: "bridge solver sketch",
   demoAlt: "Interactive Wheatstone bridge with editable resistors and source voltage, showing solved node voltages and the KCL residual",
-  demoCaption: "<b>Interactive model.</b> Edit R1 to R5 or Vs and this hand drawn sketch solves the bridge. The real C++17 solver runs in the Live demo panel above with the repo's full netlist parser and report; real tool: 153 checks, KCL residual 3.9e-18 A.",
+  demoCaption: "<b>Interactive model.</b> Edit R1 to R5 or Vs and it solves the bridge on this page. The real C++17 solver runs in the Live demo panel above with the full netlist parser and report. Real tool: 153 checks, KCL residual 3.9e−18 A.",
 });
 
 PROJECTS.push({
@@ -446,22 +446,22 @@ PROJECTS.push({
   kicker: "founder · research publication · 2026 – present",
   cats: ["leadership", "web"],
   year: "2026",
-  short: "Co-founded research group and daily brief. I run the technology desk and built the site.",
-  summary: "Co-founder of Parallax Research Group, an independent research publication and daily morning brief. I run the technology desk and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase.",
+  short: "Cofounded research group and daily brief. I run the technology desk and built the site.",
+  summary: "Cofounder of Parallax Research Group, an independent research publication and daily morning brief. I run the technology desk and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase.",
   problem: "The same facts look different depending on where you stand. A daily brief should be useful to someone making a decision, not someone scrolling past a headline.",
   build: [
     "I run the technology desk: AI infrastructure, hardware supply chains and the engineering constraints that decide what actually ships, written for people who want the mechanism.",
-    "I built parallaxresearchgroup.ca with Next.js, TypeScript and Vercel, with a Supabase subscriber system using double opt-in and idempotent unsubscribe, and set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers.",
-    "I also keep the site and the archive addressable, so a brief stays readable months after the morning it went out.",
+    "I built parallaxresearchgroup.ca with Next.js, TypeScript and Vercel, with a Supabase subscriber system using double opt in and idempotent unsubscribe, and set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers.",
+    "I keep the site and the archive online so a brief stays readable long after the morning it went out.",
   ],
   works: [
-    "Co-founded an independent research publication publishing a daily morning brief across markets, technology and company fundamentals.",
+    "Cofounded an independent research publication publishing a daily morning brief across markets, technology and company fundamentals.",
     "Technology desk: AI infrastructure, hardware supply chains and the engineering constraints that decide what ships.",
-    "Built the site (Next.js, TypeScript, Vercel) with a Supabase subscriber system using double opt-in and idempotent unsubscribe.",
+    "Built the site (Next.js, TypeScript, Vercel) with a Supabase subscriber system using double opt in and idempotent unsubscribe.",
     "Set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers.",
   ],
   limits: "An independent publication. The brief is written for readers, not investment advice.",
-  facts: [["role", "co-founder"], ["desk", "technology"], ["cadence", "daily brief"], ["since", "2026"], ["stack", "Next.js · Supabase"]],
+  facts: [["role", "cofounder"], ["desk", "technology"], ["cadence", "daily brief"], ["since", "2026"], ["stack", "Next.js · Supabase"]],
   stack: ["research", "AI infrastructure", "hardware supply chains", "publishing", "writing", "Next.js", "TypeScript", "Supabase"],
   links: [{ label: "read the brief", href: "https://www.parallaxresearchgroup.ca", live: true }],
   image: { src: "parallax-research.jpg", alt: "Parallax Research Group homepage", cap: "parallaxresearchgroup.ca" },
@@ -476,16 +476,16 @@ PROJECTS.push({
   kicker: "hackathon · mind the product world product day · 2026",
   cats: ["web", "ai"],
   year: "2026",
-  short: "A clinical shift handoff tool with structured forms and a plain-English summary, shipped in a weekend.",
-  summary: "A shift handoff tool for clinical care teams. A structured form captures what happened, flags urgency and writes a plain-English summary; it shipped live on Vercel inside the competition window.",
+  short: "A clinical shift handoff tool with structured forms and a plain English summary, shipped in a weekend.",
+  summary: "A shift handoff tool for clinical care teams. A structured form captures what happened, flags urgency and writes a plain English summary; it shipped live on Vercel inside the competition window.",
   problem: "Handoff at shift change is where clinical information quietly disappears.",
   build: [
-    "ClearShift turns handoff into a structured form: what happened, what is still open, and how urgent it is. The incoming worker gets a plain-English summary instead of a wall of notes.",
+    "ClearShift turns handoff into a structured form: what happened, what is still open, and how urgent it is. The incoming worker gets a plain English summary instead of a wall of notes.",
     "Built with Next.js, TypeScript and Supabase, with the Claude API writing the summary. It went from an empty repo to a live Vercel deployment inside the Mind the Product World Product Day competition window, which was mostly a lesson in deciding what not to build.",
   ],
   works: [
-    "Structured handoff: what happened, what is still open, and how urgent it is.",
-    "Plain-English summary generated with the Claude API for the incoming worker.",
+    "Structured handoff form with an urgency flag, open items and a plain English summary.",
+    "Plain English summary generated with the Claude API for the incoming worker.",
     "Next.js, TypeScript and Supabase; live on Vercel.",
     "Built solo inside the Mind the Product World Product Day competition window.",
   ],
@@ -510,7 +510,7 @@ PROJECTS.push({
   cats: ["web", "ai"],
   year: "2026",
   short: "A GitLab agent that maps a merge request's blast radius with /sentinel in under a minute.",
-  summary: "An Orbit-powered agent on the GitLab Duo Agent Platform. Type /sentinel in a merge request and it walks the knowledge graph across five node types, then posts a structured impact brief in under a minute.",
+  summary: "An agent for the GitLab Duo Agent Platform, built on Orbit. Type /sentinel in a merge request and it walks the knowledge graph across five node types, then posts a structured impact brief in under a minute.",
   problem: "Every reviewer has the same question: what else does this merge request touch?",
   build: [
     "Type /sentinel in the merge request sidebar and it walks GitLab Orbit's knowledge graph across five node types, including files, imports, definitions, pipelines and vulnerabilities. Then it posts a structured impact brief back to the request in under a minute.",
@@ -529,7 +529,7 @@ PROJECTS.push({
     { label: "open on gitlab", href: "https://gitlab.com/dwijjoshi14/sentinel-orbit-agent", live: true },
     { label: "view on github", href: "https://github.com/dwijjoshi14/sentinel-orbit-agent" },
   ],
-  demoTag: "knowledge-graph walk",
+  demoTag: "knowledge graph walk",
   demoAlt: "Interactive sketch of a knowledge graph walk across five node types around a merge request",
   demoCaption: "<b>Interactive sketch.</b> Press Run /sentinel to walk five node types and post an impact brief. Real agent: GitLab Orbit and Duo Agent Platform, under 60 seconds.",
 });
@@ -547,13 +547,13 @@ PROJECTS.push({
   build: [
     "The rules came from real complaints in r/freelance and r/Upwork, plus a well known writer's list of clauses he refuses to sign. Thirty one patterns across three severities, each quoting the exact sentence, saying why it matters and offering wording to send back to the client.",
     "Client contracts are confidential, so there is no backend at all: one static page, all logic in the browser, no accounts, no database, no AI API, no analytics, and a Content Security Policy that stops the page making network requests. The privacy claim is enforced by the browser instead of promised in a document, and you can watch it in dev tools.",
-    "Half the work was the trust layer: privacy policy, terms with liability capped at zero, a plain security page, security.txt, and two Node scripts. One runs 31 rule cases plus nine clean sentences at zero false positives; the other audits every shipped file for network calls, storage, dead links and placeholders.",
+    "A lot of the work was the boring trust stuff: a privacy policy, terms with liability capped at zero, a plain security page, security.txt and two Node scripts. One runs 31 rule cases plus nine clean sentences and expects zero false positives. The other audits every shipped file for network calls, storage, dead links and placeholders.",
   ],
   works: [
-    "31 patterns across three severities; each quotes the exact sentence, says why it matters and offers wording to send back.",
+    "31 patterns across three levels. Each one quotes the exact sentence and offers wording to send back.",
     "Zero dependencies, zero network calls, 40 KB page, no accounts, no database, no analytics.",
     "Content Security Policy blocks the page from making network requests; enforced by the browser, visible in dev tools.",
-    "Node harnesses: 31 rule cases plus nine clean sentences at zero false positives; an audit script checks every shipped file.",
+    "Node harnesses: 31 rule cases plus nine clean sentences, and an audit script over every shipped file.",
     "Privacy policy, terms, plain security page and security.txt.",
   ],
   limits: "Information, not legal advice.",
@@ -571,21 +571,21 @@ PROJECTS.push({
 PROJECTS.push({
   slug: "heat-management-system",
   title: "Heat Management System",
-  subtitle: "Closed-loop thermal control for MTE301",
+  subtitle: "Closed loop thermal control for MTE301",
   kicker: "group project · MTE301 · fall 2025",
   cats: ["hardware", "firmware", "control"],
   year: "2025",
-  short: "Closed-loop thermal control on an Arduino Uno for MTE301, held within ±2 °C.",
-  summary: "Closed-loop thermal control on an Arduino Uno for MTE301: TMP36 sensing, a PID-style PWM fan through a PMOS high-side driver, a 16×2 LCD and an 80-LED NeoPixel strip. It held within ±2 °C, after catching an inverted PWM fault in Tinkercad.",
-  problem: "A fan driven through a PMOS high-side driver switches backwards: a higher duty means less cooling. The loop has to be right before it reaches hardware.",
+  short: "Closed loop thermal control on an Arduino Uno for MTE301, held within ±2 °C.",
+  summary: "Closed loop thermal control on an Arduino Uno for MTE301: TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip. It held within ±2 °C, after catching an inverted PWM fault in Tinkercad.",
+  problem: "A fan driven through a PMOS high side driver switches backwards: a higher duty means less cooling. The loop has to be right before it reaches hardware.",
   build: [
-    "A TMP36 reads temperature through the ADC, the code decides a fan duty, and a PMOS high-side driver switches the fan with PWM. A 16×2 LCD shows the numbers and an 80-LED NeoPixel strip shows the state from across the room.",
+    "A TMP36 reads temperature through the ADC, the code decides a fan duty, and a PMOS high side driver switches the fan with PWM. A 16×2 LCD shows the numbers and an 80 LED NeoPixel strip shows the state from across the room.",
     "The bug worth remembering was inverted PWM logic from the PMOS driver, where a higher duty meant less cooling. I caught it in Tinkercad before it ever reached hardware, which is the whole reason the simulation came first. That one still comes up when I explain why I test in layers.",
   ],
   works: [
-    "TMP36 through the ADC; PID-style fan duty through a PMOS high-side driver.",
+    "TMP36 through the ADC; PID style fan duty through a PMOS high side driver.",
     "Held within ±2 °C in the group build.",
-    "16×2 LCD readout and an 80-LED NeoPixel strip for state at a glance.",
+    "16×2 LCD readout and an 80 LED NeoPixel strip for state at a glance.",
     "Caught inverted PWM logic from the PMOS driver in Tinkercad before powering hardware.",
   ],
   limits: "MTE301 group project, fall 2025. The code is on GitHub.",
@@ -594,8 +594,8 @@ PROJECTS.push({
   links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484356379622019073", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi" }],
   demoTag: "thermal loop + PWM bug",
   demoAlt: "Interactive thermal loop sketch with a heat load slider and a toggle for the inverted PWM bug",
-  demoCaption: "<b>Interactive sketch.</b> Turn on the inverted PWM fault and watch the fan duty shrink as the temperature rises. Real build: TMP36, PWM fan through a PMOS high-side driver, held within ±2 °C, fault caught in Tinkercad first.",
-  viewer: "3D rig viewer slot — fan, PMOS driver and NeoPixel strip",
+  demoCaption: "<b>Interactive sketch.</b> Turn on the inverted PWM fault and watch the fan duty shrink as the temperature rises. Real build: TMP36, PWM fan through a PMOS high side driver, held within ±2 °C, fault caught in Tinkercad first.",
+  viewer: "3D rig, fan, PMOS driver and NeoPixel strip",
 });
 
 PROJECTS.push({
@@ -615,13 +615,12 @@ PROJECTS.push({
   works: [
     "95% detection accuracy from 5 to 100 cm.",
     "Feedback loop under 50 ms; feedback gets faster as the car closes in.",
-    "More than ten edge-case scenarios; timing rewritten to take reliability from 65 to 88%.",
+    "More than ten edge case scenarios; timing rewritten to take reliability from 65 to 88%.",
   ],
-  limits: "First capstone, June 2024. Documented on request.",
+  limits: "First capstone, June 2024.",
   facts: [["range", "5–100 cm"], ["accuracy", "95%"], ["loop", "under 50 ms"], ["reliability", "65 → 88%"]],
   stack: ["C++", "Arduino", "ultrasonic", "PWM", "testing"],
   links: [],
-  note: "documented on request",
   demoTag: "proximity feedback",
   demoAlt: "Interactive parking sensor sketch: a distance slider changes the proximity bar and the feedback pulse rate",
   demoCaption: "<b>Interactive sketch.</b> Move the distance slider from 5 to 100 cm: the bar fills and the feedback pulses faster as the car closes in. Real build: 95% detection accuracy, loop under 50 ms, reliability 65 to 88%.",
@@ -694,7 +693,7 @@ DEMOS["bldc-drive"] = {
       inp.addEventListener("input", () => { st.rpm = +inp.value; out.textContent = inp.value + " rpm"; api.redraw(); });
       const c = document.createElement("label");
       c.className = "ctl ctl-check";
-      c.innerHTML = '<input type="checkbox" checked aria-label="Dead-time compensation" /><span>Dead-time compensation</span>';
+      c.innerHTML = '<input type="checkbox" checked aria-label="Dead time compensation" /><span>Dead time compensation</span>';
       c.querySelector("input").addEventListener("change", (e) => { st.comp = e.target.checked; api.redraw(); });
       api.ctrl.append(s, c);
     }
@@ -745,11 +744,11 @@ DEMOS["plc-can-motor-rig"] = {
         wrap.appendChild(b);
       };
       mk("Start", "", () => { if (st.state === "idle") st.state = "run"; });
-      mk("E-stop", "is-red", () => { st.state = "estop"; });
+      mk("Emergency stop", "is-red", () => { st.state = "estop"; });
       mk("Reset", "", () => { if (st.state === "estop") st.state = "idle"; });
       const note = document.createElement("p");
       note.className = "ctl-note";
-      note.textContent = "A latched stop: releasing E-stop does not restart the motor. Only Reset, then Start.";
+      note.textContent = "A latched stop: releasing the emergency stop does not restart the motor. Only Reset, then Start.";
       api.ctrl.append(wrap, note);
     }
     return {
@@ -993,8 +992,8 @@ DEMOS["tandem-control-model"] = {
   create(api) {
     const blocks = [
       { name: "POSITION", desc: "Outer position cascade around the joint model." },
-      { name: "VELOCITY", desc: "Velocity loop with back-EMF and cross-coupling feedforward." },
-      { name: "CURRENT", desc: "Current loop with the twin's sample-to-actuation delay modelled." },
+      { name: "VELOCITY", desc: "Velocity loop with back EMF and cross coupling feedforward." },
+      { name: "CURRENT", desc: "Current loop with the twin's sample to actuation delay modelled." },
       { name: "PLANT", desc: "Rotor-frame plant, checked open loop against the twin's own plant." },
     ];
     const st = { active: 0 };
@@ -1016,7 +1015,7 @@ DEMOS["tandem-control-model"] = {
       });
       const note = document.createElement("p");
       note.className = "ctl-note";
-      note.textContent = "Xcos diagram = Python run to 1.0e-05 rad of position, on both gain sets. 68 tests.";
+      note.textContent = "Xcos diagram = Python run to 1.0e−05 rad of position, on both gain sets. 68 tests.";
       api.ctrl.append(wrap, note);
     }
     return {
@@ -1380,7 +1379,7 @@ DEMOS["clearshift"] = {
       c.querySelector("input").addEventListener("change", (e) => { st.urgent = e.target.checked; api.redraw(); });
       const note = document.createElement("p");
       note.className = "ctl-note";
-      note.textContent = "Sample content from the real app screenshot. In the live app, the Claude API writes the plain-English summary.";
+      note.textContent = "Sample content from the real app screenshot. In the live app, the Claude API writes the plain English summary.";
       api.ctrl.append(c, note);
     }
     return {
@@ -1466,7 +1465,7 @@ DEMOS["sentinel"] = {
       wrap.appendChild(btn);
       const note = document.createElement("p");
       note.className = "ctl-note";
-      note.textContent = "Sketch of the knowledge-graph walk. Real agent: GitLab Orbit and the Duo Agent Platform; posts an impact brief in under a minute.";
+      note.textContent = "Sketch of the knowledge graph walk. Real agent: GitLab Orbit and the Duo Agent Platform; posts an impact brief in under a minute.";
       api.ctrl.append(wrap, note);
     }
     const nodes = [
@@ -1486,7 +1485,7 @@ DEMOS["sentinel"] = {
         else elapsed = ((t - st.start) % 100 + 100) % 100;
         const walk = 2.4;
         const p = elapsed < walk ? elapsed / walk : 1;
-        txt(ctx, "/SENTINEL · KNOWLEDGE-GRAPH WALK", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "/SENTINEL · KNOWLEDGE GRAPH WALK", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
         const cx = w * 0.5, cy = h * 0.5;
         for (let i = 0; i < nodes.length; i++) {
           const a = nodes[i], b = nodes[(i + 1) % nodes.length];
@@ -1913,15 +1912,15 @@ const LIVEDEMOS = {
     title: "Solve a netlist with the real solver",
     img: "demos/dc-circuit-analyzer/screenshot.png",
     alt: "DC Circuit Analyzer browser demo with a netlist editor and a solver report showing node voltages and passing KCL and power checks",
-    figcap: "Hosted demo running the repo's C++17 solver on the Wheatstone bridge: KCL residual 3.90e-18 A.",
+    figcap: "Hosted demo running the repo's C++17 solver on the Wheatstone bridge: KCL residual 3.90e−18 A.",
     lede: "Type or paste a resistor netlist and press Solve netlist. The page runs the repo's real C++17 solver, compiled to WebAssembly with Zig, and prints the report from the same code the command line tool calls.",
     points: [
-      "The Wheatstone bridge preset gives node voltages 5 V, 3.999 V and 3.817 V and a KCL residual of 3.90e-18 A.",
+      "The Wheatstone bridge preset gives node voltages 5 V, 3.999 V and 3.817 V and a KCL residual of 3.90e−18 A.",
       "The Voltage divider preset gives 8 V at node 2; Bad netlist and No ground path show the solver's errors with the line or node named.",
       "Change R5 from 330 to 220 and press Solve: the report and both checks update from the real solver.",
     ],
     real: "The MNA matrix build, Gaussian elimination with partial pivoting, netlist parser, engineering value parser and report writer from src/. The KCL and power checks come from that same code.",
-    honest: "Nothing. The page has no circuit model of its own. The command line shell and the legacy interactive series and parallel mode in main.cpp are left out of the browser build.",
+    honest: "Nothing is simulated in the solver. The page has no circuit model of its own. The command line shell and the legacy interactive series and parallel mode in main.cpp are left out of the browser build.",
     steps: "Open the hosted demo, pick a preset or type a netlist, and press Solve netlist. The source, harness, build script and WASM file are in the repo demo folder.",
     runLabel: "Run it in your browser",
     runHref: "https://dwijjoshi14.github.io/demos/dc-circuit-analyzer/",
@@ -1941,7 +1940,7 @@ const LIVEDEMOS = {
       "The PLC program pane shows the latched fault and reset path.",
     ],
     real: "The replay runs the repo's PLC state machine, command timeout, heartbeat watchdog and control law over recorded simulator frames in the browser.",
-    honest: "The frames come from the repo simulator, not a physical rig. The repo holds 76 tests and 26 acceptance checks; no hardware capture exists yet.",
+    honest: "The frames come from the repo simulator, not a physical rig. The repo holds 76 tests and 26 acceptance checks; no hardware capture exists.",
     steps: "Open the replay; it plays on load. The replay source and session data are in the repo demo folder.",
     runLabel: "Open the live replay",
     runHref: "https://dwijjoshi14.github.io/plc-can-motor-rig/",
@@ -2042,14 +2041,14 @@ const MODELWHY = {
   "fpga-uart-spi": "The real bridge is Verilog verified in Icarus Verilog and synthesised for iCE40 UP5K, which needs a desktop toolchain rather than a browser. This hand drawn sketch shows why one shared register bank matters; the 438 checks and synthesis numbers come from the repo.",
   "tandem-control-model": "The real model is Python and Xcos, which need a desktop install. This block diagram sketch is a hand drawn map of the same cascade; the committed step response above and the 68 tests come from the repo.",
   "sentinel": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
+  "tandem-sim": "The repo twin is C11 and C++20 with a switching solver, and it needs a desktop toolchain. This viewer stays because it runs a simplified lumped model of the same coupled pair with the repo's constants, so you can drag the load, gain and link delay right here.",
+  "joint-cad-fea": "The real CAD and FEA need FreeCAD and CalculiX on a desktop. This 3D viewer stays because it uses the repo's measured interface dimensions and masses to show the 0.200 mm foot gap and the M3 screw clash; the repo has no STEP or GLB file.",
   "smart-parking-assistant": "No public repo, pin map or parts list exists for this first year capstone, so there is no circuit to build honestly. This sketch uses only the reported numbers: 95 percent accuracy from 5 to 100 cm and a loop under 50 ms.",
-  "tandem-sim": "The repo twin is C11 and C++20 with a switching solver, and it needs a desktop toolchain. This viewer stays because it runs a simplified lumped model of the same coupled pair with the constants from the repo, so you can drag the load, gain and link delay right here.",
-  "joint-cad-fea": "The real CAD and FEA need FreeCAD and CalculiX on a desktop. This 3D viewer stays because it uses the measured interface dimensions and masses from the repo to show the 0.200 mm foot gap and the M3 screw clash; the repo has no STEP or GLB file yet.",
 };
 
 const VIEWERS = {
   "tandem-sim": {
-    key: "tandem", tag: "TANDEM-SIM", title: "TANDEM-SIM:",
+    key: "tandem", tag: "TANDEM-SIM", title: "TANDEM-SIM",
     alt: "Live coupled joint pair with sliders for coupling gain, load, disturbance and link delay. Joint A and joint B angles are plotted over time with the gap in radians.",
     fallback: "Two joints are coupled over a delayed link, each with a passivity controller. Sliders set gain, load, disturbance and link delay; the pair resets every 3.2 s. At 40 N m/rad and 8 ms the repo's twin ends 0.696 rad apart without passivity and 0.111 rad with it; this viewer runs a simplified lumped model of the same pair.",
     fallbackShort: "Coupled joints, delayed link: 0.696 rad apart without passivity, 0.111 rad with it.",
@@ -2057,31 +2056,31 @@ const VIEWERS = {
     note: "Runs on a documented lumped model using the repo's constants (J 0.000586 kg m², hand spring 0.45 N m/rad, hand damping 0.02, stall torque 1.03 N m, 0.34 N m joint), not the C11/C++20 switching twin. Repo twin result at 8 ms, 40 N m/rad: 0.696 rad apart, 0.111 rad with passivity.",
   },
   "bldc-drive": {
-    key: "bldc", tag: "BLDC FOC", title: "BLDC Drive:",
-    alt: "Field-oriented control viewer: speed step response, d and q currents and three-phase current waveforms for a 20 kHz drive, with sliders for speed setpoint and load torque.",
-    fallback: "A 20 kHz dq field-oriented drive runs on the repo's motor constants: R 0.35 Ω, L 0.35 mH, Kt = Ke 0.043, J 1.2e-5 kg m², 4 pole pairs, 19.5 V bus, 5 A limit. Sliders set speed setpoint and load torque. Dead-time compensation cuts the ripple in this model.",
+    key: "bldc", tag: "BLDC FOC", title: "BLDC Drive",
+    alt: "Field oriented control viewer: speed step response, d and q currents and three phase current waveforms for a 20 kHz drive, with sliders for speed setpoint and load torque.",
+    fallback: "A 20 kHz dq field oriented drive runs on the repo's motor constants: R 0.35 Ω, L 0.35 mH, Kt = Ke 0.043, J 1.2e−5 kg m², 4 pole pairs, 19.5 V bus, 5 A limit. Sliders set speed setpoint and load torque. Dead time compensation cuts the ripple in this model.",
     fallbackShort: "20 kHz FOC on repo motor constants: R 0.35 Ω, L 0.35 mH, 4 pole pairs, 19.5 V bus.",
     noteTag: "Documented model",
     note: "The compiled firmware runs in the Live demo panel above. This viewer stays because it shows the dq currents and the dead time effect as a clean teaching picture. It runs on a documented dq motor model with the repo's motor.json constants. The repo has software in the loop results only (dead time error at 2 A: 0.0271 to 0.0049 A rms, 1000 rpm step, 0.02 N m load step, 44 tests). No bench data.",
   },
   "plc-can-motor-rig": {
-    key: "plc", tag: "PLC · CAN", title: "PLC/CAN Motor Rig:",
+    key: "plc", tag: "PLC · CAN", title: "PLC/CAN Motor Rig",
     alt: "PLC scan cycle with two ladder rungs and three CAN nodes: PLC, drive and I/O. CAN frames travel on a 250 kbit/s bus, and a fault injection button cuts the bus to show the safe state.",
-    fallback: "A PLC drives a motor over CAN at 250 kbit/s with the seven DBC messages: speed command 0x100 every 100 ms, drive status 0x180, E-stop 0x020, fault reset 0x101, heartbeat 0x010. Cut the bus and the drive latches fault 3 after a 1.0 s command timeout. E-stop latches fault 4, and releasing it does not restart the motor: hold Reset for 0.5 s, then Start.",
-    fallbackShort: "Seven CAN frames at 250 kbit/s, E-stop latch, 1.0 s timeout, 0.5 s reset hold.",
+    fallback: "A PLC drives a motor over CAN at 250 kbit/s with the seven DBC messages: speed command 0x100 every 100 ms, drive status 0x180, emergency stop 0x020, fault reset 0x101, heartbeat 0x010. Cut the bus and the drive latches fault 3 after a 1.0 s command timeout. The emergency stop latches fault 4, and releasing it does not restart the motor: hold Reset for 0.5 s, then Start.",
+    fallbackShort: "Seven CAN frames at 250 kbit/s, emergency stop latch, 1.0 s timeout, 0.5 s reset hold.",
     noteTag: "Documented model",
-    note: "The live replay sits in the Live demo panel above. This viewer stays because it slows the CAN frame flow down enough to read each message, and it runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo yet.",
+    note: "The live replay sits in the Live demo panel above. This viewer stays because it slows the CAN frame flow down enough to read each message, and it runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo.",
   },
   "joint-cad-fea": {
-    key: "haptic", tag: "3D · CAD", title: "Haptic Joint, 3D:",
+    key: "haptic", tag: "3D · CAD", title: "Haptic Joint, 3D",
     alt: "Interactive 3D model of a five-part haptic joint: mount plate, bearing housing, shaft, handle with a round knob and an encoder bracket. Drag across the model to separate or assemble the parts.",
     fallback: "Five parts: mount plate 0.204 kg, bearing housing 0.109 kg, shaft 0.005 kg, handle 0.189 kg, encoder bracket 0.014 kg; 0.194 kg moves with the handle. Ø6 h6 shaft, 40 mm clamp span, 6.4 mm foot hole, Ø30 knob at 60 mm radius, top at 114 mm from the motor flange. Foot gap: as drawn 0.200 mm, 2× M3 screws −0.100 mm (fails), 2 dowels + 6.6 mm hole 0.266 mm (holds). First mode 73.37 Hz.",
     fallbackShort: "Five-part joint: Ø6 shaft, 6.4 mm foot hole, Ø30 knob at 60 mm. Drag to explode.",
     noteTag: "Code geometry + measured dims",
-    note: "Geometry is built in code from the repo's measured interface dimensions and masses; outer envelopes are simplified. The repo has no STEP or GLB file yet, so these are not the machined CAD faces. Drop haptic-joint.glb in assets/models/ to swap it in.",
+    note: "Geometry is built in code from the repo's measured interface dimensions and masses; outer envelopes are simplified. The repo has no STEP or GLB file, so these are not the machined CAD faces. A GLB file can replace the geometry if one is added later.",
   },
   "imu-robotic-arm": {
-    key: "imu", tag: "3D · IMU", title: "IMU Arm, 3D:",
+    key: "imu", tag: "3D · IMU", title: "IMU Arm, 3D",
     alt: "Interactive 3D arm with base, shoulder and elbow joints driven by a simulated MPU-6050 stream through a complementary filter. Move the pointer over the canvas to tilt it.",
     panelLabel: "INTERACTIVE MODEL",
     fallback: "A simulated MPU-6050 stream at 200 Hz with accelerometer noise and a 3 °/s gyro bias feeds a complementary filter that drives three servos: base, shoulder and elbow. Smoothing is the filter time constant, 10 to 300 ms. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, 200 Hz IMU task, 50 Hz servo PWM.",
@@ -2090,13 +2089,13 @@ const VIEWERS = {
     note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is procedural. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown. The real Wokwi circuit sits in the panel above; this viewer is only the angle model.",
   },
   "heat-management-system": {
-    key: "heat", tag: "THERMAL", title: "Heat Management System:",
+    key: "heat", tag: "THERMAL", title: "Heat Management System",
     alt: "Thermal model with sliders for ambient temperature, heat load and fan speed, a live temperature curve with the repo's fan threshold bands and a time to steady state readout.",
     panelLabel: "INTERACTIVE MODEL",
-    fallback: "A first-order thermal plant with sliders for ambient, load and fan. Fan thresholds from the repo: at or below 30 °C off, 30 to 60 °C 47%, 60 to 85 °C 70%, above 85 °C 100%. Turn on the inverted PMOS bug and the duty falls as temperature rises. Time to steady state is the 95% settling time of the curve.",
+    fallback: "A first order thermal plant with sliders for ambient, load and fan. Fan thresholds from the repo: at or below 30 °C off, 30 to 60 °C 47%, 60 to 85 °C 70%, above 85 °C 100%. Turn on the inverted PMOS bug and the duty falls as temperature rises. Time to steady state is the 95% settling time of the curve.",
     fallbackShort: "Thermal model with repo fan bands at 30, 60 and 85 °C, and the inverted PMOS bug.",
     noteTag: "Documented model + repo thresholds",
-    note: "Runs on a first-order thermal model with the repo's fan threshold bands and the inverted PMOS PWM bug (255 − duty). The thermal constants are illustrative: the repo gives no plant constants, and the ±2 °C result belongs to the MTE301 group build and is not re-measured here. The real Wokwi circuit sits in the panel above.",
+    note: "Runs on a first order thermal model with the repo's fan threshold bands and the inverted PMOS PWM bug (255 − duty). The thermal constants are illustrative: the repo gives no plant constants, and the ±2 °C result belongs to the MTE301 group build and is not measured again here. The real Wokwi circuit sits in the panel above.",
   },
 };
 
@@ -2329,7 +2328,7 @@ function showcaseWindowHTML(p) {
   const fact = p.facts[0] ? p.facts[0][0].toUpperCase() + " · " + p.facts[0][1] : "";
   return (
     '<article class="scenario-window" aria-labelledby="showcaseTitle">' +
-      '<div class="sw-head mono"><span>[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</span><span class="sw-ctrl" aria-hidden="true">— ❐ ✖</span></div>' +
+      '<div class="sw-head mono"><span>[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</span><span class="sw-ctrl" aria-hidden="true">❐ ✖</span></div>' +
       '<div class="sw-meta mono"><span>' + esc(kind) + "</span>" + (w ? '<span class="sw-wokwi">REAL WOKWI CIRCUIT IN STORY</span>' : "<span>" + esc(p.year) + "</span>") + "</div>" +
       '<div class="sw-stage" id="showcaseStage"></div>' +
       '<div class="sw-body">' +
@@ -2603,26 +2602,26 @@ function initStory() {
 /* ── track record ──────────────────────────────────────────────── */
 const ROLES = [
   {
-    role: "Webmaster & Full-Stack Developer",
+    role: "Webmaster and Full Stack Developer",
     org: "Mechatronics Course Union (MCU), Toronto Metropolitan University",
     date: "Jun 2026 – Present",
     link: { label: "tmutron.ca", href: "https://tmutron.ca" },
     bullets: [
-      "Sole developer of tmutron.ca: six hand-coded pages on GitHub Pages, cutting hosting from $240 to $20 a year (92%) against the agency quote.",
-      "Built a WebGL home page with four inverse-kinematics robot arms and a frame-rate monitor, plus a 37-course Academics section with search.",
-      "Hand-coded the visual system: canvas particle and circuit backgrounds, a 3D coverflow carousel, RGB-split glitch on load, a custom HUD cursor, scroll progress and per-section effects.",
+      "Sole developer of tmutron.ca: six hand coded pages on GitHub Pages, cutting hosting from $240 to $20 a year (92%) against the agency quote.",
+      "Built a WebGL home page with four inverse kinematics robot arms and a frame rate monitor, plus a 37-course Academics section with search.",
+      "Hand coded the visual system: canvas particle and circuit backgrounds, a 3D coverflow carousel, RGB split glitch on load, a custom HUD cursor, scroll progress and per section effects.",
       "Integrated a live Square shop, Discord and social links, a light/dark toggle, page transitions and a fully responsive layout.",
     ],
   },
   {
-    role: "Co-Founder, Technology",
+    role: "Cofounder, Technology",
     org: "Parallax Research Group · Toronto",
     date: "2026 – Present",
     link: { label: "parallaxresearchgroup.ca", href: "https://www.parallaxresearchgroup.ca" },
     bullets: [
-      "Co-founded an independent research group publishing data-driven analysis across markets, technology and company fundamentals.",
+      "Cofounded an independent research group publishing data driven analysis across markets, technology and company fundamentals.",
       "Run the technology desk: AI infrastructure, hardware supply chains and the engineering constraints that shape what actually gets built.",
-      "Built parallaxresearchgroup.ca (Next.js, TypeScript, Vercel) with a Supabase subscriber system using double opt-in and idempotent unsubscribe.",
+      "Built parallaxresearchgroup.ca (Next.js, TypeScript, Vercel) with a Supabase subscriber system using double opt in and idempotent unsubscribe.",
       "Set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers; ship the daily morning brief and keep the archive addressable.",
     ],
   },
@@ -2747,31 +2746,31 @@ function renderTimeline() {
 
 /* ── quick answers console (rules, not AI) ─────────────────────── */
 const CONSOLE_RULES = [
-  [/tandem|digital twin|haptic joint|passivity/, "TANDEM-SIM: a switching-level twin of a haptic joint with unmodified C11 field-oriented control firmware inside it. 8,271 of 16,384 bytes, a 20 kHz current loop inside a 1 MHz inverter, 46 test cases. Two joints over one UDP socket end 0.696 rad apart at 8 ms of delay; a passivity controller holds them to 0.111 rad. <a href='https://github.com/dwijjoshi14/Tandem-Sim' target='_blank' rel='noopener'>github ↗</a>"],
-  [/bldc|dead.time|field.oriented|space vector|\bfoc\b/, "BLDC Drive: a 20 kHz field-oriented drive in C11 for a 24 V motor. Dead-time compensation cuts simulated current error at 2 A from 0.0271 to 0.0049 A rms. Latched protection covers five faults; 44 tests, software-in-the-loop. <a href='https://github.com/dwijjoshi14/bldc-drive' target='_blank' rel='noopener'>github ↗</a>"],
-  [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching e-stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
-  [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four-register bank. 438 self-checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. Not yet on hardware. <a href='https://github.com/dwijjoshi14/fpga-uart-spi' target='_blank' rel='noopener'>github ↗</a>"],
-  [/rtos|freertos|semaphore|queue|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first-order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
-  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five machined parts scripted in FreeCAD, CalculiX FEA with a first mode at 73.37 Hz, and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; two M3 clearance screws would eat it to -0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
-  [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e-05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
-  [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time-ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
-  [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU-Based Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency, tested in simulation first. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
+  [/tandem|digital twin|haptic joint|passivity/, "TANDEM-SIM: a switching level twin of a haptic joint with unmodified C11 field oriented control firmware inside it. 8,271 of 16,384 bytes, a 20 kHz current loop inside a 1 MHz inverter, 46 test cases. Two joints over one UDP socket end 0.696 rad apart at 8 ms of delay; a passivity controller holds them to 0.111 rad. <a href='https://github.com/dwijjoshi14/Tandem-Sim' target='_blank' rel='noopener'>github ↗</a>"],
+  [/bldc|dead.time|field.oriented|space vector|\bfoc\b/, "BLDC Drive: a 20 kHz field oriented drive in C11 for a 24 V motor. Dead time compensation cuts simulated current error at 2 A from 0.0271 to 0.0049 A rms. Latched protection covers five faults; 44 tests, software in the loop. <a href='https://github.com/dwijjoshi14/bldc-drive' target='_blank' rel='noopener'>github ↗</a>"],
+  [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching emergency stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
+  [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four register bank. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. Not yet on hardware. <a href='https://github.com/dwijjoshi14/fpga-uart-spi' target='_blank' rel='noopener'>github ↗</a>"],
+  [/rtos|freertos|semaphore|queue|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
+  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five machined parts scripted in FreeCAD, CalculiX FEA with a first mode at 73.37 Hz, and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
+  [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e−05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
+  [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
+  [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency, tested in simulation first. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
   [/circuit|netlist|nodal|kirchhoff|\bkcl\b|\bkvl\b|ohm|bridge/, "DC Circuit Analyzer: a C++17 solver that parses netlists and solves arbitrary resistor networks by modified nodal analysis, then checks KCL and a power balance. 153 checks. The demo on this page really solves a bridge in your browser. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github ↗</a>"],
   [/parallax|research group|brief/, "Parallax Research Group: co-founded in 2026. Dwij runs the technology desk (AI infrastructure, hardware supply chains) and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase. <a href='https://www.parallaxresearchgroup.ca' target='_blank' rel='noopener'>read the brief ↗</a>"],
-  [/clearshift|clinical|handoff|shift/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and writes a plain-English summary with the Claude API. Next.js, Supabase, live on Vercel, built in one weekend at Mind the Product World Product Day. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
+  [/clearshift|clinical|handoff|shift/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and writes a plain English summary with the Claude API. Next.js, Supabase, live on Vercel, built in one weekend at Mind the Product World Product Day. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
   [/sentinel|orbit|blast.radius|knowledge graph|gitlab/, "Sentinel: a GitLab Orbit agent for the Duo Agent Platform. Type /sentinel and it walks the knowledge graph across five node types, then posts an impact brief to the merge request in under a minute. GitLab Transcend 2026, recognized. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
-  [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain-English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
-  [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID-style PWM fan through a PMOS high-side driver, a 16×2 LCD and an 80-LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
-  [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid, 95% detection accuracy from 5 to 100 cm, loop under 50 ms. Ten edge cases took reliability from 65 to 88%. Documented on request."],
-  [/project|built|build|github|repo/, "Sixteen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU-Based Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live demo on this page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
+  [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
+  [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
+  [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms. Ten edge cases took reliability from 65 to 88%."],
+  [/project|built|build|github|repo/, "Sixteen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live link, a browser demo or an interactive model on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
   [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
-  [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand-coded pages on GitHub Pages) including a WebGL home page with four inverse-kinematics robot arms and a 37-course Academics section. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
-  [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 – present); Co-Founder, Technology, Parallax Research Group (2026 – present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 – present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
+  [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and a 37-course Academics section. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
+  [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 – present); Cofounder, Technology, Parallax Research Group (2026 – present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 – present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
   [/coop|intern|hire|available|recruit|summer/, "Looking for a Summer 2027 internship, May to August 2027: embedded systems, controls or test automation. Based in Scarborough, Ontario. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>"],
-  [/education|school|tmu|degree|study|graduate/, "BEng Mechatronics Engineering (Co-op) at Toronto Metropolitan University, Sep 2024 – Apr 2029. Ontario Scholar. Courses include Embedded Systems, Digital Logic and Circuit Analysis. Dwij transferred from Computer Engineering."],
+  [/education|school|tmu|degree|study|graduate/, "BEng Mechatronics (Cooperative) at Toronto Metropolitan University, Sep 2024 to Apr 2029. Ontario Scholar. Courses include Embedded Systems, Digital Logic and Circuit Analysis. Dwij transferred from Computer Engineering."],
   [/contact|email|reach|resume|cv/, "dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a> · <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github ↗</a> · technical and general résumés are linked on this page."],
-  [/who|about|introduce|background|you/, "Dwij is a third-year Mechatronics Engineering student at TMU, graduating April 2029, who transferred from Computer Engineering. He builds embedded firmware, motor drives and simulations in C and C++, and also builds web tools and AI agents. He is an Ontario Scholar and teaches robotics with Scratch and Dash."],
-  [/hello|hi|hey|yo\b/, "Hey. Ask me about a project, a skill, a role or co-op availability."],
+  [/who|about|introduce|background|you/, "Dwij is a third year Mechatronics Engineering student at TMU, graduating April 2029, who transferred from Computer Engineering. He builds embedded firmware, motor drives and simulations in C and C++, and also builds web tools and AI agents. He is an Ontario Scholar and teaches robotics with Scratch and Dash."],
+  [/hello|hi|hey|yo\b/, "Hey. Ask about a project, a skill, a role or summer availability."],
 ];
 
 function initConsole() {
@@ -2791,7 +2790,7 @@ function initConsole() {
   };
   const answer = (q) => {
     const hit = CONSOLE_RULES.find(([re]) => re.test(q.toLowerCase()));
-    return hit ? hit[1] : "Not sure I have that one. Try projects, skills, roles or co-op availability, or email dwijjoshi14@gmail.com.";
+    return hit ? hit[1] : "Not sure I have that one. Try projects, skills, roles or summer availability, or email dwijjoshi14@gmail.com.";
   };
   const ask = (text) => {
     const q = String(text || "").trim();
@@ -2809,7 +2808,7 @@ function initConsole() {
       add("bot", answer(q));
     }, REDUCED ? 80 : 420 + Math.random() * 240);
   };
-  add("bot", "Hi. I'm a small rule-based console, not an AI. Ask me about Dwij's projects, skills, roles or availability.");
+  add("bot", "Hi. I'm a small rules console, not an AI. Ask about Dwij's projects, skills, roles or availability.");
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     ask(input.value);

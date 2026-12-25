@@ -328,7 +328,7 @@ function makeTandem(api) {
 
 /* ── BLDC Drive ─────────────────────────────────────────────────
    dq motor model with the repo's motor.json constants:
-   R 0.35 ohm, L 0.35 mH, Kt = Ke 0.043, 4 pole pairs, J 1.2e-5,
+   R 0.35 ohm, L 0.35 mH, Kt = Ke 0.043, 4 pole pairs, J 1.2e−5,
    bus 19.5 V, 5 A limit, speed PI 0.1753 / 22.03, current PI
    2.199 / 2199. Dead-time voltage 0.195 V per phase at 19.5 V.
 ──────────────────────────────────────────────────────────────── */
@@ -545,7 +545,7 @@ function makePlc(api) {
   const FAULTS = ["none", "overcurrent", "overtemperature", "command_timeout", "estop", "heartbeat_lost"];
   const rig = {
     runCmd: false, estopPressed: false, estopLatched: false, fault: 0, rpm: 0, cmdAge: 0,
-    scan: 0, lastFrame: "—",
+    scan: 0, lastFrame: "none",
   };
   const frames = [];
   let simT = 0, tm = { cmd: 0, io: 0, drv: 0, plc: 0, hb: 0, scan: 0, hbi: 0 };
@@ -572,14 +572,14 @@ function makePlc(api) {
     rig.estopPressed = true; rig.estopLatched = true; rig.runCmd = false; rig.fault = 4;
     emit(0x020, "ESTOP_BROADCAST", 2, 1);
     emit(0x020, "ESTOP_BROADCAST", 2, 0);
-    msg("E-stop latched: fault_code 4 (estop), drive_state 4 safe stop, enable = 0. Releasing the button does not restart it.");
+    msg("Emergency stop latched: fault_code 4 (estop), drive_state 4 safe stop, enable = 0. Releasing the button does not restart it.");
   }
   function doRelease() {
     rig.estopPressed = false;
-    if (rig.estopLatched) msg("E-stop released. The drive is STILL latched. Hold Reset for 0.5 s.");
+    if (rig.estopLatched) msg("Emergency stop released. The drive is STILL latched. Hold Reset for 0.5 s.");
   }
   function doReset() {
-    if (rig.estopPressed) { msg("Refused: release the E-stop button first."); return false; }
+    if (rig.estopPressed) { msg("Refused: release the emergency stop button first."); return false; }
     if (st.busCut) { msg("Refused: no bus. The reset frame cannot reach the drive."); return false; }
     rig.fault = 0; rig.estopLatched = false; rig.runCmd = false;
     emit(0x101, "CMD_FAULT_RESET", 0, 1);
@@ -588,7 +588,7 @@ function makePlc(api) {
     return true;
   }
   function resetRig() {
-    rig.runCmd = false; rig.estopPressed = false; rig.estopLatched = false; rig.fault = 0; rig.rpm = 0; rig.cmdAge = 0; rig.scan = 0; rig.lastFrame = "—";
+    rig.runCmd = false; rig.estopPressed = false; rig.estopLatched = false; rig.fault = 0; rig.rpm = 0; rig.cmdAge = 0; rig.scan = 0; rig.lastFrame = "none";
     frames.length = 0; simT = 0; compactT = 0; compactState = 0; flash = "";
     tm = { cmd: 0.06, io: 0.03, drv: 0.02, plc: 0.01, hb: 0.1, scan: 0, hbi: 0 };
   }
@@ -737,7 +737,7 @@ function makePlc(api) {
     }
     // bus + nodes
     const nodeLabels = ["PLC", "DRIVE", "IO"];
-    const nodeSub = compact ? ["", "", ""] : [state, FAULTS[rig.fault] === "none" ? "ready" : "fault: " + FAULTS[rig.fault], rig.estopPressed ? "e-stop pressed" : rig.estopLatched ? "e-stop latched" : "guard closed"];
+    const nodeSub = compact ? ["", "", ""] : [state, FAULTS[rig.fault] === "none" ? "ready" : "fault: " + FAULTS[rig.fault], rig.estopPressed ? "emergency stop pressed" : rig.estopLatched ? "emergency stop latched" : "guard closed"];
     const nbw = compact ? fs * 4.6 : fs * 5.4, nbh = fs * 2.1;
     nodeX.forEach((x, i) => {
       const boxY = busY - nbh - fs * (compact ? 2.4 : 3.4);
@@ -795,8 +795,8 @@ function makePlc(api) {
   if (!compact && api.controls) {
     buttons(api.controls, [
       { key: "start", label: "Start", aria: "Start the motor", onClick: () => { doStart(); api.rerender(); } },
-      { key: "estop", label: "E-stop", cls: "is-red", aria: "Inject emergency stop", onClick: () => { if (!rig.estopPressed) doEstop(); api.rerender(); } },
-      { key: "release", label: "Release E-stop", aria: "Release the emergency stop button", onClick: () => { doRelease(); api.rerender(); } },
+      { key: "estop", label: "Emergency stop", cls: "is-red", aria: "Inject emergency stop", onClick: () => { if (!rig.estopPressed) doEstop(); api.rerender(); } },
+      { key: "release", label: "Release emergency stop", aria: "Release the emergency stop button", onClick: () => { doRelease(); api.rerender(); } },
     ]);
     const holdWrap = document.createElement("div");
     holdWrap.className = "ctl-btns";
@@ -813,7 +813,7 @@ function makePlc(api) {
       holdTimer = null;
       hb.style.setProperty("--p", "0");
       hb.removeAttribute("data-holding");
-      if (cancelled) msg("Reset needs a 0.5 s hold — not cleared.");
+      if (cancelled) msg("Reset needs a 0.5 s hold. Not cleared.");
     };
     const startHold = () => {
       if (holding) return;
@@ -857,7 +857,7 @@ function makePlc(api) {
     const p = document.createElement("p");
     p.className = "ctl-note";
     p.setAttribute("role", "status");
-    p.textContent = "Latched stop: releasing E-stop never restarts. Reset needs a 0.5 s hold, bus up, E-stop released.";
+    p.textContent = "Latched stop: releasing the emergency stop never restarts. Reset needs a 0.5 s hold, bus up, emergency stop released.";
     api.controls.appendChild(p);
     msgEl = p;
   }

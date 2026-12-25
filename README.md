@@ -2,7 +2,7 @@
 
 Personal portfolio of Dwij Joshi, mechatronics engineering at Toronto Metropolitan University.
 
-Hand-written HTML, CSS and JavaScript. No frameworks. Live at https://dwijjoshi14.github.io
+Handwritten HTML, CSS and JavaScript. No frameworks. Live at https://dwijjoshi14.github.io
 
 ## What is on the page
 
@@ -11,7 +11,7 @@ Hand-written HTML, CSS and JavaScript. No frameworks. Live at https://dwijjoshi1
 - **01 Work** — the Star Stream showcase: sixteen builds arranged as four constellations. Each star opens a scenario window with a compact interactive model and the story link.
 - **02 Operator** — personality, quick honest facts and toolkit.
 - **03 Track record** — eleven roles and four awards.
-- **04 Contact** — email, GitHub, LinkedIn, tmutron.ca, parallaxresearchgroup.ca, both résumés and a small rule-based answers console (not an AI).
+- **04 Contact** — email, GitHub, LinkedIn, tmutron.ca, parallaxresearchgroup.ca, both résumés and a small rules console (not an AI).
 
 ## Live demos
 

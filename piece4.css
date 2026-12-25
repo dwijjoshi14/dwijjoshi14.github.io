@@ -697,3 +697,13 @@ main { position: relative; z-index: 1; }
   .story:not([hidden]) .story-wrap, .story:not([hidden]) .story-head,
   .story:not([hidden]) .story-layout, .story:not([hidden]) .story-pager { animation: none !important; }
 }
+
+/* operator off the clock line */
+.op-off {
+  margin-top: 14px;
+  max-width: 58ch;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+}

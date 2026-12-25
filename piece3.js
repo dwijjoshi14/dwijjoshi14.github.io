@@ -703,7 +703,7 @@ function initStoryStrip() {
       s.append(b);
       strip.append(s);
     };
-    add("RECORD", count || "—");
+    add("RECORD", count || "0");
     if (kicker) add("CLASS", kicker.toUpperCase());
     add("", "SCENARIO FILE · OPEN", "sys-open");
     head.insertBefore(strip, head.firstChild);
@@ -786,7 +786,7 @@ function initGuide() {
     },
     work: {
       where: "SC 01 · SELECTED WORK",
-      tip: "Pick any star. The window shows the build; open the story for its live demo.",
+      tip: "Pick any star. The window shows the build; open the story for the full build.",
     },
     operator: {
       where: "SC 02 · OPERATOR",
