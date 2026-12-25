@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Dwij Joshi — Mechatronics Engineering</title>
   <meta name="description" content="Dwij Joshi — Mechatronics Engineering at Toronto Metropolitan University. Embedded firmware, motor control, FPGA, CAD and control systems. Sixteen builds with live interactive demos. Open to a Summer 2027 internship, May to August." />
-  <meta name="theme-color" content="#f6f3ec" />
+  <meta name="theme-color" content="#080b14" />
   <meta property="og:title" content="Dwij Joshi — Mechatronics Engineering" />
   <meta property="og:description" content="Embedded firmware, motor control, FPGA, CAD and control systems. Sixteen builds, every one with a live demo and its numbers attached." />
   <meta property="og:type" content="website" />
@@ -15,6 +15,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="piece3.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E3%83%A1%E3%82%AB%E3%83%88%E3%83%AD%E3%83%8B%E3%82%AF%E3%82%B9%E3%83%AD%E3%83%9C%E3%83%83%E3%83%88%E3%82%B7%E3%83%8A%E3%83%AA%E3%82%AA%E8%A6%B3%E6%B8%AC%E8%80%85%E6%98%9F%E5%BA%A7%E4%BB%95%E4%BA%8B%E8%A8%98%E9%8C%B2%E9%80%A3%E7%B5%A1%E8%87%AA%E5%B7%B1%E7%B4%B9%E4%BB%8B&display=swap" rel="stylesheet" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <script>document.documentElement.classList.add('js');</script>
   <script type="importmap">
@@ -26,6 +28,7 @@
   }
   </script>
   <script type="module" src="app.js"></script>
+  <script type="module" src="piece3.js"></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -48,6 +51,7 @@
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="scroll-progress" aria-hidden="true"><span id="scrollFill"></span></div>
+<canvas id="bgField" aria-hidden="true"></canvas>
 
 <!-- stylized operator avatar, drawn once and reused -->
 <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
@@ -145,9 +149,40 @@
 
   <!-- 00 · hero -->
   <section class="hero" id="hero" data-sec="hero">
+    <div class="hero-art" aria-hidden="true">
+      <svg class="hero-sun" viewBox="0 0 600 600" focusable="false">
+        <defs>
+          <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff4a5e" />
+            <stop offset="62%" stop-color="#e11d33" />
+            <stop offset="100%" stop-color="#8a0d1f" />
+          </radialGradient>
+          <pattern id="ht" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+            <circle cx="6" cy="6" r="4.6" fill="#080b14" />
+          </pattern>
+          <clipPath id="sunClip"><circle cx="300" cy="300" r="236" /></clipPath>
+        </defs>
+        <circle cx="300" cy="300" r="266" fill="none" stroke="#f4efe2" stroke-opacity=".22" stroke-width="2" stroke-dasharray="4 10" />
+        <circle cx="300" cy="300" r="236" fill="url(#sunG)" />
+        <g clip-path="url(#sunClip)">
+          <rect x="40" y="302" width="520" height="238" fill="url(#ht)" opacity=".92" />
+          <g fill="#080b14">
+            <rect x="40" y="302" width="520" height="7" />
+            <rect x="40" y="344" width="520" height="9" />
+            <rect x="40" y="392" width="520" height="12" />
+            <rect x="40" y="448" width="520" height="16" />
+          </g>
+        </g>
+        <ellipse cx="300" cy="300" rx="304" ry="86" fill="none" stroke="#8fb0ff" stroke-width="3" transform="rotate(-18 300 300)" opacity=".8" />
+        <ellipse cx="300" cy="300" rx="304" ry="86" fill="none" stroke="#f4efe2" stroke-width="1" transform="rotate(-18 300 300)" opacity=".55" stroke-dasharray="2 8" />
+        <circle cx="300" cy="300" r="236" fill="none" stroke="#000" stroke-width="6" />
+      </svg>
+      <div class="hero-rays"></div>
+      <div class="hero-kanji" lang="ja"><span>メカトロニクス</span><span>ロボット</span></div>
+    </div>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow reveal"><span class="pulse" aria-hidden="true"></span>MECHATRONICS ENGINEERING · TORONTO METROPOLITAN UNIVERSITY</p>
+        <p class="eyebrow reveal"><span class="sec-num mono">SC 00</span><span class="pulse" aria-hidden="true"></span>MECHATRONICS ENGINEERING · TORONTO METROPOLITAN UNIVERSITY</p>
         <h1 class="hero-name reveal" style="--d:60ms">Dwij <span class="hero-last">Joshi<span class="hero-dot">.</span></span></h1>
         <p class="hero-role reveal" style="--d:120ms">Third-year <strong>Mechatronics Engineering</strong> student at TMU. I build embedded firmware, motor drives and the simulations that prove them before they touch metal.</p>
         <div class="hero-cta reveal" style="--d:180ms">
@@ -168,11 +203,11 @@
           <span>SCARBOROUGH, ON</span>
         </div>
         <div class="op-stage">
-          <svg class="op-avatar" viewBox="0 0 400 440" role="img" aria-label="Stylized operator avatar of Dwij Joshi: a geometric portrait with a red hoodie, blue headset and a TMU badge">
-            <use href="#avatarArt" />
-          </svg>
+          <canvas id="holoCanvas" class="holo-canvas" role="img" aria-label="Holographic wireframe figure of Dwij Joshi, a code-drawn humanoid turning slowly on a scanning pedestal">Abstract hologram, drawn in code. No real 3D scan or photo yet.</canvas>
+          <p class="holo-fallback">Abstract hologram, drawn in code. No real 3D scan or photo yet.</p>
           <span class="op-scan" aria-hidden="true"></span>
         </div>
+        <p class="holo-note">Abstract hologram drawn from code geometry · no 3D scan or photo yet</p>
         <div class="op-foot">
           <div>
             <b>DWIJ JOSHI</b>
@@ -188,11 +223,15 @@
       </aside>
     </div>
 
-    <div class="wrap hero-strip reveal" style="--d:280ms">
-      <div><b>16</b><span>builds on this page</span></div>
-      <div><b>20 kHz</b><span>field-oriented current loop</span></div>
-      <div><b>8,271 B</b><span>C11 firmware in a 16,384 B budget</span></div>
-      <div><b>May–Aug 2027</b><span>seeking a Summer 2027 internship</span></div>
+    <div class="wrap hero-strip sys-win reveal" style="--d:280ms">
+      <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>SYSTEM // <b>SCENARIO 00 · PROLOGUE</b></span><span>READER: YOU</span></div>
+      <div class="sys-grid">
+        <div><b>16</b><span>builds on this page</span></div>
+        <div><b>20 kHz</b><span>field-oriented current loop</span></div>
+        <div><b>8,271 B</b><span>C11 firmware in a 16,384 B budget</span></div>
+        <div><b>May–Aug 2027</b><span>seeking a Summer 2027 internship</span></div>
+      </div>
+      <div class="sys-watch"><span>Constellations are watching</span><span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span><span>SC 00 / 04</span></div>
     </div>
   </section>
 
@@ -225,13 +264,27 @@
   <!-- 01 · work -->
   <section class="work" id="work" data-sec="work">
     <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
       <header class="sec-head reveal">
-        <p class="eyebrow"><span class="sec-num mono">01</span>SELECTED WORK</p>
+        <p class="eyebrow"><span class="sec-num mono">SC 01</span>SELECTED WORK</p>
         <div class="sec-title-row">
           <h2 class="sec-title">Sixteen builds.<br /><em>Numbers attached.</em></h2>
           <p class="sec-lead">Every project has a live interactive demo and a full story behind it: the problem, what I built, the stack and what works. Filter by type, or open any card.</p>
         </div>
       </header>
+      <div class="sys-win reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>SYSTEM // <b>SCENARIO 01 · SELECTED WORK</b></span><span>READER: YOU</span></div>
+        <div class="sys-body">
+          <p class="sys-title">Sixteen builds, <em>every number attached.</em></p>
+          <span class="sys-label">Scenario brief</span>
+          <div class="sys-rows">
+            <span><i>BUILDS</i>16 on record</span>
+            <span><i>VIEWERS</i>6 interactive demos inside the stories</span>
+            <span><i>STATUS</i>every build has a live demo</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Constellations are watching</span><span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span><span>SC 01 / 04</span></div>
+      </div>
       <div class="filters reveal" id="filters" role="group" aria-label="Filter projects by type"></div>
       <p class="filter-count mono" id="filterCount" role="status" aria-live="polite">Showing 16 of 16 builds</p>
       <div class="grid" id="projectGrid"></div>
@@ -264,13 +317,28 @@
   <!-- 02 · operator -->
   <section class="operator" id="operator" data-sec="operator">
     <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
       <header class="sec-head reveal">
-        <p class="eyebrow"><span class="sec-num mono">02</span>OPERATOR</p>
+        <p class="eyebrow"><span class="sec-num mono">SC 02</span>OPERATOR</p>
         <div class="sec-title-row">
           <h2 class="sec-title">Hi, I'm Dwij.<br /><em>I make things move.</em></h2>
           <p class="sec-lead">A mechatronics student who simulates first, puts a number on everything, and teaches robotics on the side. This is the person behind the builds.</p>
         </div>
       </header>
+      <div class="sys-win reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>SYSTEM // <b>SCENARIO 02 · OPERATOR</b></span><span>READER: YOU</span></div>
+        <div class="sys-body">
+          <p class="sys-title">The operator <em>behind the builds.</em></p>
+          <span class="sys-label">Scenario brief</span>
+          <div class="sys-rows">
+            <span><i>DEGREE</i>BEng Mechatronics (Co-op), TMU</span>
+            <span><i>YEARS</i>Sep 2024 – Apr 2029</span>
+            <span><i>BASE</i>Scarborough, Ontario</span>
+            <span><i>STATUS</i>open to a Summer 2027 internship</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Constellations are watching</span><span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span><span>SC 02 / 04</span></div>
+      </div>
 
       <div class="op-grid">
         <div class="portrait reveal">
@@ -367,13 +435,28 @@
   <!-- 03 · track record -->
   <section class="track" id="track" data-sec="track">
     <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
       <header class="sec-head reveal">
-        <p class="eyebrow"><span class="sec-num mono">03</span>TRACK RECORD</p>
+        <p class="eyebrow"><span class="sec-num mono">SC 03</span>TRACK RECORD</p>
         <div class="sec-title-row">
           <h2 class="sec-title">Where I've<br /><em>been.</em></h2>
           <p class="sec-lead">Eleven roles, one habit: find the messy process and rebuild it properly. Open any row for the detail.</p>
         </div>
       </header>
+      <div class="sys-win reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>SYSTEM // <b>SCENARIO 03 · TRACK RECORD</b></span><span>READER: YOU</span></div>
+        <div class="sys-body">
+          <p class="sys-title">Eleven roles, <em>four awards.</em></p>
+          <span class="sys-label">Scenario brief</span>
+          <div class="sys-rows">
+            <span><i>ROLES</i>11 on record</span>
+            <span><i>AWARDS</i>4</span>
+            <span><i>NOW</i>Webmaster at MCU · Co-Founder, Parallax Research Group</span>
+            <span><i>FIRST</i>League Ambassador, JAM Sports · Sep–Dec 2022</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Constellations are watching</span><span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span><span>SC 03 / 04</span></div>
+      </div>
       <div class="timeline" id="timeline"></div>
       <div class="awards reveal">
         <h3 class="mini-head mono">AWARDS &amp; RECOGNITION</h3>
@@ -390,13 +473,28 @@
   <!-- 04 · contact -->
   <section class="contact" id="contact" data-sec="contact">
     <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
       <header class="sec-head reveal">
-        <p class="eyebrow light"><span class="sec-num mono">04</span>CONTACT</p>
+        <p class="eyebrow light"><span class="sec-num mono">SC 04</span>CONTACT</p>
         <div class="sec-title-row">
           <h2 class="sec-title">Let's build<br /><em>something that moves.</em></h2>
           <p class="sec-lead">Looking for a Summer 2027 internship, May to August 2027, in embedded systems, controls or test automation. If you are building something real and need someone who cares about the details, reach out.</p>
         </div>
       </header>
+      <div class="sys-win reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>SYSTEM // <b>SCENARIO 04 · CONTACT</b></span><span>READER: YOU</span></div>
+        <div class="sys-body">
+          <p class="sys-title">One message <em>starts it.</em></p>
+          <span class="sys-label">Scenario brief</span>
+          <div class="sys-rows">
+            <span><i>EMAIL</i>dwijjoshi14@gmail.com</span>
+            <span><i>AVAILABLE</i>May–August 2027</span>
+            <span><i>CHANNELS</i>email · LinkedIn · GitHub</span>
+            <span><i>STATUS</i>OPEN</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Constellations are watching</span><span class="stars" aria-hidden="true">✦ ✧ ✦ ✧ ✦</span><span>SC 04 / 04</span></div>
+      </div>
 
       <div class="contact-grid">
         <div class="contact-main reveal">
@@ -435,7 +533,7 @@
       <footer class="foot">
         <span>dwij joshi · dwijjoshi14.github.io · built by hand in HTML, CSS and JavaScript</span>
         <span>Scarborough, ON · 2026</span>
-        <a href="#hero">back to top ↑</a>
+        <span class="foot-right"><button class="foot-guide" id="guideToggle" type="button" aria-pressed="true">robot guide · on</button> <a href="#hero">back to top ↑</a></span>
       </footer>
     </div>
   </section>
@@ -454,6 +552,38 @@
     <div class="wrap story-wrap" id="storyBody"></div>
   </div>
 </article>
+
+<!-- robot guide -->
+<aside class="guide" id="guide" aria-label="Robot guide">
+  <div class="guide-bubble" id="guideBubble">
+    <span class="guide-where" id="guideWhere"></span>
+    <p class="guide-tip" id="guideTip" role="status" aria-live="polite"></p>
+    <button class="guide-dismiss" id="guideDismiss" type="button">Dismiss guide</button>
+  </div>
+  <button class="guide-bot" id="guideBot" type="button" aria-label="Robot guide: show or hide a tip" aria-expanded="false" aria-controls="guideBubble">
+    <svg viewBox="0 0 64 74" aria-hidden="true" focusable="false">
+      <line x1="32" y1="19" x2="32" y2="9" stroke="#8fb0ff" stroke-width="3" stroke-linecap="round" />
+      <circle cx="32" cy="7" r="3.6" fill="#ff3b52" />
+      <rect x="7" y="29" width="6" height="13" rx="2" fill="#ff3b52" />
+      <rect x="51" y="29" width="6" height="13" rx="2" fill="#ff3b52" />
+      <rect x="13" y="19" width="38" height="26" rx="7" fill="#10162a" stroke="#8fb0ff" stroke-width="3" />
+      <rect x="18" y="26" width="28" height="11" rx="4" fill="#05080f" />
+      <circle cx="25.5" cy="31.5" r="2.8" fill="#8fb0ff" />
+      <circle cx="38.5" cy="31.5" r="2.8" fill="#8fb0ff" />
+      <rect x="27" y="38.4" width="10" height="2.6" rx="1.3" fill="#ff3b52" />
+      <rect x="28" y="45" width="8" height="4" fill="#8fb0ff" />
+      <rect x="17" y="48" width="30" height="17" rx="4" fill="#10162a" stroke="#8fb0ff" stroke-width="3" />
+      <circle cx="32" cy="56.5" r="4.2" fill="#ff3b52" />
+      <circle cx="32" cy="56.5" r="6.8" fill="none" stroke="#ff3b52" stroke-opacity=".5" stroke-width="1.2" />
+      <path class="arm" d="M19 54 L7 40" stroke="#8fb0ff" stroke-width="5" stroke-linecap="round" />
+      <circle cx="7" cy="39" r="3.2" fill="#ff3b52" />
+      <path d="M45 54 L54 60" stroke="#8fb0ff" stroke-width="5" stroke-linecap="round" />
+      <rect x="21" y="65" width="8" height="6" rx="2" fill="#8fb0ff" />
+      <rect x="35" y="65" width="8" height="6" rx="2" fill="#8fb0ff" />
+    </svg>
+  </button>
+  <span class="sr-only" id="guideLive" role="status" aria-live="polite"></span>
+</aside>
 
 </body>
 </html>
