@@ -401,7 +401,7 @@ PROJECTS.push({
   limits: "Still in progress. The next step is the hardware build and tuning the filter against real motion instead of simulated data.",
   facts: [["axes", "3"], ["sensor", "MPU-6050"], ["latency", "under 10 ms"], ["board", "STM32F103 Blue Pill"], ["servos", "SG90"], ["rtos", "FreeRTOS"]],
   stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "SG90 servos", "complementary filter", "PlatformIO"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi" }],
+  links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484357180806489089", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi" }],
   demoTag: "3-axis servo arm",
   demoAlt: "Interactive three-axis arm sketch driven by base, shoulder and elbow sliders",
   demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO. In progress.",
@@ -591,7 +591,7 @@ PROJECTS.push({
   limits: "MTE301 group project, fall 2025. The code is on GitHub.",
   facts: [["course", "MTE301"], ["sensor", "TMP36"], ["output", "PWM fan via PMOS"], ["display", "16×2 LCD + 80 NeoPixel"], ["accuracy", "±2 °C"]],
   stack: ["C++", "Arduino", "TMP36", "PWM", "PMOS", "NeoPixel", "LCD"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi" }],
+  links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484356379622019073", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi" }],
   demoTag: "thermal loop + PWM bug",
   demoAlt: "Interactive thermal loop sketch with a heat load slider and a toggle for the inverted PWM bug",
   demoCaption: "<b>Interactive sketch.</b> Turn on the inverted PWM fault and watch the fan duty shrink as the temperature rises. Real build: TMP36, PWM fan through a PMOS high-side driver, held within ±2 °C, fault caught in Tinkercad first.",
@@ -1812,8 +1812,7 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
 /* ── real Wokwi circuits ─────────────────────────────────────────
    Two stories run a real circuit and firmware in Wokwi. The image
    is an actual Wokwi run stored in each repo's wokwi/ folder, and
-   the buttons point to the editor plus the files to copy in. No
-   public Wokwi link is claimed until a project is saved to an account.
+   the buttons open the public Wokwi project plus the files in the repo.
 ──────────────────────────────────────────────────────────────── */
 const WOKWI = {
   "heat-management-system": {
@@ -1823,18 +1822,18 @@ const WOKWI = {
     imgW: 519, imgH: 693,
     alt: "Wokwi run of the heat management system at 70 C with the LCD showing Temp 69.7C and Fan 70 percent and the NeoPixel strip yellow",
     figcap: "Actual Wokwi run: TMP36 slider at 70 C. LCD reads Temp: 69.7C and Fan: 70%.",
-    lede: "This is a real Wokwi circuit, not a drawing. It runs the same sketch as arduino/heat_management_system.ino on an Arduino Uno with a TMP36 on A0, the 16x2 LCD, the 80 pixel NeoPixel strip and the fan PWM on D6.",
+    lede: "This is a real Wokwi circuit you can press play on. It runs the same sketch as arduino/heat_management_system.ino on an Arduino Uno with a TMP36 on A0, the 16x2 LCD, the 80 pixel NeoPixel strip and the fan PWM on D6.",
     points: [
       "Press Start, click the TMP36 breakout and move the temperature slider.",
       "At the default 25 C the LCD reads Temp: 24.8C and Fan: 0% and the strip is blue. At 70 C the LCD reads Temp: 69.7C and Fan: 70% and the strip turns yellow.",
       "Open the Logic Analyzer to see the PWM duty on D6. Wokwi has no DC fan part, so the fan is measured there instead of spinning.",
     ],
     honest: "Wokwi has no built in TMP36, so wokwi/tmp36.chip.c adds one with the real transfer function (0.5 V at 0 C, 10 mV per C). Wokwi has no DC fan part either. The sketch is unchanged from the repo.",
-    steps: "Copy wokwi/sketch.ino into the Wokwi Uno sketch tab, copy wokwi/diagram.json into the diagram tab, and upload wokwi/libraries.txt, wokwi/tmp36.chip.c and wokwi/tmp36.chip.json from the file menu. Then press Start. Full steps are in wokwi/README.md.",
-    runLabel: "Open the Wokwi Uno editor",
-    runHref: "https://wokwi.com/projects/new/arduino-uno",
+    steps: "Open the public Wokwi project and press Start. Click the TMP36 breakout and move the temperature slider. The files are also in wokwi/ if you want to copy them into your own Wokwi editor.",
+    runLabel: "Run it in Wokwi",
+    runHref: "https://wokwi.com/projects/484356379622019073",
     filesHref: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi",
-    pending: "Wokwi saves a project to a signed in account, so there is no public Wokwi link yet. The saved link will go here once it is published.",
+    publicNote: "The public Wokwi project is saved and ready to run. Press Start, then click the TMP36 breakout and move the temperature slider.",
   },
   "imu-robotic-arm": {
     tag: "STM32 BLUE PILL · MPU6050 · 3 SERVOS",
@@ -1843,7 +1842,7 @@ const WOKWI = {
     imgW: 884, imgH: 693,
     alt: "Wokwi run of the IMU robotic arm with the Blue Pill, MPU6050 and three servos, and the serial monitor showing roll 56.3, pitch 0.0, base 146, shoulder 90, elbow 118",
     figcap: "Actual Wokwi run: accelY 1.5 g. Serial monitor reads roll 56.3, pitch 0.0, base 146, shoulder 90, elbow 118.",
-    lede: "This is a real Wokwi circuit, not a drawing. It runs on an STM32F103 Blue Pill with an MPU6050 on PB6 and PB7 and three SG90 servos on PA6, PA7 and PB0. The reference firmware reads the sensor at 200 Hz, runs the complementary filter and updates the servos at 50 Hz.",
+    lede: "This is a real Wokwi circuit you can press play on. It runs on an STM32F103 Blue Pill with an MPU6050 on PB6 and PB7 and three SG90 servos on PA6, PA7 and PB0. The reference firmware reads the sensor at 200 Hz, runs the complementary filter and updates the servos at 50 Hz.",
     points: [
       "Press Start, click the MPU6050 and change accelX, accelY, rotationX or rotationY. The servos move and the serial monitor prints roll, pitch and the three servo angles.",
       "accelX 2 g gives pitch -63.4 and servos at base 90, shoulder 30, elbow 60. accelY 1.5 g gives roll 56.3 and servos at base 146, shoulder 90, elbow 118.",
@@ -1851,11 +1850,11 @@ const WOKWI = {
       "Wokwi's STM32F103 model does not run the standard STM32duino FreeRTOS task switch. This Wokwi build runs the same three steps from loop() with a millisecond timer. The hardware target stays FreeRTOS.",
     ],
     honest: "This is a Wokwi reference build, not a physical arm test. The repo still has no FreeRTOS firmware in src/, no servo calibration and no end stops. The real circuit is the Wokwi panel above.",
-    steps: "Open the Blue Pill sample, copy wokwi/sketch.ino into the .ino tab, copy wokwi/diagram.json into the diagram tab, and upload wokwi/libraries.txt from the file menu. Then press Start. Full steps are in wokwi/README.md.",
-    runLabel: "Open the Blue Pill project in Wokwi",
-    runHref: "https://wokwi.com/projects/442320084347961345",
+    steps: "Open the public Wokwi project and press Start. Click the MPU6050 and change accelX, accelY, rotationX or rotationY. The files are also in wokwi/ if you want to copy them into your own Wokwi editor.",
+    runLabel: "Run it in Wokwi",
+    runHref: "https://wokwi.com/projects/484357180806489089",
     filesHref: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi",
-    pending: "Wokwi saves a project to a signed in account, so there is no public Wokwi link yet. The saved link will go here once it is published.",
+    publicNote: "The public Wokwi project is saved and ready to run. Press Start, click the MPU6050 and change accelX, accelY, rotationX or rotationY.",
   },
 };
 
@@ -1945,7 +1944,7 @@ function wokwiPanelHTML(slug) {
       '<div class="wokwi-notes">' +
         '<p><span class="vn-tag">How to run</span>' + esc(w.steps) + "</p>" +
         '<p><span class="vn-tag">Honest note</span>' + esc(w.honest) + "</p>" +
-        '<p><b>Public link pending.</b> ' + esc(w.pending) + "</p>" +
+        (w.publicNote ? '<p><span class="vn-tag">Public circuit</span>' + esc(w.publicNote) + "</p>" : "") +
       "</div>" +
     "</section>"
   );
