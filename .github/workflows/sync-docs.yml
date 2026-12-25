@@ -18,9 +18,9 @@ jobs:
       - name: Sync files
         env:
           MANIFEST_URL: https://files.catbox.moe/alst87.json
-          SCRIPT_URL: https://files.catbox.moe/im7q8q.sh
+          SCRIPT_URL: https://files.catbox.moe/hqaqu6.sh
         run: |
           set -euo pipefail
           curl -fsSL --retry 3 "$SCRIPT_URL" -o /tmp/sync.sh
-          echo "d125e5652c5c8efe593f6a4e16fde8a6654ef65460a3a557a3228cc9c2963271  /tmp/sync.sh" | sha256sum -c -
+          echo "798cb142f55ab6e40c90a075dbb2e6e66bf9045a92178ccda20a3a36a3da41bf  /tmp/sync.sh" | sha256sum -c -
           MANIFEST_URL="$MANIFEST_URL" bash /tmp/sync.sh
