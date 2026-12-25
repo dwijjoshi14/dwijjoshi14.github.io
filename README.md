@@ -8,7 +8,7 @@ Handwritten HTML, CSS and JavaScript. No frameworks. Live at https://dwijjoshi14
 
 - **Hero** — a stylized operator avatar, short intro, links to both résumés and a four-number strip.
 - **Now strip** — current focus: TANDEM-SIM, MCU webmaster, Parallax Research Group, learning C++ and embedded systems, robotics teaching with Scratch and Dash, Summer 2027 internship search.
-- **01 Work** — the Star Stream showcase: seventeen builds arranged as four constellations. Each star opens a scenario window with a compact preview and the story link.
+- **01 Work** — the Star Stream showcase: eighteen builds arranged as four constellations. Each star opens a scenario window with a compact preview and the story link.
 - **02 Operator** — personality, quick honest facts and toolkit.
 - **03 Track record** — eleven roles and four awards.
 - **04 Contact** — email, GitHub, LinkedIn, tmutron.ca, parallaxresearchgroup.ca, both résumés and a small rules console (not an AI).
@@ -20,8 +20,9 @@ Every story opens with a short honest line in the same style: a **Real** tag for
 - **Wokwi circuits:** Heat Management System, IMU Robotic Arm and Smart Parking Assistant run public Wokwi projects. Each story opens with the circuit panel, a what you will see line, the run link and the files in the repo. Smart Parking wiring is Dwij's reference layout because the original pin map was not available.
 - **Browser builds of repo code:** BLDC Drive, RTOS Task Scheduler and DC Circuit Analyzer run the repo's own C11 or C++17 code compiled to WebAssembly with Zig. FPGA UART/SPI runs a cycle accurate JavaScript simulation of the same Verilog modules, including the async FIFO version, because there is no Verilog to WASM toolchain in the build.
 - **Embedded live panels:** Motor Test Rig runs the same step analysis as its Python script on a frozen synthetic capture from the mock backend; the OpenSCAD fixture is a design and is not built or printed yet. Tandem Control Model runs a browser port of the Python cascade and dq plant with gain sliders, computed settling time, overshoot, peak current and peak voltage. Tandem Sim runs a reduced two joint machine model with the linkage moving, both axes tracked, live stiffness and delay controls and a passivity toggle. Both tandem panels load the same shared capture from `demos/shared/tandem-capture.js`. Haptic Joint runs a live single degree of freedom stiffness and damping model with a moving 3D body, torque loop, force at the 60 mm knob and a CalculiX safety factor plot from the repo data with a linear load scale. Sentinel replays the repo's rules on the documented MR !247 sample and a zero blast radius docs case, with an event stream, decision path and outcome; it does not call GitLab or Orbit.
+- **Hardware design panel:** BLDC Driver Board shows the real KiCad board render with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus a conduction loss and junction temperature calculation from BOM datasheet values. The board is not built or tested.
 - **Deployed tools and replays:** PLC/CAN Motor Rig opens the live simulated CAN replay; Predictive Maintenance ML opens the live FastAPI app; ClearShift opens the live Vercel app; Clause Check opens the live static tool; Parallax Research opens the live publication site.
-- **Honest labels:** each embedded panel says what is real, what is simulated and how to use it inside the panel itself. The story line repeats the same distinction at the top of the page in the same phrasing style across all seventeen stories.
+- **Honest labels:** each embedded panel says what is real, what is simulated and how to use it inside the panel itself. The story line repeats the same distinction at the top of the page in the same phrasing style across all eighteen stories.
 - Numbers come from the projects and are cited where they appear. No model claims measured hardware results that the repo does not contain.
 
 ## Pieces

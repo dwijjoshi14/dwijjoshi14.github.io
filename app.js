@@ -184,6 +184,46 @@ PROJECTS.push({
 });
 
 PROJECTS.push({
+  slug: "bldc-driver-board",
+  title: "BLDC Driver Board",
+  subtitle: "A 24 V three phase motor driver board in KiCad",
+  kicker: "PCB design · KiCad 10 · motor drive · 2026",
+  cats: ["hardware", "control"],
+  year: "2026",
+  short: "A real KiCad design for a 24 V three phase motor driver: schematic, 4 layer PCB, gerbers, BOM and a loss and temperature calculation. Not built or tested.",
+  summary: "A 24 V three phase BLDC driver board designed in KiCad. The schematic, 4 layer board, local libraries, gerbers, drill files, BOM and pick and place file are in the repo. The board passes ERC and DRC and is not built or tested. A short script reads MOSFET and shunt data from the BOM to estimate loss and junction temperature.",
+  problem: "A motor drive needs more than firmware. It needs a power stage, gate drive, current sense and protection that a person can open, check and order.",
+  build: [
+    "The board takes 24 V on an XT60 connector, protects against reverse polarity with a P channel FET, and makes 5 V and 3.3 V rails for logic. An STM32F103C8T6 makes PWM and talks over SWD, UART and hall or encoder inputs.",
+    "A DRV8301 gate driver controls three half bridges built from six IPD90N04S4-04 MOSFETs. Two 2 mOhm 2512 shunts on the low side feed the current amplifiers. The motor connects to a three pin terminal block. The board is 110 by 90 mm with four M3 mounting holes, 98 parts and 65 named nets.",
+    "The schematic and PCB are generated from one design table with Python scripts, then checked with KiCad 10. ERC reports 0 violations. DRC reports 0 violations and 0 unconnected items. All 63 routable nets are routed on a 4 layer stack with a GND plane, a +24V pour and signal tracks on the inner layer where the outer layers were full.",
+    "tools/power_check.py reads the MOSFET and shunt values from docs/bom.csv and estimates conduction and switching loss at 5, 10, 20 and 30 A and five duty cycles at 20 kHz. It estimates junction temperature with RthJC from the datasheet and a stated case to ambient resistance.",
+  ],
+  works: [
+    "98 parts, 65 named nets, 110 by 90 mm outline and 4 copper layers.",
+    "Schematic ERC 0 violations. PCB DRC 0 violations and 0 unconnected items.",
+    "All 63 routable nets routed. Local symbol and footprint libraries, schematic PDF and board renders saved.",
+    "Gerber and drill zip, grouped BOM, pick and place file and schematic image committed.",
+    "At 20 A, duty 0.50 and 20 kHz the estimate is 0.93 W hottest FET loss and 77.1 C junction temperature.",
+    "At 30 A, duty 0.10 or 0.90 the estimate is 179.5 C, above the 175 C limit. 2 of 20 table rows are over the limit.",
+    "Two low side 2 mOhm shunts reach about 1.62 W each at 30 A and low side duty 0.90, within the 3 W part rating in this model.",
+  ],
+  limits: "The board is designed and not fabricated, assembled or tested. No motor was driven and no measurement exists. The loss and temperature numbers are a calculation from datasheet values and stated assumptions, not a bench result. The power copper is mostly signal width plus pours, so review and widen it before high current use. The router scripts are custom tools and the board layout needs a person to check it before ordering.",
+  facts: [["parts", "98"], ["named nets", "65"], ["board", "110 by 90 mm"], ["stack", "4 layers"], ["fet", "6 x 40 V"], ["shunts", "2 x 2 mOhm"], ["ERC / DRC", "0 / 0"], ["worst Tj", "179.5 C at 30 A"]],
+  stack: ["KiCad 10", "STM32F103C8T6", "DRV8301", "IPD90N04S4-04", "4 layer PCB", "Python", "pcbnew", "matplotlib"],
+  links: [
+    { label: "run the live panel", href: "https://dwijjoshi14.github.io/demos/bldc-driver-board/", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/bldc-driver-board" },
+    { label: "schematic PDF", href: "https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/schematic.pdf" },
+    { label: "gerbers zip", href: "https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/gerbers.zip" },
+  ],
+  image: { src: "bldc-driver-board.png", alt: "Top render of the BLDC driver board with XT60 input, six MOSFETs, gate driver, STM32, shunts and headers", cap: "KiCad render of the board file. Design only, not fabricated or tested." },
+  demoTag: "design viewer and loss model",
+  demoAlt: "Interactive board viewer with hover labels and loss and temperature sliders",
+  demoCaption: "<b>Design and calculation.</b> Board render and hover labels from the KiCad files. Loss and temperature from BOM datasheet values and stated assumptions. Not built or tested.",
+});
+
+PROJECTS.push({
   slug: "plc-can-motor-rig",
   title: "PLC/CAN Motor Rig",
   subtitle: "One DBC contract, watchdogs, latching emergency stop",
@@ -1992,6 +2032,32 @@ const WOKWI = {
    states what is real and what is simulated.
 ──────────────────────────────────────────────────────────────── */
 const LIVEDEMOS = {
+  "bldc-driver-board": {
+    head: "LIVE PANEL · DESIGN VIEWER AND LOSS CALCULATION",
+    tag: "KICAD BOARD · LOSS MODEL · NOT TESTED",
+    title: "Explore the driver board",
+    embed: "demos/bldc-driver-board/index.html?embed=1&v=1",
+    embedTitle: "BLDC Driver Board design viewer and loss calculation",
+    embedHeight: 1240,
+    embedHeightMobile: 1820,
+    img: "demos/bldc-driver-board/board_top.png",
+    alt: "BLDC Driver Board render with hover markers for the input, MCU, gate driver, half bridges, current sense and connectors, plus loss and temperature sliders",
+    figcap: "Hosted panel with the real board render and a loss and temperature calculation from BOM datasheet values.",
+    lede: "Hover or tap a marker on the real board render to read the input, MCU, gate driver, half bridges, current sense and connectors. Move the current, PWM frequency and duty sliders to see the conduction loss, switching loss, shunt loss and junction temperature estimate change.",
+    points: [
+      "Hover or tap the nine markers on the board render. Switch to the bottom render to see the copper and planes.",
+      "Set 20 A, 20 kHz and duty 0.50: the estimate is 0.93 W hottest FET loss and 77.1 C junction temperature.",
+      "Set 30 A and duty 0.10: the estimate rises to 179.5 C and the card warns that it is over the 175 C limit.",
+      "The sliders run the same equations as tools/power_check.py from the BOM datasheet values; the saved plot in the panel uses the same values.",
+    ],
+    real: "The KiCad schematic, 4 layer PCB, local libraries, board renders, gerbers, drill files, BOM and pick and place file in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The labels and board images come from those files.",
+    honest: "The board is not fabricated, assembled or tested. The loss and temperature readout is a calculation from BOM datasheet values and stated assumptions, not a measurement. It leaves out gate drive loss, dead time, diode recovery, copper heating and airflow.",
+    steps: "Open the hosted panel, hover or tap a marker, then move the three sliders. The KiCad files, scripts and reports are in the repo.",
+    runLabel: "Open the live panel",
+    runHref: "https://dwijjoshi14.github.io/demos/bldc-driver-board/",
+    filesHref: "https://github.com/dwijjoshi14/bldc-driver-board",
+    filesLabel: "Repo on GitHub",
+  },
   "bldc-drive": {
     head: "LIVE DEMO · REAL FIRMWARE IN YOUR BROWSER",
     tag: "C11 FIRMWARE · WEBASSEMBLY · REAL BUILD",
@@ -2304,6 +2370,10 @@ const LIVEDEMOS = {
 };
 
 const HONEST = {
+  "bldc-driver-board": {
+    real: "The KiCad schematic, 4 layer PCB, local libraries, schematic PDF, board renders, gerbers, drill files, BOM and pick and place file, and the loss script and report in the repo. ERC 0 violations, DRC 0 violations and 0 unconnected items.",
+    sim: "The board is designed and not fabricated, assembled or tested, so nothing was measured. The viewer is a render and a calculation from BOM datasheet values and stated assumptions. The loss and temperature numbers are an estimate, not a bench result."
+  },
   "tandem-sim": {
     real: "The C11 firmware, the 1 MHz switching plant and the two process UDP pair in the Tandem-Sim repo, with 46 tests. Published gap numbers: 0.696 rad passivity off and 0.111 rad on.",
     sim: "Everything here. The live panel below runs a reduced two joint lumped model in your browser, not the C++ twin. Every repo number is also simulated; no hardware capture exists."
@@ -2591,7 +2661,7 @@ function pauseCompacts(pause) {
 let activeFilter = "all";
 
 /* ── project showcase: the Star Stream map ───────────────────────
-   Seventeen projects are grouped into four constellations. The map
+   Eighteen projects are grouped into four constellations. The map
    picks one star; one blue scenario window shows its live look,
    short line, tech and a door into the story. On narrow screens the
    map folds into a compact grouped list.
@@ -2599,8 +2669,8 @@ let activeFilter = "all";
 const SHOWCASE_GROUPS = [
   {
     key: "motion", tag: "Main Scenario", label: "Motion & Control",
-    slugs: ["tandem-sim", "bldc-drive", "motor-test-rig", "plc-can-motor-rig", "rtos-task-scheduler", "tandem-control-model", "imu-robotic-arm"],
-    line: ["tandem-sim", "bldc-drive", "motor-test-rig", "rtos-task-scheduler", "imu-robotic-arm", "tandem-control-model"],
+    slugs: ["tandem-sim", "bldc-drive", "bldc-driver-board", "motor-test-rig", "plc-can-motor-rig", "rtos-task-scheduler", "tandem-control-model", "imu-robotic-arm"],
+    line: ["tandem-sim", "bldc-drive", "bldc-driver-board", "motor-test-rig", "rtos-task-scheduler", "imu-robotic-arm", "tandem-control-model"],
   },
   {
     key: "form", tag: "Main Scenario", label: "Hardware & Form",
@@ -2630,6 +2700,7 @@ const SHOWCASE_STARS = {
   "parallax-research": { x: 89, y: 31, short: "Parallax" },
   "tandem-sim": { x: 10, y: 67, short: "TANDEM-SIM" },
   "bldc-drive": { x: 24, y: 78, short: "BLDC Drive" },
+  "bldc-driver-board": { x: 30, y: 69, short: "Driver Board" },
   "motor-test-rig": { x: 37, y: 58, short: "Motor Rig" },
   "plc-can-motor-rig": { x: 8, y: 89, short: "PLC/CAN Rig" },
   "rtos-task-scheduler": { x: 27, y: 90, short: "RTOS Tasks" },
@@ -2646,7 +2717,7 @@ const SHOWCASE_GROUP_LABELS = {
   tools: { x: 62, y: 54.5, text: "Sub Scenario · Tools & Craft" },
 };
 
-let showcaseActive = "tandem-sim";
+let showcaseActive = "bldc-driver-board";
 let showcaseDemo = null;
 
 function groupForSlug(slug) {
@@ -2721,7 +2792,7 @@ function showcaseHTML(activeSlug) {
   return (
     '<div class="showcase-grid">' +
       '<section class="constellation-map" aria-label="Star Stream project map">' +
-        '<div class="map-head mono"><span>[ STAR STREAM · CHANNEL #BI-7623 ]</span><span>17 STARS · 4 CONSTELLATIONS</span></div>' +
+        '<div class="map-head mono"><span>[ STAR STREAM · CHANNEL #BI-7623 ]</span><span>18 STARS · 4 CONSTELLATIONS</span></div>' +
         '<div class="map-sky">' +
           '<span class="map-watermark" aria-hidden="true">STAR<br />STREAM</span>' +
           '<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + "</svg>" +
@@ -3115,7 +3186,8 @@ const CONSOLE_RULES = [
   [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
   [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
   [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms. Ten edge cases took reliability from 65 to 88%."],
-  [/project|built|build|github|repo/, "Seventeen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live panel, a browser demo, a Wokwi circuit or a live repo link on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
+  [/kicad|pcb|bldc driver board|gate driver|mosfet|gerber|schematic/, "BLDC Driver Board: a real KiCad design for a 24 V three phase motor driver with an STM32F103C8T6, a DRV8301 gate driver, six IPD90N04S4-04 MOSFETs and two 2 mOhm shunts. ERC 0, DRC 0 violations and 0 unconnected items. The board is not built or tested. <a href='https://github.com/dwijjoshi14/bldc-driver-board' target='_blank' rel='noopener'>view on github ↗</a>"],
+  [/project|built|build|github|repo/, "Eighteen projects, best first: TANDEM-SIM, BLDC Drive, BLDC Driver Board, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live panel, a browser demo, a Wokwi circuit or a live repo link on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
   [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
   [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
   [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],

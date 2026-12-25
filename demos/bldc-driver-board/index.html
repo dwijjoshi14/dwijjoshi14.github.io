@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>BLDC Driver Board: design viewer and loss calculation</title>
+<meta name="description" content="KiCad BLDC driver board viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus a conduction loss and junction temperature calculation from BOM datasheet values. Design only, not built or tested." />
+<style>
+  :root {
+    --bg: #050817; --panel: #0a1026; --panel2: #0d1533; --ink: #f4efe2;
+    --muted: #b9c2d9; --dim: #8491b4; --gold: #f0c56a; --gold-soft: rgba(240,197,106,.28);
+    --red: #e23c4d; --blue: #86aaff; --green: #79d6a4; --line: rgba(240,197,106,.28);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0; color: var(--ink); font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 90% -10%, rgba(226,60,77,.18), transparent 66%),
+      radial-gradient(820px 560px at 0% 40%, rgba(45,82,190,.24), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  body.embed { background: #070b1d; }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1180px, 100% - 28px); margin: 0 auto; padding: 16px 0 34px; }
+  .top { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .embed .top { display: none; }
+  .hero { padding: 18px 0 10px; }
+  .eyebrow { margin: 0 0 8px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 8px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 { margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase; font-size: clamp(34px, 6vw, 68px); line-height: .92; letter-spacing: .01em; }
+  h1 span { color: var(--red); }
+  .lede { max-width: 88ch; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+  .lede b { color: var(--ink); }
+  .flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .flag { display: inline-block; padding: 3px 8px; border: 1px solid var(--gold-soft); color: var(--gold); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; background: rgba(240,197,106,.06); }
+  .flag.red { border-color: rgba(226,60,77,.55); color: #ffb5bd; background: rgba(226,60,77,.08); }
+  .grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 14px; align-items: start; margin-top: 12px; }
+  .card { background: linear-gradient(180deg, var(--panel), var(--panel2)); border: 1px solid var(--line); padding: 12px; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  .card-head span:last-child { color: var(--dim); }
+  .board-wrap { position: relative; width: 100%; background: #000; border: 1px solid rgba(134,170,255,.25); overflow: hidden; }
+  .board-wrap img { display: block; width: 100%; height: auto; }
+  .board-tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tool-btn { font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.18); padding: 5px 9px; cursor: pointer; }
+  .tool-btn[aria-pressed="true"] { color: #050817; background: var(--gold); border-color: var(--gold); }
+  .board-cap { margin: 8px 0 0; color: var(--dim); font-size: 10.5px; }
+  .hot { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; border: 1px solid var(--gold); background: rgba(5,8,23,.55); cursor: pointer; padding: 0; color: var(--gold); z-index: 3; }
+  .hot::before { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 3px rgba(240,197,106,.2); }
+  .hot:hover, .hot:focus-visible, .hot.active { background: rgba(240,197,106,.22); border-color: #fff; }
+  .hot .tip {
+    position: absolute; left: 50%; bottom: calc(100% + 9px); transform: translateX(-50%);
+    width: 210px; padding: 8px 9px; background: #060a1b; border: 1px solid var(--gold); color: var(--ink);
+    font-size: 10.5px; line-height: 1.45; text-align: left; opacity: 0; visibility: hidden; pointer-events: none;
+    box-shadow: 0 10px 28px rgba(0,0,0,.55); z-index: 8; white-space: normal;
+  }
+  .hot .tip b { display: block; color: var(--gold); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 3px; }
+  .hot .tip i { display: block; color: var(--dim); font-style: normal; margin-top: 3px; font-size: 9.5px; }
+  .hot:hover .tip, .hot:focus-visible .tip, .hot.active .tip { opacity: 1; visibility: visible; }
+  .hot.side-right .tip { left: auto; right: -6px; transform: none; }
+  .hot.side-left .tip { left: -6px; transform: none; }
+  body.view-bottom .hot { display: none; }
+  .readout-top { display: grid; grid-template-columns: 1.1fr 1fr; gap: 8px; }
+  .big { border: 1px solid rgba(134,170,255,.3); background: rgba(5,8,23,.55); padding: 9px 10px; min-width: 0; }
+  .big .k { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); }
+  .big .v { font-family: var(--sans); font-size: clamp(28px, 4.2vw, 42px); font-weight: 900; line-height: 1; margin-top: 3px; color: var(--ink); }
+  .big .v small { font-size: 14px; font-weight: 700; color: var(--muted); margin-left: 2px; }
+  .big .s { margin-top: 3px; font-size: 9.5px; color: var(--muted); }
+  .big.warn { border-color: rgba(226,60,77,.7); background: rgba(226,60,77,.1); }
+  .big.warn .v { color: #ffb5bd; }
+  .big.ok { border-color: rgba(121,214,164,.45); }
+  .big.ok .v { color: var(--green); }
+  .rows { margin: 9px 0 0; display: grid; gap: 5px; }
+  .row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 7px; background: rgba(255,255,255,.025); border-left: 2px solid rgba(240,197,106,.35); font-size: 10.5px; }
+  .row span:first-child { color: var(--muted); }
+  .row b { color: var(--ink); font-weight: 500; white-space: nowrap; }
+  .controls { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(240,197,106,.18); display: grid; gap: 8px; }
+  .ctl { display: grid; grid-template-columns: 96px 1fr 68px; align-items: center; gap: 8px; font-size: 10.5px; }
+  .ctl label { color: var(--muted); letter-spacing: .03em; }
+  .ctl input[type="range"] { width: 100%; accent-color: #f0c56a; height: 22px; }
+  .ctl output { color: var(--gold); text-align: right; font-size: 10.5px; white-space: nowrap; }
+  .readnote { margin: 9px 0 0; padding: 8px 9px; border: 1px dashed rgba(240,197,106,.4); color: var(--muted); font-size: 10px; }
+  .readnote b { color: var(--gold); font-weight: 500; }
+  .wide { margin-top: 14px; }
+  .plotbox { border: 1px solid rgba(134,170,255,.25); background: #fff; padding: 4px; overflow: hidden; }
+  .plotbox img { display: block; width: 100%; height: auto; }
+  .honest { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .honest p { margin: 0; padding: 9px 10px; border: 1px solid rgba(255,255,255,.14); background: rgba(5,8,23,.5); color: var(--muted); font-size: 10.5px; }
+  .honest .tag { display: inline-block; margin-right: 7px; padding: 2px 6px; border: 1px solid var(--gold-soft); color: var(--gold); font-size: 9px; letter-spacing: .1em; text-transform: uppercase; }
+  .honest p.sim .tag { border-color: rgba(226,60,77,.5); color: #ffb5bd; }
+  .foot { margin-top: 12px; color: var(--dim); font-size: 10px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 860px) {
+    main { width: min(100% - 20px, 680px); }
+    .grid { grid-template-columns: 1fr; }
+    .honest { grid-template-columns: 1fr; }
+    .ctl { grid-template-columns: 88px 1fr 64px; }
+    .hot { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+    .hot .tip { width: 176px; font-size: 10px; }
+    .hot.side-right .tip { right: -4px; }
+    .hot.side-left .tip { left: -4px; }
+  }
+  @media (max-width: 420px) {
+    .readout-top { grid-template-columns: 1fr 1fr; }
+    .big .v { font-size: 26px; }
+    .lede { font-size: 11.5px; }
+    .ctl { grid-template-columns: 82px 1fr 58px; gap: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="../../#/work/bldc-driver-board">&larr; back to the story</a>
+    <span>BLDC Driver Board · KiCad design files</span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>Design file viewer</span><span>Power calculation</span><span>Not tested</span></p>
+    <h1>BLDC <span>Driver</span> Board</h1>
+    <p class="lede"><b>A 24 V three phase motor driver board in KiCad.</b> Hover or tap a marker on the board render to read what each block does. Move the sliders to see the loss and junction temperature estimate change. This is a design file set and a calculation, not a built or tested board.</p>
+    <div class="flags">
+      <span class="flag">98 parts · 65 named nets</span>
+      <span class="flag">4 layer · 110 x 90 mm</span>
+      <span class="flag">ERC 0 · DRC 0</span>
+      <span class="flag red">Not fabricated · not tested</span>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="Board viewer">
+      <div class="card-head"><span>Board render · hover or tap a marker</span><span id="viewName">Top side</span></div>
+      <div class="board-wrap" id="boardWrap">
+        <img id="boardImg" src="board_top.png" alt="Top render of the BLDC driver board: XT60 input at left, three half bridges across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
+        <button class="hot" style="left:21.2%;top:31.9%" data-side="left" aria-label="Input: XT60 connector and reverse protection">
+          <span class="tip"><b>Input · 24 V</b>XT60 connector J1, P channel reverse polarity FET Q7, diode D1 and bulk capacitors C1 and C2.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:29.6%;top:72.7%" data-side="left" aria-label="MCU: STM32F103C8T6">
+          <span class="tip"><b>MCU · U1</b>STM32F103C8T6 with a crystal Y1, reset and boot switch SW1 and a 2x5 SWD header J2. Makes the six PWM signals.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:38.8%;top:50.0%" data-side="left" aria-label="Gate driver: DRV8301DCAR">
+          <span class="tip"><b>Gate driver · U4</b>DRV8301DCAR with bootstrap capacitors and charge pump. Drives the three half bridges and returns current amplifier and fault signals.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:61.9%;top:29.2%" data-side="left" aria-label="Half bridges: six MOSFETs">
+          <span class="tip"><b>Three half bridges</b>Q1, Q3 and Q5 are high side; Q2, Q4 and Q6 are low side. Six IPD90N04S4-04 N channel MOSFETs rated 40 V, 90 A.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:59.1%;top:42.3%" data-side="left" aria-label="Current sense: two 2 milliohm shunts">
+          <span class="tip"><b>Current sense</b>R19 and R20 are 2 milliohm, 3 W, 2512 low side shunts feeding the DRV8301 current amplifiers.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:75.2%;top:52.7%" data-side="right" aria-label="Motor terminal: three pin output">
+          <span class="tip"><b>Motor terminal · J5</b>Three pin terminal block for phase A, phase B and phase C.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:77.3%;top:76.3%" data-side="right" aria-label="Connector: SWD programming header">
+          <span class="tip"><b>SWD header · J2</b>2x5, 1.27 mm pitch Serial Wire Debug header for programming and debug.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:62.6%;top:85.3%" data-side="right" aria-label="Connector: hall and encoder input">
+          <span class="tip"><b>Hall / encoder · J3</b>1x6 header with 5 V, GND, three hall inputs and an index input.<i>Design only, not tested.</i></span>
+        </button>
+        <button class="hot" style="left:73.1%;top:85.3%" data-side="right" aria-label="Connector: UART header">
+          <span class="tip"><b>UART · J4</b>1x4 header with 5 V, GND, TX and RX for a host controller or radio.<i>Design only, not tested.</i></span>
+        </button>
+      </div>
+      <div class="board-tools" role="group" aria-label="Board side">
+        <button type="button" class="tool-btn" id="btnTop" aria-pressed="true">Top render</button>
+        <button type="button" class="tool-btn" id="btnBottom" aria-pressed="false">Bottom render</button>
+      </div>
+      <p class="board-cap" id="boardCap">Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details.</p>
+    </section>
+
+    <section class="card" aria-label="Loss and temperature calculation">
+      <div class="card-head"><span>Loss and temperature calculation</span><span>Reads BOM datasheet values</span></div>
+      <div class="readout-top">
+        <div class="big" id="tjCard"><div class="k">Junction temperature estimate</div><div class="v"><span id="tjVal">77.1</span><small>&deg;C</small></div><div class="s" id="tjSub">Against 175 &deg;C limit · 40 &deg;C ambient</div></div>
+        <div class="big"><div class="k">Hottest FET loss</div><div class="v"><span id="fetVal">0.93</span><small>W</small></div><div class="s" id="fetSub">One high or low side device</div></div>
+      </div>
+      <div class="rows">
+        <div class="row"><span>Conduction, high side FET</span><b id="hsVal">0.41 W</b></div>
+        <div class="row"><span>Conduction, low side FET</span><b id="lsVal">0.41 W</b></div>
+        <div class="row"><span>Switching per FET</span><b id="swVal">0.11 W</b></div>
+        <div class="row"><span>Shunt loss, each / total</span><b id="shVal">0.20 / 0.40 W</b></div>
+        <div class="row"><span>Whole bridge total</span><b id="totVal">3.36 W</b></div>
+      </div>
+      <div class="controls">
+        <div class="ctl"><label for="cur">Phase current</label><input id="cur" type="range" min="0" max="40" step="1" value="20" /><output id="curOut" for="cur">20 A</output></div>
+        <div class="ctl"><label for="fsw">PWM frequency</label><input id="fsw" type="range" min="5" max="40" step="1" value="20" /><output id="fswOut" for="fsw">20 kHz</output></div>
+        <div class="ctl"><label for="duty">High side duty</label><input id="duty" type="range" min="0.05" max="0.95" step="0.05" value="0.5" /><output id="dutyOut" for="duty">0.50</output></div>
+      </div>
+      <p class="readnote"><b>Datasheet values from docs/bom.csv:</b> Rds(on) max 4.1 mOhm at Vgs 10 V, tr 11 ns, tf 11 ns, RthJC 2.1 K/W, Tj max 175 C, shunt 2 mOhm x2. <b>Assumptions:</b> 24 V bus, 40 C ambient, 38 K/W case to ambient, flat phase current, switching loss 0.5 x V x I x (tr + tf) x fsw. This is a calculation only, not a measurement.</p>
+    </section>
+  </div>
+
+  <section class="card wide" aria-label="Power and thermal plot">
+    <div class="card-head"><span>Saved plot from tools/power_check.py</span><span>20 kHz · 5 to 30 A · duty 0.1, 0.5, 0.9</span></div>
+    <div class="plotbox"><img src="power_thermal.png" alt="Two plots: hottest FET loss and junction temperature estimate against phase current at duties 0.1, 0.5 and 0.9, with the 175 C limit line" loading="lazy" /></div>
+  </section>
+
+  <section class="honest" aria-label="Real and simulated">
+    <p><span class="tag">Real</span>The KiCad schematic, 4 layer PCB, symbol and footprint libraries, Gerber and drill files, BOM and pick and place files in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The board render above comes from the real board file.</p>
+    <p class="sim"><span class="tag">Simulated</span>The board is not fabricated, assembled or tested, so no measurement exists. The hover labels describe the design. The loss and temperature numbers are a calculation from BOM datasheet values and stated assumptions. Check the board and its power copper before ordering or running high current.</p>
+  </section>
+
+  <div class="foot">
+    <span>Design and calculation only. Not a tested board.</span>
+    <span><a href="https://github.com/dwijjoshi14/bldc-driver-board" target="_blank" rel="noopener">github.com/dwijjoshi14/bldc-driver-board &nearr;</a></span>
+  </div>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var RDS = 0.0041, TR = 11e-9, TF = 11e-9, RTHJC = 2.1, RTHCA = 38, TA = 40, VBUS = 24, RSH = 0.002, SHN = 2;
+  var cur = $("cur"), fsw = $("fsw"), duty = $("duty");
+  function fmt(x, n) { return Number(x).toFixed(n); }
+  function update() {
+    var I = Number(cur.value), F = Number(fsw.value) * 1000, D = Number(duty.value);
+    $("curOut").textContent = I + " A";
+    $("fswOut").textContent = Number(fsw.value) + " kHz";
+    $("dutyOut").textContent = fmt(D, 2);
+    var condHs = I * I * RDS * D;
+    var condLs = I * I * RDS * (1 - D);
+    var psw = 0.5 * VBUS * I * (TR + TF) * F;
+    var perHs = condHs + psw, perLs = condLs + psw;
+    var hottest = Math.max(perHs, perLs);
+    var tj = TA + hottest * (RTHJC + RTHCA);
+    var shuntEach = I * I * RSH * (1 - D);
+    var shuntTotal = shuntEach * SHN;
+    var total = 3 * (condHs + condLs + 2 * psw) + shuntTotal;
+    $("tjVal").textContent = fmt(tj, 1);
+    $("fetVal").textContent = fmt(hottest, 2);
+    $("hsVal").textContent = fmt(condHs, 2) + " W";
+    $("lsVal").textContent = fmt(condLs, 2) + " W";
+    $("swVal").textContent = fmt(psw, 2) + " W";
+    $("shVal").textContent = fmt(shuntEach, 2) + " / " + fmt(shuntTotal, 2) + " W";
+    $("totVal").textContent = fmt(total, 2) + " W";
+    var card = $("tjCard");
+    card.classList.toggle("warn", tj > 175);
+    card.classList.toggle("ok", tj <= 175);
+    $("tjSub").textContent = (tj > 175 ? "Over the 175 \u00b0C limit in this model" : "Against 175 \u00b0C limit \u00b7 40 \u00b0C ambient");
+  }
+  [cur, fsw, duty].forEach(function (el) { el.addEventListener("input", update); });
+  update();
+
+  var btnTop = $("btnTop"), btnBottom = $("btnBottom"), img = $("boardImg");
+  function setSide(bottom) {
+    btnTop.setAttribute("aria-pressed", String(!bottom));
+    btnBottom.setAttribute("aria-pressed", String(bottom));
+    document.body.classList.toggle("view-bottom", bottom);
+    img.src = bottom ? "board_bottom.png" : "board_top.png";
+    img.alt = bottom ? "Bottom render of the BLDC driver board: copper routing and planes on the underside" : "Top render of the BLDC driver board: XT60 input at left, three half bridges across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom";
+    $("viewName").textContent = bottom ? "Bottom side" : "Top side";
+    $("boardCap").textContent = bottom ? "Bottom side. Copper routing, vias and pours. Markers describe the top side parts, so switch back to Top render to use them." : "Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details.";
+  }
+  btnTop.addEventListener("click", function () { setSide(false); });
+  btnBottom.addEventListener("click", function () { setSide(true); });
+
+  var hots = document.querySelectorAll(".hot");
+  hots.forEach(function (h) {
+    h.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var was = h.classList.contains("active");
+      hots.forEach(function (o) { o.classList.remove("active"); });
+      if (!was) h.classList.add("active");
+    });
+  });
+  document.addEventListener("click", function () { hots.forEach(function (o) { o.classList.remove("active"); }); });
+  if (new URLSearchParams(location.search).get("embed") === "1") document.body.classList.add("embed");
+})();
+</script>
+</body>
+</html>
