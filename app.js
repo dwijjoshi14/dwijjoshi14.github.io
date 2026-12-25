@@ -2355,8 +2355,8 @@ const LIVEDEMOS = {
     title: "Feel the joint at the handle",
     embed: "demos/haptic-joint/index.html?embed=1&v=3",
     embedTitle: "Haptic Joint live stiffness, damping, FEA and tolerance fit check",
-    embedHeight: 1450,
-    embedHeightMobile: 2600,
+    embedHeight: 1540,
+    embedHeightMobile: 2880,
     img: "demos/haptic-joint/screenshot.png",
     alt: "Haptic Joint live panel with a moving 3D joint, torque loop, force readout at the handle and a CalculiX safety factor chart",
     figcap: "Live model at k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, with the CalculiX static safety factors at load scale 1.0.",
@@ -2787,7 +2787,7 @@ function showcaseWindowHTML(p) {
         '<h3 class="sw-title" id="showcaseTitle">' + esc(p.title) + "</h3>" +
         '<p class="sw-sub">' + esc(p.subtitle) + "</p>" +
         '<p class="sw-short">' + esc(p.short) + "</p>" +
-        '<p class="sw-proof"><span class="sw-proof-tag mono">PROVES</span>' + esc(p.proves) + "</p>" +
+        '<p class="sw-proof"><span class="sw-proof-tag mono">PROVES</span> ' + esc(p.proves) + "</p>" +
         '<ul class="sw-tech" aria-label="Tech">' + tech + "</ul>" +
         '<div class="sw-actions">' +
           '<a class="story-link is-live" href="#/work/' + p.slug + '">Open the story <span aria-hidden="true">→</span></a>' +
