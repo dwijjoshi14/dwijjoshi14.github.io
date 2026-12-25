@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>UART SPI Bridge: real Verilog logic in your browser</title>
+<meta name="description" content="Cycle accurate browser simulation of the UART SPI bridge Verilog: UART frames, SPI transactions, a scrubbable logic analyzer, the shared register bank and the async FIFO version." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --panel-2: #0d1533;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --purple: #c49bff;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.24), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.28), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, input, select { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1200px, 100% - 32px); margin: 0 auto; padding: 22px 0 46px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 32px 0 8px; }
+  .eyebrow { margin: 0 0 12px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(42px, 7.5vw, 90px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 86ch; margin: 18px 0 0; color: var(--muted); font-size: 13.5px; }
+  .lede b { color: var(--ink); }
+  .honest {
+    margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--gold);
+    background: rgba(10, 16, 38, 0.72); color: var(--muted); max-width: 92ch; font-size: 11.5px;
+  }
+  .honest b { color: var(--gold); }
+  .mode-row {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px;
+  }
+  .mode-btn {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 10px 13px; text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: 10.5px; cursor: pointer;
+  }
+  .mode-btn:hover { background: rgba(240, 197, 106, 0.12); }
+  .mode-btn[aria-pressed="true"] { background: var(--red); border-color: var(--red); color: #fff; }
+  .mode-note { color: var(--dim); font-size: 10.5px; letter-spacing: 0.06em; }
+  .window {
+    margin-top: 16px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 0.85fr); }
+  .stage { min-width: 0; padding: 14px; border-right: 1px solid var(--line); }
+  .controls { min-width: 0; padding: 16px 14px; display: flex; flex-direction: column; gap: 16px; }
+  .analyzer { display: block; width: 100%; background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18); }
+  .scrub { margin-top: 12px; }
+  .scrub-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+  }
+  .scrub-head b { color: var(--gold); font-weight: 500; letter-spacing: 0.04em; font-size: 11.5px; }
+  input[type="range"] { width: 100%; margin: 8px 0 0; accent-color: var(--red); }
+  .signal-strip {
+    margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px 12px;
+    font-size: 9.5px; letter-spacing: 0.06em; color: var(--dim);
+  }
+  .signal-strip b { color: var(--ink); font-weight: 500; }
+  .ctl { display: block; }
+  .ctl-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+  }
+  .ctl-head b { color: var(--gold); font-weight: 500; letter-spacing: 0.04em; font-size: 12px; }
+  input[type="text"], select {
+    width: 100%; min-width: 0; margin-top: 6px; padding: 8px 9px;
+    background: rgba(5, 8, 23, 0.8); color: var(--ink); border: 1px solid rgba(240, 197, 106, 0.28);
+  }
+  select option { background: #0a1026; color: var(--ink); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .buttons { display: grid; gap: 8px; }
+  .buttons.two { grid-template-columns: 1fr 1fr; }
+  button.action {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 9px 10px; text-align: left; text-transform: uppercase; letter-spacing: 0.07em;
+    font-size: 10px; cursor: pointer;
+  }
+  button.action:hover { background: rgba(240, 197, 106, 0.12); }
+  button.action.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  button.action.primary:hover { background: #f04f60; }
+  button.action[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #0a1026; }
+  .divider { border-top: 1px dashed rgba(240, 197, 106, 0.24); padding-top: 12px; }
+  .subhead { margin: 0 0 8px; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  .note { font-size: 10.5px; color: var(--muted); line-height: 1.55; }
+  .note b { color: var(--gold); }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+  .cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card { border: 1px solid rgba(240, 197, 106, 0.2); background: rgba(10, 16, 38, 0.64); padding: 13px 14px; min-width: 0; }
+  .card h2 { margin: 0 0 8px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+  .card p { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.55; }
+  .card p + p { margin-top: 7px; }
+  .regs { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .regs th, .regs td { text-align: left; padding: 5px 4px; border-bottom: 1px solid rgba(240, 197, 106, 0.14); }
+  .regs th { color: var(--dim); font-weight: 400; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; }
+  .regs td:last-child { text-align: right; color: var(--ink); white-space: nowrap; }
+  .regs td b { color: var(--gold); font-weight: 500; }
+  .flags { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .flag { border: 1px solid rgba(240, 197, 106, 0.2); padding: 2px 6px; font-size: 8.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .flag.on { border-color: var(--red); color: #fff; background: rgba(226, 60, 77, 0.22); }
+  .fifo-block + .fifo-block { margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(240, 197, 106, 0.18); }
+  .fifo-head { display: flex; justify-content: space-between; gap: 8px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+  .fifo-head b { color: var(--gold); font-weight: 500; }
+  .fifo-bar { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; margin: 7px 0 6px; }
+  .fifo-bar i { display: block; height: 8px; background: rgba(240, 197, 106, 0.12); border: 1px solid rgba(240, 197, 106, 0.16); }
+  .fifo-bar i.on { background: var(--gold); border-color: var(--gold); }
+  .fifo-bar i.full { background: var(--red); border-color: var(--red); }
+  .fifo-meta { font-size: 9px; color: var(--dim); letter-spacing: 0.02em; line-height: 1.6; word-break: break-word; }
+  .fifo-meta b { color: var(--ink); font-weight: 500; }
+  .events { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+  .events li { display: flex; justify-content: space-between; gap: 8px; font-size: 9.5px; color: var(--muted); border-bottom: 1px solid rgba(240, 197, 106, 0.1); padding-bottom: 4px; }
+  .events li span:last-child { color: var(--gold); white-space: nowrap; }
+  .events .empty { color: var(--dim); border-bottom: 0; }
+  .err { margin-top: 12px; padding: 10px 12px; border: 1px solid var(--red); background: rgba(226, 60, 77, 0.12); color: #ffd7dc; font-size: 11.5px; }
+  @media (max-width: 920px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: 0; border-bottom: 1px solid var(--line); }
+    .cards, .cards.two { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 24px, 1200px); padding-top: 16px; }
+    .hero { padding-top: 22px; }
+    .stage { padding: 10px; }
+    .controls { padding: 13px 12px; }
+    .row2 { grid-template-columns: 1fr; }
+    .buttons.two { grid-template-columns: 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a href="https://dwijjoshi14.github.io/#/work/fpga-uart-spi">← Back to the story</a>
+    <span>[ VERILOG LOGIC · BROWSER SIMULATION ]</span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>SC · LIVE RUN</span> Verilog · UART · SPI · iCE40 target</p>
+    <h1>UART SPI <span>BRIDGE.</span></h1>
+    <p class="lede">This page runs the bridge from <b>rtl/</b>: <b>uart_rx</b>, <b>uart_tx</b>, <b>uart_cmd</b>, <b>spi_slave</b>, <b>regfile</b> and <b>bridge_top</b>, plus <b>bridge_fifo_top</b> with two 16 byte async FIFOs between a 12 MHz UART clock and a 24 MHz core clock. The plain bridge passed <b>438 checks</b> in Icarus Verilog. The FIFO version passed <b>32 checks</b> in its own testbench. No board has been programmed.</p>
+    <p class="honest"><b>One honest line:</b> this is a cycle accurate simulation of the same Verilog modules, not compiled Verilog in the browser. The testbenches in the repo are the proof for the RTL.</p>
+    <div class="mode-row" role="group" aria-label="Bridge version">
+      <button class="mode-btn" id="modePlain" type="button" aria-pressed="true">Plain bridge · one clock</button>
+      <button class="mode-btn" id="modeFifo" type="button" aria-pressed="false">Async FIFO · two clocks</button>
+      <span class="mode-note" id="modeNote">12 MHz single clock. No FIFO.</span>
+    </div>
+  </header>
+
+  <section class="window" aria-labelledby="runHeading">
+    <div class="win-head">
+      <span id="runHeading">[ LOGIC ANALYZER · SCRUB THE TIMING ]</span>
+      <span id="status" role="status">READY · PRESS A COMMAND</span>
+    </div>
+    <div class="layout">
+      <div class="stage">
+        <canvas class="analyzer" id="analyzer" role="img" aria-label="Logic analyzer traces for UART receive, UART transmit, SPI chip select, clock, MOSI, MISO and FIFO full flags"></canvas>
+        <div class="scrub">
+          <div class="scrub-head">
+            <span>Time cursor</span>
+            <b id="cursorTime">0.0 us</b>
+          </div>
+          <input id="scrubber" type="range" min="0" max="1" step="1" value="0" aria-label="Scrub the recorded waveform time" />
+          <div class="signal-strip" id="signalStrip" aria-live="off"></div>
+        </div>
+      </div>
+
+      <aside class="controls" aria-label="Controls">
+        <div>
+          <p class="subhead">UART host</p>
+          <div class="row2">
+            <label class="ctl" for="uartAddr">
+              <span class="ctl-head"><span>Register</span></span>
+              <select id="uartAddr">
+                <option value="3">DATA 0x03</option>
+                <option value="1">CONFIG 0x01</option>
+                <option value="2">STATUS 0x02</option>
+                <option value="0">WHO_AM_I 0x00</option>
+              </select>
+            </label>
+            <label class="ctl" for="uartValue">
+              <span class="ctl-head"><span>Byte</span></span>
+              <input id="uartValue" type="text" maxlength="2" value="C3" aria-label="Byte to write over UART in hex" />
+            </label>
+          </div>
+          <div class="buttons" style="margin-top:8px">
+            <button class="action primary" id="uartWrite" type="button">Send UART write</button>
+          </div>
+          <div class="buttons two" style="margin-top:8px">
+            <button class="action" id="uartReadData" type="button">UART read DATA</button>
+            <button class="action" id="uartReadWho" type="button">UART read WHO</button>
+            <button class="action" id="uartReadStatus" type="button">UART read STATUS</button>
+            <button class="action" id="uartBad" type="button">Bad opcode 0x09</button>
+          </div>
+          <div class="buttons" style="margin-top:8px">
+            <button class="action" id="uartBurst" type="button">Burst 5 UART reads</button>
+          </div>
+        </div>
+
+        <div class="divider">
+          <p class="subhead">SPI master</p>
+          <div class="buttons two">
+            <button class="action" id="spiReadData" type="button">SPI read DATA</button>
+            <button class="action" id="spiReadWho" type="button">SPI read WHO</button>
+          </div>
+          <div class="row2" style="margin-top:8px">
+            <label class="ctl" for="spiValue">
+              <span class="ctl-head"><span>Write byte</span></span>
+              <input id="spiValue" type="text" maxlength="2" value="3C" aria-label="Byte to write over SPI in hex" />
+            </label>
+              <div class="ctl">
+              <span class="ctl-head"><span>&nbsp;</span></span>
+              <button class="action" id="spiWrite" type="button" style="width:100%">SPI write DATA</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider" id="fifoControls" hidden>
+          <p class="subhead">Clock domains</p>
+          <button class="action" id="holdCore" type="button" aria-pressed="false">Hold core clock</button>
+          <p class="note" id="holdNote" style="margin-top:8px">The UART clock keeps running while the core clock is held. Bytes queue in the command FIFO; release the core clock to drain them.</p>
+        </div>
+        <div class="divider" id="plainControls">
+          <p class="note"><b>Plain bridge:</b> one 12 MHz clock, no FIFO. There is no separate core clock to hold. <b>Async FIFO mode</b> adds the two clocks and two 16 byte queues, so the UART side can keep receiving while the core side is held.</p>
+        </div>
+
+        <div class="divider">
+          <button class="action" id="resetBridge" type="button" style="width:100%">Reset bridge and waveform</button>
+        </div>
+      </aside>
+    </div>
+    <div class="win-foot">
+      <span id="footMode">PLAIN BRIDGE · 12 MHz · 438 RTL CHECKS</span>
+      <span>Cycle accurate simulation</span>
+    </div>
+  </section>
+
+  <div class="cards two" style="margin-top:14px">
+    <section class="card">
+      <h2>Shared register bank</h2>
+      <table class="regs">
+        <thead><tr><th>Address</th><th>Name</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>0x00</td><td>WHO_AM_I</td><td><b>5A</b></td></tr>
+          <tr><td>0x01</td><td>CONFIG</td><td><b id="regCfg">00</b></td></tr>
+          <tr><td>0x02</td><td>STATUS</td><td><b id="regStatus">00</b></td></tr>
+          <tr><td>0x03</td><td>DATA</td><td><b id="regData">00</b></td></tr>
+        </tbody>
+      </table>
+      <div class="flags" id="statusFlags" aria-label="Status bits">
+        <span class="flag" data-bit="0">UART</span>
+        <span class="flag" data-bit="1">SPI</span>
+        <span class="flag" data-bit="2">FRAME</span>
+        <span class="flag" data-bit="3">BAD OP</span>
+      </div>
+      <p class="note" style="margin-top:8px">STATUS bits are sticky; write 1 to clear. CONFIG keeps bits 1:0 only. The value shown follows the time cursor.</p>
+    </section>
+
+    <section class="card" id="fifoCard">
+      <h2>FIFO behaviour</h2>
+      <div id="plainFifoNote" class="note"><b>No FIFOs on the plain bridge.</b> Every byte goes straight from uart_rx to uart_cmd on the same 12 MHz clock. Switch to the async FIFO version to see the queues and Gray pointers.</div>
+      <div id="fifoWrap" hidden>
+        <div class="fifo-block">
+          <div class="fifo-head"><span>Command FIFO · UART to core</span><b id="cmdLevel">0 / 16</b></div>
+          <div class="fifo-bar" id="cmdBar" aria-hidden="true"></div>
+          <div class="fifo-meta" id="cmdMeta"></div>
+        </div>
+        <div class="fifo-block">
+          <div class="fifo-head"><span>Reply FIFO · core to UART</span><b id="respLevel">0 / 16</b></div>
+          <div class="fifo-bar" id="respBar" aria-hidden="true"></div>
+          <div class="fifo-meta" id="respMeta"></div>
+        </div>
+      </div>
+      <div class="divider" style="margin-top:12px">
+        <h2 style="margin-bottom:6px">Frames at the cursor</h2>
+        <ul class="events" id="eventList"><li class="empty">No frames yet. Send a command.</li></ul>
+      </div>
+    </section>
+  </div>
+
+  <div class="cards" style="margin-top:14px">
+    <section class="card">
+      <h2>What is real</h2>
+      <p>The RTL in <b>rtl/</b> is the source of truth. The plain bridge is <b>bridge_top</b>; the second version is <b>bridge_fifo_top</b> with <b>async_fifo</b>. The browser sim follows the same state machines, pointers, resets and clock edges.</p>
+      <p>The 438 checks cover the plain bridge in Icarus Verilog. The FIFO testbench adds 32 checks for the dual clock version, including a held core clock.</p>
+    </section>
+    <section class="card">
+      <h2>What to try</h2>
+      <p>Press <b>UART read WHO</b>: the host sends 0x02 0x00 and the bridge replies 0x5A over UART TX. Then write DATA over UART and read it back over SPI.</p>
+      <p>In FIFO mode, press <b>Hold core clock</b>, then <b>Burst 5 UART reads</b>. Watch the command FIFO fill, release the core clock, and all five replies come back.</p>
+    </section>
+    <section class="card">
+      <h2>Files and limits</h2>
+      <p>The source, testbenches and this page live in <a href="https://github.com/dwijjoshi14/fpga-uart-spi/tree/main/demo">fpga-uart-spi/demo</a>. The README has the build and synthesis numbers for the plain bridge.</p>
+      <p>The FIFO version is simulated only. It is not synthesised or placed and routed, and no board has been programmed. <a href="https://dwijjoshi14.github.io/#/work/fpga-uart-spi">Story page</a> · <a href="https://github.com/dwijjoshi14/fpga-uart-spi">Repo</a></p>
+    </section>
+  </div>
+  <div id="error" class="err" hidden></div>
+</main>
+
+<script type="module">
+import { BridgeSim, BASE_NS, hex, FIFO_DEPTH } from "./bridge-sim.js";
+
+const $ = (id) => document.getElementById(id);
+const canvas = $("analyzer");
+const ctx = canvas.getContext("2d");
+const scrubber = $("scrubber");
+const statusEl = $("status");
+const cursorTimeEl = $("cursorTime");
+const signalStrip = $("signalStrip");
+let sim = new BridgeSim("plain");
+let cursorNs = 0;
+let mode = "plain";
+let hold = false;
+
+const SIGNAL_LABELS = {
+  uart_rx_pin: "UART RX",
+  uart_tx_pin: "UART TX",
+  spi_cs_n: "SPI CS",
+  spi_sck: "SPI SCK",
+  spi_mosi: "SPI MOSI",
+  spi_miso: "SPI MISO",
+  cmd_full: "CMD FULL",
+  resp_full: "RESP FULL",
+};
+const SIGNAL_COLORS = {
+  uart_rx_pin: "#86aaff",
+  uart_tx_pin: "#79d6a4",
+  spi_cs_n: "#e23c4d",
+  spi_sck: "#f0c56a",
+  spi_mosi: "#c49bff",
+  spi_miso: "#7fd8ff",
+  cmd_full: "#e23c4d",
+  resp_full: "#ff9466",
+};
+
+function makeSegments(el) {
+  el.innerHTML = "";
+  for (let i = 0; i < FIFO_DEPTH; i++) el.appendChild(document.createElement("i"));
+}
+makeSegments($("cmdBar"));
+makeSegments($("respBar"));
+
+function parseHex(inputEl, fallback) {
+  const raw = (inputEl.value || "").trim().replace(/^0x/i, "");
+  const v = parseInt(raw, 16);
+  if (!Number.isFinite(v) || v < 0 || v > 255) {
+    inputEl.value = hex(fallback);
+    return fallback;
+  }
+  inputEl.value = hex(v);
+  return v;
+}
+
+function act(label, fn) {
+  try {
+    fn();
+    cursorNs = sim.timeNs(sim.tick);
+    syncScrubber();
+    statusEl.textContent = label + " · " + (sim.durationNs / 1000).toFixed(1) + " us";
+    render();
+  } catch (err) {
+    const box = $("error");
+    box.hidden = false;
+    box.textContent = "The simulation stopped: " + err.message;
+  }
+}
+
+function syncScrubber() {
+  scrubber.max = String(Math.max(1, sim.tick));
+  scrubber.value = String(Math.round(cursorNs / BASE_NS));
+}
+
+function valueAt(name, timeNs) {
+  const arr = sim.trace[name] || [];
+  if (!arr.length) return 0;
+  let lo = 0, hi = arr.length - 1, ans = 0;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (arr[mid].t <= timeNs + 1e-6) { ans = mid; lo = mid + 1; } else hi = mid - 1;
+  }
+  return arr[ans].v;
+}
+
+function render() {
+  const st = sim.stateAt(cursorNs);
+  const dur = Math.max(sim.durationNs, BASE_NS * 2);
+  const rows = sim.signals;
+
+  // waveform canvas
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(280, Math.round(rect.width || 900));
+  const h = 72 + rows.length * 28;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    canvas.style.height = h + "px";
+  }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const bg = ctx.createLinearGradient(0, 0, 0, h);
+  bg.addColorStop(0, "#081026");
+  bg.addColorStop(1, "#050817");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, w, h);
+
+  const labelW = w < 520 ? 76 : 108;
+  const x0 = labelW, x1 = w - 10;
+  const plotW = x1 - x0;
+  const top = 54;
+  const rowH = 28;
+  const tToX = (t) => x0 + Math.max(0, Math.min(1, t / dur)) * plotW;
+
+  // frame markers
+  const markers = [];
+  for (const m of sim.markers) {
+    if (m.startT < dur) markers.push({ ...m });
+  }
+  for (const e of sim.events) {
+    if (e.type === "uart_tx") markers.push({ kind: "UART TX", label: hex(e.data), startT: e.startT, endT: e.t });
+  }
+  markers.sort((a, b) => a.startT - b.startT);
+  let lastLabelX = -999;
+  for (const m of markers) {
+    const xa = tToX(m.startT), xb = Math.max(xa + 2, tToX(m.endT));
+    const col = m.kind === "UART RX" ? "rgba(134,170,255,0.14)"
+      : m.kind === "UART TX" ? "rgba(121,214,164,0.14)"
+      : "rgba(196,155,255,0.14)";
+    ctx.fillStyle = col;
+    ctx.fillRect(xa, top - 8, xb - xa, rowH * rows.length + 8);
+    if (xa > lastLabelX + 34) {
+      ctx.fillStyle = m.kind === "UART RX" ? "#86aaff" : m.kind === "UART TX" ? "#79d6a4" : "#c49bff";
+      ctx.font = "9px ui-monospace, monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      const label = (m.kind === "SPI" ? "SPI " : m.kind === "UART RX" ? "RX " : "TX ") + m.label;
+      ctx.fillText(label.slice(0, 16), xa + 3, 16);
+      lastLabelX = xa;
+    }
+  }
+
+  // time axis grid
+  ctx.font = "9px ui-monospace, monospace";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 4; i++) {
+    const t = (dur * i) / 4;
+    const x = tToX(t);
+    ctx.strokeStyle = "rgba(134,170,255,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(x) + 0.5, top - 4);
+    ctx.lineTo(Math.round(x) + 0.5, top + rowH * rows.length);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(185,194,217,0.62)";
+    ctx.textAlign = i === 0 ? "left" : i === 4 ? "right" : "center";
+    ctx.fillText((t / 1000).toFixed(1) + " us", x, h - 10);
+  }
+
+  // signal rows
+  rows.forEach((name, idx) => {
+    const yTop = top + idx * rowH + 4;
+    const yBot = top + (idx + 1) * rowH - 5;
+    ctx.strokeStyle = "rgba(240,197,106,0.1)";
+    ctx.beginPath();
+    ctx.moveTo(x0, Math.round((yTop + yBot) / 2) + 0.5);
+    ctx.lineTo(x1, Math.round((yTop + yBot) / 2) + 0.5);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(244,239,226,0.82)";
+    ctx.font = "9.5px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(SIGNAL_LABELS[name] || name, 8, (yTop + yBot) / 2);
+
+    const arr = sim.trace[name];
+    if (!arr || !arr.length) return;
+    ctx.strokeStyle = SIGNAL_COLORS[name] || "#f0c56a";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    let cur = arr[0].v;
+    let prevX = x0;
+    let y = cur ? yTop : yBot;
+    ctx.moveTo(prevX, y);
+    for (let i = 1; i < arr.length; i++) {
+      const tr = arr[i];
+      if (tr.t > dur) break;
+      const tx = tToX(tr.t);
+      ctx.lineTo(tx, y);
+      if (tr.v !== cur) {
+        cur = tr.v;
+        y = cur ? yTop : yBot;
+        ctx.lineTo(tx, y);
+      }
+      prevX = tx;
+    }
+    ctx.lineTo(x1, y);
+    ctx.stroke();
+  });
+
+  // cursor line
+  const cx = tToX(cursorNs);
+  ctx.strokeStyle = "#f0c56a";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(Math.round(cx) + 0.5, top - 8);
+  ctx.lineTo(Math.round(cx) + 0.5, top + rowH * rows.length + 2);
+  ctx.stroke();
+  ctx.fillStyle = "#f0c56a";
+  ctx.beginPath();
+  ctx.arc(cx, top - 8, 3, 0, Math.PI * 2);
+  ctx.fill();
+
+  cursorTimeEl.textContent = (cursorNs / 1000).toFixed(1) + " us";
+  signalStrip.innerHTML = rows.map((name) =>
+    '<span>' + (SIGNAL_LABELS[name] || name) + ' <b>' + valueAt(name, cursorNs) + '</b></span>'
+  ).join("");
+
+  // register state at cursor
+  $("regCfg").textContent = hex(st.rf.cfg);
+  $("regStatus").textContent = hex(st.rf.status);
+  $("regData").textContent = hex(st.rf.dat);
+  document.querySelectorAll("#statusFlags .flag").forEach((el) => {
+    const bit = Number(el.dataset.bit);
+    el.classList.toggle("on", !!(st.rf.status & (1 << bit)));
+  });
+
+  // FIFO panels
+  const fifoMode = sim.mode === "fifo";
+  $("plainFifoNote").hidden = fifoMode;
+  $("fifoWrap").hidden = !fifoMode;
+  $("fifoControls").hidden = !fifoMode;
+  $("plainControls").hidden = fifoMode;
+  if (fifoMode && st.cmdFifo && st.respFifo) {
+    const setFifo = (barId, levelId, metaId, f) => {
+      const lvl = f.level;
+      $(levelId).textContent = lvl + " / " + FIFO_DEPTH;
+      [...$(barId).children].forEach((seg, i) => {
+        seg.classList.toggle("on", i < lvl);
+        seg.classList.toggle("full", !!f.wrFull && i < lvl);
+      });
+      $(metaId).innerHTML =
+        "<b>write bin</b> " + f.wrBin + " · <b>read bin</b> " + f.rdBin +
+        " · <b>write gray</b> " + f.wrGray.toString(16).toUpperCase().padStart(2, "0") +
+        " · <b>read gray</b> " + f.rdGray.toString(16).toUpperCase().padStart(2, "0") +
+        " · <b>full</b> " + f.wrFull + " · <b>empty</b> " + f.rdEmpty;
+    };
+    setFifo("cmdBar", "cmdLevel", "cmdMeta", st.cmdFifo);
+    setFifo("respBar", "respLevel", "respMeta", st.respFifo);
+  }
+
+  // event list at cursor
+  const evs = sim.events.filter((e) => e.t <= cursorNs + 1e-6).slice(-4).reverse();
+  const list = $("eventList");
+  if (!evs.length) {
+    list.innerHTML = '<li class="empty">No frames yet at this time. Send a command or scrub forward.</li>';
+  } else {
+    list.innerHTML = evs.map((e) => {
+      if (e.type === "uart_rx") return '<li><span>UART RX · host</span><span>0x' + hex(e.data) + '</span></li>';
+      if (e.type === "uart_tx") return '<li><span>UART TX · bridge</span><span>0x' + hex(e.data) + '</span></li>';
+      if (e.type === "spi") {
+        if (e.rw) {
+          const sample = sim.spiSamples.slice().reverse().find((s) => Math.abs(s.startT - e.startT) < 2000);
+          const rx = sample ? sample.rx : 0;
+          return '<li><span>SPI read 0x' + hex(e.addr) + '</span><span>0x' + hex(rx) + '</span></li>';
+        }
+        return '<li><span>SPI write 0x' + hex(e.addr) + '</span><span>0x' + hex(e.data) + '</span></li>';
+      }
+      if (e.type === "reg_write") return '<li><span>' + e.bus + ' write 0x' + hex(e.addr) + '</span><span>0x' + hex(e.data) + '</span></li>';
+      if (e.type === "cmd_err") return '<li><span>UART decoder</span><span>BAD OPCODE</span></li>';
+      return "";
+    }).join("");
+  }
+}
+
+function setMode(next) {
+  mode = next;
+  hold = false;
+  sim = new BridgeSim(mode);
+  $("modePlain").setAttribute("aria-pressed", String(mode === "plain"));
+  $("modeFifo").setAttribute("aria-pressed", String(mode === "fifo"));
+  $("modeNote").textContent = mode === "fifo"
+    ? "12 MHz UART clock · 24 MHz core clock · 16 byte async FIFOs."
+    : "12 MHz single clock. No FIFO.";
+  $("footMode").textContent = mode === "fifo"
+    ? "ASYNC FIFO BRIDGE · 12 MHz UART · 24 MHz CORE · 32 RTL CHECKS"
+    : "PLAIN BRIDGE · 12 MHz · 438 RTL CHECKS";
+  $("holdCore").setAttribute("aria-pressed", "false");
+  $("holdCore").textContent = "Hold core clock";
+  cursorNs = 0;
+  syncScrubber();
+  statusEl.textContent = "READY · PRESS A COMMAND";
+  $("error").hidden = true;
+  render();
+}
+
+$("modePlain").addEventListener("click", () => setMode("plain"));
+$("modeFifo").addEventListener("click", () => setMode("fifo"));
+
+$("uartWrite").addEventListener("click", () => {
+  const addr = Number($("uartAddr").value);
+  const val = parseHex($("uartValue"), 0xC3);
+  act("UART write 0x" + hex(addr) + " = 0x" + hex(val), () => sim.sendUartWrite(addr, val));
+});
+$("uartReadData").addEventListener("click", () => act("UART read DATA", () => sim.sendUartRead(0x03)));
+$("uartReadWho").addEventListener("click", () => act("UART read WHO_AM_I", () => sim.sendUartRead(0x00)));
+$("uartReadStatus").addEventListener("click", () => act("UART read STATUS", () => sim.sendUartRead(0x02)));
+$("uartBad").addEventListener("click", () => act("UART bad opcode 0x09", () => sim.sendUartBadOpcode(0x09)));
+$("uartBurst").addEventListener("click", () => {
+  act("UART burst · 5 reads", () => {
+    if (sim.mode === "fifo" && !sim.coreEnabled) sim.sendUartBurstReads(0x00, 5, 50_000);
+    else sim.sendUartBurstReads(0x00, 5);
+  });
+});
+$("spiReadData").addEventListener("click", () => act("SPI read DATA", () => sim.sendSpiRead(0x03)));
+$("spiReadWho").addEventListener("click", () => act("SPI read WHO_AM_I", () => sim.sendSpiRead(0x00)));
+$("spiWrite").addEventListener("click", () => {
+  const val = parseHex($("spiValue"), 0x3C);
+  act("SPI write DATA = 0x" + hex(val), () => sim.sendSpiWrite(0x03, val));
+});
+$("holdCore").addEventListener("click", () => {
+  if (sim.mode !== "fifo") return;
+  hold = !hold;
+  sim.setCoreEnabled(!hold);
+  $("holdCore").setAttribute("aria-pressed", String(hold));
+  $("holdCore").textContent = hold ? "Release core clock" : "Hold core clock";
+  if (!hold) {
+    act("Core clock released · replies drain", () => sim.drain(900_000));
+  } else {
+    cursorNs = sim.timeNs(sim.tick);
+    syncScrubber();
+    statusEl.textContent = "CORE CLOCK HELD · UART CLOCK RUNNING";
+    render();
+  }
+});
+$("resetBridge").addEventListener("click", () => {
+  sim.reset();
+  cursorNs = 0;
+  hold = false;
+  $("holdCore").setAttribute("aria-pressed", "false");
+  $("holdCore").textContent = "Hold core clock";
+  syncScrubber();
+  statusEl.textContent = "RESET · READY";
+  $("error").hidden = true;
+  render();
+});
+scrubber.addEventListener("input", () => {
+  cursorNs = Number(scrubber.value) * BASE_NS;
+  render();
+});
+window.addEventListener("resize", render);
+if ("ResizeObserver" in window) new ResizeObserver(render).observe(canvas);
+
+setMode("plain");
+</script>
+</body>
+</html>

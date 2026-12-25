@@ -17,10 +17,10 @@ Handwritten HTML, CSS and JavaScript. No frameworks. Live at https://dwijjoshi14
 
 Every story opens with what is real for that project, then the interactive model below it:
 
-- **Wokwi circuits:** Heat Management System and IMU Robotic Arm run real Wokwi projects. Each story opens with the real circuit panel, a screenshot from an actual run, the run link and the files in the repo.
-- **Browser builds of repo code:** BLDC Drive, RTOS Task Scheduler and DC Circuit Analyzer run the repo's own C11 or C++17 code compiled to WebAssembly with Zig. The pages, WASM files, harness source, build scripts and screenshots live under `demos/<slug>/` and in each repo's `demo/` folder. Each page states what is real, what is simulated and what the browser build leaves out.
+- **Wokwi circuits:** Heat Management System and IMU Robotic Arm run public Wokwi projects. Smart Parking Assistant has a two bay Arduino Uno Wokwi circuit with a screenshot from a real Wokwi editor run and files in the repo; its public run link is still a placeholder. The wiring is Dwij's reference layout because the original pin map was not available. Each story opens with the circuit panel, a what you will see line, the run link or placeholder and the files in the repo.
+- **Browser builds of repo code:** BLDC Drive, RTOS Task Scheduler and DC Circuit Analyzer run the repo's own C11 or C++17 code compiled to WebAssembly with Zig. FPGA UART/SPI runs a cycle accurate JavaScript simulation of the same Verilog modules, including the async FIFO version, because there is no Verilog to WASM toolchain in the build. The pages, simulator or WASM files, harness source, build scripts and screenshots live under `demos/<slug>/` and in each repo's `demo/` folder. Each page states what is real, what is simulated and what the browser build leaves out.
 - **Deployed tools and replays:** PLC/CAN Motor Rig opens the live simulated CAN replay; Predictive Maintenance ML opens the live FastAPI app; ClearShift opens the live Vercel app; Clause Check opens the live static tool; Parallax Research opens the live publication site.
-- **Interactive models only:** TANDEM-SIM, FPGA UART/SPI, Haptic Joint CAD/FEA, Tandem Control Model, Sentinel and Smart Parking Assistant keep a hand drawn or code built model labelled INTERACTIVE MODEL. Each story says why, for example desktop toolchains, a platform hosted agent, or no public repo and pin map.
+- **Interactive models only:** TANDEM-SIM, Haptic Joint CAD/FEA, Tandem Control Model and Sentinel keep a hand drawn or code built model labelled INTERACTIVE MODEL. Each story says why, for example desktop toolchains or a platform hosted agent. FPGA UART/SPI and Smart Parking Assistant keep their small sketches below their live demo or Wokwi panels.
 - Numbers come from the projects and are cited where they appear. No model claims measured hardware results that the repo does not contain.
 
 ## Pieces
@@ -39,7 +39,7 @@ Every story opens with what is real for that project, then the interactive model
 - `app.js` — project data, canvas demos, viewer wiring (`VIEWERS`), Wokwi panels (`WOKWI`), live demo panels (`LIVEDEMOS`), model notes (`MODELWHY`), story router, timeline, console
 - `viewers.js` — one lazy loaded module with the six viewer factories and the mount manager
 - `tandem-sim.js`, `scene.js` — showcase support modules
-- `demos/` — hosted browser demos: `bldc-drive/`, `rtos-task-scheduler/`, `dc-circuit-analyzer/`, each with its page, WASM file and screenshot
+- `demos/` — hosted browser demos: `bldc-drive/`, `rtos-task-scheduler/`, `dc-circuit-analyzer/` with WASM files, and `fpga-uart-spi/` with its cycle accurate simulator module and screenshot
 - `assets/models/` — `index.json` manifest (3D viewer GLBs plus the `holo` swap key) and swap-in folder
 - Images — project figures plus live images `clause-check-demo.png`, `parallax-research-demo.png`, `plc-can-motor-rig-demo.png`, `predictive-maintenance-demo.png`
 - Resumes — `Dwij_Joshi_Resume_Technical.pdf`, `Dwij_Joshi_Resume_General.pdf`
