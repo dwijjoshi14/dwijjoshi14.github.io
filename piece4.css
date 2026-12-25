@@ -598,7 +598,7 @@ main { position: relative; z-index: 1; }
 .live-panel .live-embed { background: #050817; border-bottom: 1px solid rgba(245, 240, 226, 0.1); }
 .live-panel .live-embed iframe { display: block; width: 100%; height: 760px; border: 0; background: #050817; }
 @media (max-width: 640px) {
-  .live-panel .live-embed iframe { height: 800px; }
+  .live-panel .live-embed iframe { height: 1180px; }
 }
 .wokwi-copy > p.wokwi-what {
   margin-top: 12px; padding: 10px 12px; border-left: 3px solid var(--gold);
