@@ -545,7 +545,7 @@
     for (var i = 0; i < trace.length; i++) {
       maxAbs = Math.max(maxAbs, Math.abs(trace[i].thA), Math.abs(trace[i].thB));
     }
-    var yLim = Math.ceil(maxAbs * 1.12 / 0.05) * 0.05;
+    var yLim = Math.max(0.1, Math.ceil(maxAbs * 1.12 / 0.1) * 0.1);
     var xOf = function (tMsLocal) { return plotLeft + (Math.max(0, Math.min(state.durationMs, tMsLocal)) / state.durationMs) * (plotRight - plotLeft); };
     var yOf = function (v) { return plotBottom - ((v + yLim) / (2 * yLim)) * (plotBottom - plotTop); };
     // grid and y ticks

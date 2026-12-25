@@ -2205,10 +2205,10 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · BROWSER PORT OF THE CASCADE MODEL",
     tag: "CASCADE LOOP · PYTHON PORT · MODEL",
     title: "Run the design side loop",
-    embed: "demos/tandem-control-model/index.html?embed=1&v=1",
+    embed: "demos/tandem-control-model/index.html?embed=1&v=2",
     embedTitle: "Tandem Control Model live cascade loop",
-    embedHeight: 740,
-    embedHeightMobile: 1060,
+    embedHeight: 850,
+    embedHeightMobile: 1505,
     img: "demos/tandem-control-model/screenshot.png",
     alt: "Tandem Control Model live panel with a step response plot, angle and q axis current traces, gain sliders and settling time and overshoot readouts",
     figcap: "Browser port of the cascade: design gains settle in 22.2 ms with 1.82 percent overshoot; twin gains settle in 25.2 ms with no overshoot.",
@@ -2230,10 +2230,10 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · REDUCED MACHINE MODEL IN YOUR BROWSER",
     tag: "TWO JOINTS · DELAYED LINK · MODEL",
     title: "Run the tandem pair",
-    embed: "demos/tandem-sim/index.html?embed=1&v=1",
+    embed: "demos/tandem-sim/index.html?embed=1&v=2",
     embedTitle: "Tandem Sim live two joint machine model",
-    embedHeight: 710,
-    embedHeightMobile: 1080,
+    embedHeight: 810,
+    embedHeightMobile: 1430,
     img: "demos/tandem-sim/screenshot.png",
     alt: "Tandem Sim live panel with two handled joints on a spring link, angle traces for joint A and joint B, stiffness and delay sliders and passivity toggle",
     figcap: "Reduced browser model at 40 N m/rad and 8 ms: 0.504 rad peak gap passivity off, 0.075 rad with passivity on. Repo twin published gaps: 0.696 and 0.111 rad.",
@@ -2255,10 +2255,10 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · JOINT MODEL AND REPO FEA DATA",
     tag: "STIFFNESS · DAMPING · CALCULIX",
     title: "Feel the joint at the handle",
-    embed: "demos/haptic-joint/index.html?embed=1&v=1",
+    embed: "demos/haptic-joint/index.html?embed=1&v=2",
     embedTitle: "Haptic Joint live stiffness, damping and FEA check",
-    embedHeight: 860,
-    embedHeightMobile: 1440,
+    embedHeight: 1000,
+    embedHeightMobile: 1845,
     img: "demos/haptic-joint/screenshot.png",
     alt: "Haptic Joint live panel with a moving 3D joint, torque loop, force readout at the handle and a CalculiX safety factor chart",
     figcap: "Live model at k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, with the CalculiX static safety factors at load scale 1.0.",
@@ -2280,10 +2280,10 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · RULE REPLAY ON SAMPLE DATA",
     tag: "EVENT STREAM · DECISION PATH · OUTCOME",
     title: "Run the rule replay",
-    embed: "demos/sentinel/index.html?embed=1&v=1",
+    embed: "demos/sentinel/index.html?embed=1&v=2",
     embedTitle: "Sentinel rule replay on sample MR data",
-    embedHeight: 590,
-    embedHeightMobile: 980,
+    embedHeight: 750,
+    embedHeightMobile: 1530,
     img: "demos/sentinel/screenshot.png",
     alt: "Sentinel rule replay panel with an event stream, an eight step decision path and an outcome card for MR !247",
     figcap: "Rule replay on the documented MR !247 sample: 3 downstream projects, 1 elevated pipeline and 2 open findings. Sample data only, no live Orbit call.",
@@ -2306,7 +2306,7 @@ const LIVEDEMOS = {
 const HONEST = {
   "tandem-sim": {
     real: "The C11 firmware, the 1 MHz switching plant and the two process UDP pair in the Tandem-Sim repo, with 46 tests. Published gap numbers: 0.696 rad passivity off and 0.111 rad on.",
-    sim: "Everything here. The panel above runs a reduced two joint lumped model in your browser, not the C++ twin. Every repo number is also simulated; no hardware capture exists."
+    sim: "Everything here. The live panel below runs a reduced two joint lumped model in your browser, not the C++ twin. Every repo number is also simulated; no hardware capture exists."
   },
   "bldc-drive": {
     real: "The repo's C11 firmware compiled to WebAssembly, running unchanged in the live panel.",
@@ -2329,7 +2329,7 @@ const HONEST = {
     sim: "One 200 ms loop steps the samples in the browser. The FreeRTOS tasks, queues, semaphore and mutex are not in the browser build, and no hardware capture exists."
   },
   "joint-cad-fea": {
-    real: "Five FreeCAD scripted parts, six A3 GD&T sheets and the CalculiX static and modal results in the repo. The FEA strip above plots the repo's static safety factors.",
+    real: "Five FreeCAD scripted parts, six A3 GD&T sheets and the CalculiX static and modal results in the repo. The live panel below plots the repo's static safety factors in its FEA strip.",
     sim: "The 3D body and the handle torque are a live model built from repo dimensions and stiffness. Load scale is a linear what if, not a new FEA run. No part has been machined."
   },
   "tandem-control-model": {
@@ -2341,7 +2341,7 @@ const HONEST = {
     sim: "The training dataset is synthetic, as the app and repo say. The pipeline is real; the plant failure behaviour is not validated."
   },
   "imu-robotic-arm": {
-    real: "The public Wokwi circuit and the repo firmware source. The live panel above is the real circuit simulation on Wokwi.",
+    real: "The public Wokwi circuit and the repo firmware source. The Wokwi panel below is the real circuit simulation.",
     sim: "The 3D arm viewer below runs a simulated MPU-6050 stream with seeded noise and a gyro bias, not captured sensor data. No hardware capture exists; the firmware is in progress."
   },
   "dc-circuit-analyzer": {
@@ -2358,7 +2358,7 @@ const HONEST = {
   },
   "sentinel": {
     real: "The system prompt, skill, flow configuration, Orbit query set and the documented MR !247 sample brief in the repo.",
-    sim: "The panel above replays the repo's rules on that sample and on a docs rule case. It does not call GitLab or Orbit. The agent runs only inside GitLab Duo Agent Platform; nothing in the repo is a live run capture."
+    sim: "The live panel below replays the repo's rules on that sample and on a docs rule case. It does not call GitLab or Orbit. The agent runs only inside GitLab Duo Agent Platform; nothing in the repo is a live run capture."
   },
   "clause-check": {
     real: "The live static tool on GitHub Pages: 31 patterns, three severities and suggested wording. Its Content Security Policy blocks network requests.",

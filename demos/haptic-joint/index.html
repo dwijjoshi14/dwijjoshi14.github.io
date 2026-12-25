@@ -332,7 +332,7 @@
     $("forceVal").textContent = fmt(force, 2) + " N";
     $("peakForceVal").textContent = fmt(peakForce, 2) + " N";
     $("swingVal").textContent = "±" + fmt(peakAngle * 180 / Math.PI, 1) + "°";
-    $("torqueVal").textContent = fmt(state.tauFeel, 3) + " N m";
+    $("torqueVal").textContent = signed(state.tauFeel, 3) + " N m";
     $("angleBadge").textContent = "HANDLE " + signed(state.theta * 180 / Math.PI, 1) + "°";
     $("status").textContent = "HAND " + fmt(state.amp, 2) + " N m · LIVE";
   }
@@ -367,7 +367,7 @@
       tctx.lineWidth = 1;
       tctx.beginPath(); tctx.moveTo(Math.round(x) + 0.5, T); tctx.lineTo(Math.round(x) + 0.5, T + ph); tctx.stroke();
       tctx.fillStyle = COLORS.dim; tctx.textAlign = "center";
-      tctx.fillText(deg + "°", x, H - 9);
+      tctx.fillText((deg < 0 ? "−" : "") + Math.abs(deg) + "°", x, H - 9);
     });
     [-1, -0.5, 0, 0.5, 1].forEach(function (tau) {
       var y = yOf(tau);
@@ -375,7 +375,7 @@
       tctx.lineWidth = 1;
       tctx.beginPath(); tctx.moveTo(L, Math.round(y) + 0.5); tctx.lineTo(L + pw, Math.round(y) + 0.5); tctx.stroke();
       tctx.fillStyle = COLORS.dim; tctx.textAlign = "right";
-      tctx.fillText(tau.toFixed(1), L - 6, y);
+      tctx.fillText((tau < 0 ? "−" : "") + Math.abs(tau).toFixed(1), L - 6, y);
     });
     // torque limits
     tctx.strokeStyle = "rgba(240, 197, 106, 0.45)";
