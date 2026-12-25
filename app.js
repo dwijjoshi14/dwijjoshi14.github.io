@@ -1,1369 +1,1990 @@
-/* ------------------------------------------------------------------
-   dwij joshi — motion layer
-   One ticker, react-spring-style solvers, Lenis glide, scroll triggers,
-   spring text reveals, a pinned horizontal track and a scrubbed seam.
-------------------------------------------------------------------- */
-
-if ("scrollRestoration" in history) history.scrollRestoration = "manual";
-window.scrollTo(0, 0);
+/* ==================================================================
+   Dwij Joshi — portfolio v3
+   Hand-written ES module. No frameworks.
+   Sections: data → canvas demos → grid/story → motion → console.
+   ================================================================== */
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const FINE = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-const MOBILE_TRACK = window.matchMedia("(max-width: 900px)");
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const pad2 = (n) => String(n).padStart(2, "0");
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const esc = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let storyOpen = false;
 
-const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const lerp = (a, b, t) => a + (b - a) * t;
-const $ = (sel, root = document) => root.querySelector(sel);
-const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+/* ── canvas helpers ────────────────────────────────────────────── */
+const MONO = '"IBM Plex Mono", ui-monospace, monospace';
+const C = {
+  ink: "#0c0f18",
+  red: "#ff4054",
+  blue: "#8fb0ff",
+  white: "#f5f2ea",
+  dim: "rgba(245,242,234,.55)",
+  faint: "rgba(143,176,255,.32)",
+  grid: "rgba(143,176,255,.085)",
+};
 
-/* ── ticker ────────────────────────────────────────────────────── */
-const ticker = new Set();
-let rafId = 0;
-
-function loop(now) {
-  for (const sub of Array.from(ticker)) {
-    if (now - sub.last < sub.interval) continue;
-    const dt = sub.last ? Math.min(0.064, (now - sub.last) / 1000) : 1 / 60;
-    sub.last = now;
-    sub.fn(dt, now);
-  }
-  rafId = ticker.size ? requestAnimationFrame(loop) : 0;
+function screen(ctx, w, h) {
+  ctx.clearRect(0, 0, w, h);
+  const g = ctx.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, "#111624");
+  g.addColorStop(1, "#0a0d15");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
+  const st = Math.max(20, Math.round(w / 16));
+  ctx.strokeStyle = C.grid;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = st + 0.5; x < w; x += st) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+  for (let y = st + 0.5; y < h; y += st) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+  ctx.stroke();
+  const c = Math.max(8, Math.round(w * 0.022));
+  ctx.strokeStyle = C.faint;
+  ctx.beginPath();
+  ctx.moveTo(8, 8 + c); ctx.lineTo(8, 8); ctx.lineTo(8 + c, 8);
+  ctx.moveTo(w - 8 - c, 8); ctx.lineTo(w - 8, 8); ctx.lineTo(w - 8, 8 + c);
+  ctx.moveTo(8, h - 8 - c); ctx.lineTo(8, h - 8); ctx.lineTo(8 + c, h - 8);
+  ctx.moveTo(w - 8 - c, h - 8); ctx.lineTo(w - 8, h - 8); ctx.lineTo(w - 8, h - 8 - c);
+  ctx.stroke();
 }
 
-function subscribe(fn, interval = 0) {
-  const sub = { fn, interval, last: 0 };
-  ticker.add(sub);
-  if (!rafId) rafId = requestAnimationFrame(loop);
-  return () => ticker.delete(sub);
+function fz(w) { return Math.max(9, Math.min(14, w * 0.022)); }
+
+function txt(ctx, s, x, y, o = {}) {
+  const { size = 11, color = C.dim, weight = 500, align = "left", baseline = "alphabetic", font = MONO } = o;
+  ctx.font = weight + " " + size + "px " + font;
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = baseline;
+  ctx.fillText(s, x, y);
 }
 
-/* ── smooth scroll ─────────────────────────────────────────────── */
-let lenis = null;
-if (!REDUCED) {
-  try {
-    const mod = await import("lenis");
-    const Lenis = mod.default;
-    lenis = new Lenis({
-      lerp: 0.095,
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 1.4,
-    });
-    subscribe((_dt, now) => lenis.raf(now), 0);
-  } catch (err) {
-    lenis = null;
-  }
+function seg(ctx, x1, y1, x2, y2, color = C.faint, width = 1) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
 }
 
-function goTo(target) {
-  if (!target) return;
-  if (lenis) {
-    lenis.scrollTo(target, {
-      offset: 0,
-      duration: 1.5,
-      easing: (t) => 1 - Math.pow(1 - t, 3),
-    });
-  } else {
-    target.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
-  }
+function rr(ctx, x, y, w, h, r) {
+  const q = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + q, y);
+  ctx.lineTo(x + w - q, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + q);
+  ctx.lineTo(x + w, y + h - q);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - q, y + h);
+  ctx.lineTo(x + q, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - q);
+  ctx.lineTo(x, y + q);
+  ctx.quadraticCurveTo(x, y, x + q, y);
+  ctx.closePath();
 }
 
-/* ── spring solver (react-spring's damped spring, mass 1) ──────── */
-class Spring {
-  constructor(value, { tension = 170, friction = 26, precision = 0.0008 } = {}) {
-    this.value = value;
-    this.target = value;
-    this.velocity = 0;
-    this.tension = tension;
-    this.friction = friction;
-    this.precision = precision;
-    this.resting = true;
+function wrapLines(ctx, text, maxW) {
+  const words = String(text).split(/\s+/);
+  const lines = [];
+  let line = "";
+  for (const word of words) {
+    const test = line ? line + " " + word : word;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = word; }
+    else line = test;
   }
-  to(target) {
-    this.target = target;
-    this.resting = false;
-    return this;
-  }
-  update(dt) {
-    if (this.resting) return true;
-    const steps = Math.min(64, Math.max(1, Math.ceil(dt * 1000)));
-    const h = dt / steps;
-    for (let i = 0; i < steps; i += 1) {
-      this.velocity += (-this.tension * (this.value - this.target) - this.friction * this.velocity) * h;
-      this.value += this.velocity * h;
-      if (Math.abs(this.velocity) < 0.01 && Math.abs(this.target - this.value) < this.precision) {
-        this.value = this.target;
-        this.velocity = 0;
-        this.resting = true;
-        return true;
-      }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* ── categories ────────────────────────────────────────────────── */
+const CATS = {
+  firmware: { label: "Firmware" },
+  control: { label: "Control" },
+  hardware: { label: "Hardware" },
+  cad: { label: "CAD" },
+  web: { label: "Web" },
+  ai: { label: "AI + Research" },
+  tools: { label: "Tools" },
+  leadership: { label: "Leadership" },
+};
+const FILTER_ORDER = ["all", "firmware", "control", "hardware", "cad", "web", "ai", "tools", "leadership"];
+
+/* ── projects ──────────────────────────────────────────────────── */
+const PROJECTS = [];
+
+PROJECTS.push({
+  slug: "tandem-sim",
+  title: "TANDEM-SIM",
+  subtitle: "Digital twin of a haptic joint",
+  kicker: "digital twin · c11 firmware · c++20 simulation · 2026",
+  cats: ["firmware", "control"],
+  year: "2026",
+  short: "A switching-level twin of a haptic joint with real field-oriented control firmware running inside it. Two joints, one UDP socket, 46 tests.",
+  summary: "A switching-level twin of a haptic joint with the real field-oriented control firmware running inside it, unmodified. Two joints over one UDP socket separate 0.696 rad at 8 ms of delay; a passivity controller holds them to 0.111 rad.",
+  problem: "A haptic joint feels right only if its control loop is honest down to the switching edge. Testing that on hardware is slow, and mocking the firmware hides the bugs that matter.",
+  build: [
+    "The firmware is not a mock. It is C11 written for a Cortex-M4: Clarke and Park transforms, space vector modulation, a 20 kHz current loop with d/q decoupling and back-EMF feedforward, dead-time compensation, a speed loop, a position cascade, a 20 kHz impedance mode and a passivity observer. It includes only its own headers, hal.h and three standard headers, links no libm, and builds to 8,271 bytes of .text and .data against a 16,384 byte budget. A build step fails if it ever includes a simulator header, and the same sources cross-compile for the target.",
+    "Two plants sit behind that one interface: an average voltage source, and a switching inverter that resolves a 1 MHz carrier, signs its own dead-time error by phase current, counts device transitions and moves a 100 uF bus. The inverter is modelled to the measurement: 500 ns of dead time at 36 V and 20 kHz gives 1.66 percent THD and 29.7 mA of fifth harmonic at 1.96 A, and compensation after the limiter takes that to 0.27 percent.",
+    "The pair is real as well. Each joint is its own process with its own plant, encoder noise and bridge, and the two talk over a UDP socket in 40 byte packets, one per control window. At 8 ms of delay and 40 N m/rad the two angles end 0.696 rad apart from a 2 mrad release, and a passivity controller at each end holds that to 0.111 rad.",
+  ],
+  works: [
+    "20 kHz current loop inside a 1 MHz switching inverter.",
+    "C11 firmware builds for a Cortex-M4 in 8,271 of 16,384 bytes; no libm.",
+    "Dead-time compensation: 1.66% THD down to 0.27% at 1.96 A.",
+    "Two joints at 8 ms delay: 0.696 rad apart, 0.111 rad with a passivity controller at each end.",
+    "46 test cases, sanitizers, static analysis and CI.",
+  ],
+  limits: "Every number is simulated and stamped with its commit. The two-port observer was a few percent off the one-port controller everywhere and 17% worse at the longest delay; that negative is published beside the wins.",
+  facts: [["firmware", "8,271 / 16,384 B"], ["current loop", "20 kHz"], ["inverter", "1 MHz switching"], ["pair gap", "0.696 → 0.111 rad"], ["tests", "46 cases"], ["wire", "40 B per window"]],
+  stack: ["C11", "field oriented control", "space vector modulation", "C++20 simulation", "1 MHz switching plant", "two port passivity", "UDP sockets", "CMake", "sanitizers", "GitHub Actions"],
+  links: [
+    { label: "view on github", href: "https://github.com/dwijjoshi14/Tandem-Sim" },
+    { label: "results and figures", href: "https://github.com/dwijjoshi14/Tandem-Sim/blob/main/docs/results.md" },
+  ],
+  image: { src: "tandem-sim-pair.png", alt: "Two simulated joint angles over one UDP socket, with and without a two-port passivity controller", cap: "Committed figure from the repo: two joint angles over one UDP socket, with and without passivity control." },
+  demoTag: "coupled joint pair",
+  demoAlt: "Interactive sketch of two simulated joint angles over a delayed link, with and without a passivity controller",
+  demoCaption: "<b>Interactive sketch.</b> Move the link delay and toggle the passivity controller. The real twin is C11 and C++20; measured at 8 ms: 0.696 rad apart, 0.111 rad with passivity.",
+  viewer: "3D joint viewer slot — haptic joint geometry",
+});
+
+PROJECTS.push({
+  slug: "bldc-drive",
+  title: "BLDC Drive",
+  subtitle: "20 kHz field-oriented control",
+  kicker: "motor control · c11 · field oriented control · 2026",
+  cats: ["firmware", "control"],
+  year: "2026",
+  short: "A 20 kHz field-oriented drive in C11. Dead-time compensation holds simulated current error to 0.0049 A rms.",
+  summary: "A 20 kHz field-oriented drive for a small 24 V BLDC motor, written in C11 behind one hardware header. Dead-time compensation cuts simulated current error from 0.0271 to 0.0049 A rms; 44 tests, software-in-the-loop.",
+  problem: "Dead time is not a rounding error. At 500 ns and 20 kHz it distorts phase current, and a drive that only works with ideal switches is not a drive.",
+  build: [
+    "The firmware talks to the hardware through one header, hal.h, and a simulator implements that same header over a plant model. The loop the tests exercise on the laptop is the loop that will be flashed.",
+    "Dead time costs 0.0271 A rms of simulated current error at 2 A, and compensation takes that to 0.0049 A rms. Protection latches across five conditions, and a clear is refused while the condition is still raised.",
+    "The fault stop is a brake in the model: outputs off shorts the phases, a shaft turning at 1000 rpm drives 7.17 A through them, and a second fault latches. Every period leaves a 24 byte record, so a trip can be replayed to say exactly when it came.",
+  ],
+  works: [
+    "24 V drive in 6,732 of 32,768 bytes.",
+    "20 kHz current loop with space vector modulation, dead-time compensation and d/q decoupling.",
+    "Simulated current error at 2 A cut from 0.0271 to 0.0049 A rms.",
+    "Latched protection across five faults; a clear is refused while the condition is still raised.",
+    "44 test entries, software-in-the-loop.",
+  ],
+  limits: "Software-in-the-loop. Coast, brake resistor or controlled ramp-down is a decision written down for the board, not yet measured on hardware.",
+  facts: [["current loop", "20 kHz"], ["firmware", "6,732 / 32,768 B"], ["error at 2 A", "0.0271 → 0.0049 A rms"], ["protection", "5 latched faults"], ["tests", "44 entries"], ["bus", "24 V"]],
+  stack: ["C11", "field oriented control", "space vector modulation", "dead-time compensation", "latched protection", "CMake"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/bldc-drive" }],
+  image: { src: "bldc-drive.png", alt: "Simulated speed step to 1000 rpm and load step response through the BLDC drive", cap: "Simulated speed step to 1000 rpm and load step response." },
+  demoTag: "three-phase currents",
+  demoAlt: "Interactive sketch of three-phase motor currents with dead-time error, comparing compensation on and off",
+  demoCaption: "<b>Interactive sketch.</b> Change the speed and toggle dead-time compensation. Real measured result at 2 A: simulated current error 0.0271 → 0.0049 A rms.",
+  viewer: "3D motor + inverter viewer slot — 24 V BLDC and drive board",
+});
+
+PROJECTS.push({
+  slug: "plc-can-motor-rig",
+  title: "PLC/CAN Motor Rig",
+  subtitle: "One DBC contract, watchdogs, latching e-stop",
+  kicker: "plc · can bus · test automation · 2026",
+  cats: ["firmware", "hardware", "control"],
+  year: "2026",
+  short: "Seven CAN 2.0A messages, one DBC contract. A structured-text PLC, watchdogs and a latching e-stop.",
+  summary: "A PLC program, a drive node and an I/O node with a latching emergency stop, talking over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file. 76 tests and 26 acceptance checks.",
+  problem: "A motor rig needs one message contract that the PLC, the drive and the tests all agree on. Prose is not a contract.",
+  build: [
+    "A PLC program, a drive node and an I/O node with a latching emergency stop talk over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file that the code, the tests and any analyser all read.",
+    "76 tests and 26 acceptance checks run against the simulator, and the same acceptance procedure is what will run on the bench. The live replay demo replays simulator frames at 2,000 rpm and says so on its face.",
+    "The stop button latches: releasing it does not restart the motor.",
+  ],
+  works: [
+    "Seven CAN 2.0A messages at 250 kbit/s in one DBC file.",
+    "Drive node, I/O node, watchdogs and an IEC 61131-3 structured text PLC program.",
+    "76 tests and 26 acceptance checks against the simulator.",
+    "Live replay demo runs simulated frames at 2,000 rpm and says so on its face.",
+  ],
+  limits: "A CAN frame is not a safety device, so the real build has to break drive enable in hardware. That limit is written in the repo, not discovered later.",
+  facts: [["bus", "CAN 2.0A"], ["rate", "250 kbit/s"], ["messages", "7 in one DBC"], ["tests", "76"], ["acceptance", "26 checks"], ["replay", "2,000 rpm"]],
+  stack: ["CAN 2.0A", "DBC", "IEC 61131-3 structured text", "watchdogs", "acceptance testing", "Python"],
+  links: [
+    { label: "open the replay", href: "https://dwijjoshi14.github.io/plc-can-motor-rig/", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/plc-can-motor-rig" },
+  ],
+  image: { src: "plc-can-motor-rig.png", alt: "PLC/CAN motor rig replay demo at 2,000 rpm, labelled simulated replay", cap: "Live replay at 2,000 rpm, labelled as a simulated replay." },
+  demoTag: "latched e-stop state machine",
+  demoAlt: "Interactive sketch of a motor rig state machine with start, latching emergency stop and reset over seven CAN frames",
+  demoCaption: "<b>Interactive sketch.</b> Press E-stop: the drive trips and latches. Releasing it does not restart the motor; only Reset then Start does. Real rig: 7 CAN 2.0A messages at 250 kbit/s, 76 tests.",
+  viewer: "3D bench rig viewer slot — PLC, drive and I/O nodes",
+});
+
+PROJECTS.push({
+  slug: "fpga-uart-spi",
+  title: "FPGA UART/SPI Bridge",
+  subtitle: "Two serial buses, one register bank",
+  kicker: "fpga · verilog · iCE40 · 2026",
+  cats: ["firmware", "hardware"],
+  year: "2026",
+  short: "UART and SPI sharing one register bank. 438 checks; 300 of 5,280 LUT4 on iCE40 UP5K.",
+  summary: "A UART and an SPI slave sharing one four-register bank, so a host on either bus sees the same state. 438 self-checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 and reports 59.82 MHz against 12 MHz.",
+  problem: "Two serial buses that each keep their own copy of the state will disagree the first time both talk. One shared register bank is the fix.",
+  build: [
+    "A UART and an SPI slave both read and write the same four registers, so a host on either bus sees the same state. That is the peripheral pattern behind sensor bridges, debug ports and bus converters.",
+    "Written in Verilog-2001 and verified with Icarus Verilog: 4 suites, 438 self-checking checks, directed and randomized traffic on both buses and across them.",
+    "Synthesised and placed and routed with Yosys and nextpnr for iCE40 UP5K: 300 of 5,280 LUT4, 9 of 39 IO pins, 59.82 MHz reported maximum against a 12 MHz constraint.",
+  ],
+  works: [
+    "438 self-checking simulation checks in 4 suites.",
+    "300 of 5,280 LUT4 and 9 of 39 IO pins on iCE40 UP5K.",
+    "59.82 MHz reported maximum against a 12 MHz constraint.",
+    "UART and SPI slave share one four-register bank.",
+  ],
+  limits: "Not yet on hardware. Simulation and synthesis only.",
+  facts: [["checks", "438"], ["logic", "300 / 5,280 LUT4"], ["clock", "59.82 MHz vs 12 MHz"], ["target", "iCE40 UP5K"], ["registers", "4 shared"], ["io", "9 of 39 pins"]],
+  stack: ["Verilog-2001", "UART", "SPI", "Icarus Verilog", "Yosys", "nextpnr"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/fpga-uart-spi" }],
+  image: { src: "fpga-uart-spi.svg", alt: "Diagram of UART and SPI sharing one four-register bank, with simulation and synthesis numbers", cap: "UART and SPI sharing one register bank, with the simulation and synthesis numbers." },
+  demoTag: "shared 4-register bank",
+  demoAlt: "Interactive sketch of a UART and an SPI host writing to the same four-register bank",
+  demoCaption: "<b>Interactive sketch.</b> Write to a register from the UART host, then read it from the SPI host: it is the same bank. Real bridge: 438 checks, 300 of 5,280 LUT4, 59.82 MHz max.",
+});
+
+PROJECTS.push({
+  slug: "rtos-task-scheduler",
+  title: "RTOS Task Scheduler",
+  subtitle: "Three tasks on a thermal plant that pushes back",
+  kicker: "embedded systems · c11 · freertos · apr–may 2026",
+  cats: ["firmware", "control"],
+  year: "2026",
+  short: "Three FreeRTOS tasks on a thermal plant that pushes back. 494 checks under three sanitizers.",
+  summary: "Three FreeRTOS tasks regulating a thermal model that pushes back: queues, a binary semaphore and a mutex behind a hysteresis fan policy, plus EMA filtering, a watchdog and injected sensor faults. 494 checks pass under sanitizers.",
+  problem: "An earlier version of this ran three tasks on a scripted waveform, which meant nothing could really go wrong. A plant that reacts to the fan makes overshoot, saturation and recovery real.",
+  build: [
+    "This version samples a first order thermal model that heats up from a workload and cools from the fan the controller commands. SensorTask samples every 200 ms, ControlTask runs the fan policy, DisplayTask renders and exports telemetry.",
+    "ControlTask runs a hysteresis state machine with a 2 °C guard band. It escalates the moment a reading crosses a threshold and steps down one state at a time, only after the temperature falls a full band below the line that caused the step.",
+    "Health checks read the raw signal before the EMA, so a stuck sensor cannot hide behind a smooth filter. The same sources run on Linux through a POSIX port of the FreeRTOS API; CI runs 77 cases and 494 checks under ASan, UBSan and TSan, plus the GCC static analyzer over the whole program.",
+  ],
+  works: [
+    "Three tasks: sensor, control, display; 200 ms sample period.",
+    "Hysteresis fan policy with a 2 °C guard band, stepping down one state at a time.",
+    "Health checks read the raw signal before the EMA, so a stuck sensor cannot hide.",
+    "Queues, a binary semaphore and a mutex; 1 s watchdog; injected sensor faults.",
+    "77 cases and 494 checks under ASan, UBSan and TSan, plus the GCC static analyzer.",
+  ],
+  limits: "Runs on the host through a POSIX layer. The same sources build for an STM32 later; that port is the next step.",
+  facts: [["tasks", "3"], ["sample period", "200 ms"], ["checks", "494"], ["cases", "77"], ["peak", "80.8 °C"], ["sanitizers", "ASan · UBSan · TSan"]],
+  stack: ["C11", "FreeRTOS", "POSIX threads", "queues and semaphores", "hysteresis control", "EMA filter", "sanitizers", "GitHub Actions"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/rtos-task-scheduler" }],
+  image: { src: "rtos-thermal-response.png", alt: "Closed-loop thermal response chart: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent", cap: "Recorded response from the repo: filtered temperature peaks at 80.8 °C while fan duty steps through 40, 70 and 100 percent." },
+  demoTag: "hysteresis fan loop",
+  demoAlt: "Interactive sketch of a thermal trace with a hysteresis fan controller stepping through 40, 70 and 100 percent duty",
+  demoCaption: "<b>Interactive sketch.</b> Move the workload and watch the fan step through 40, 70 and 100 percent with a 2 °C guard band. Recorded run: peak 80.8 °C, 494 checks.",
+});
+
+PROJECTS.push({
+  slug: "joint-cad-fea",
+  title: "Haptic Joint CAD, FEA and GD&T",
+  subtitle: "Five scripted parts, checked and drawn",
+  kicker: "mechanical design · freecad · fea · gd&t · 2026",
+  cats: ["cad", "hardware"],
+  year: "2026",
+  short: "Five scripted parts, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin.",
+  summary: "Five machined parts for a one-degree-of-freedom haptic joint, built by script in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin; the angle budget does not hold as drawn.",
+  problem: "The mechanical half of the haptic joint has to fit together, stay stiff and be manufacturable on paper. The tightest gap is decided by how the bracket foot is fixed.",
+  build: [
+    "Five machined parts built headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle.",
+    "The tightest clearance, shaft in bracket foot hole, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm.",
+    "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz clear of the loop and the anti-resonance keep-out, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
+  ],
+  works: [
+    "Five machined parts built headless in FreeCAD, exported to STEP.",
+    "Tightest clearance 0.200 mm with zero margin.",
+    "Three static load cases on three meshes; first mode 73.37 Hz; moving mass 0.194 kg.",
+    "Six A3 GD&T sheets, 77 dimensions measured on the built solid, twenty ISO 1101 feature control frames.",
+  ],
+  limits: "The angle budget does not hold as drawn, and the report says so.",
+  facts: [["tightest gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 × A3"], ["dimensions", "77"], ["control frames", "20"]],
+  stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack-up", "STEP", "Python"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/joint-cad-fea" }],
+  image: { src: "haptic-joint.png", alt: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error", cap: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error." },
+  demoTag: "clearance stack-up",
+  demoAlt: "Interactive sketch of the bracket foot clearance for three mounting options: as drawn, two M3 screws and two dowels",
+  demoCaption: "<b>Interactive sketch of the tolerance stack.</b> Values from the report: as drawn 0.200 mm with zero margin, two M3 clearance screws -0.100 mm (fails), two dowels and a 6.6 mm hole 0.266 mm (holds).",
+  viewer: "CAD viewer slot — five-part haptic joint (STEP / GLB)",
+});
+PROJECTS.push({
+  slug: "tandem-control-model",
+  title: "Tandem Control Model",
+  subtitle: "The same joint, modelled a second way",
+  kicker: "control modelling · xcos · python · 2026",
+  cats: ["control"],
+  year: "2026",
+  short: "A position-velocity-current cascade built in Xcos and Python. The two agree to 1.0e-05 rad.",
+  summary: "A block-diagram control model of the TANDEM-SIM joint, built with free tools and no MATLAB licence. A position, velocity and current cascade agrees with the Python run to 1.0e-05 rad of position. 68 tests.",
+  problem: "The joint's control model should not depend on a MATLAB licence, and a diagram that nobody checks drifts away from the code.",
+  build: [
+    "A block diagram control model of the TANDEM-SIM haptic joint built with free tools. The reference plant is checked open loop against the twin's own plant, then written a second time in the rotor frame.",
+    "A position, velocity and current cascade runs over it with the twin's own sample to actuation delay, back EMF and cross coupling feed forward. The Xcos diagram is built from code on both gain sets and agrees with the matching Python run to 1.0e-05 rad of position.",
+    "CI regenerates the figure and fails if the committed file has drifted. 68 tests.",
+  ],
+  works: [
+    "Reference plant checked open loop against the twin's own plant, then written again in the rotor frame.",
+    "Position, velocity and current cascade with the twin's sample-to-actuation delay, back EMF and cross-coupling feedforward.",
+    "Xcos diagram agrees with the Python run to 1.0e-05 rad of position on both gain sets.",
+    "68 tests. CI regenerates the figure and fails if the committed file drifts.",
+  ],
+  limits: "A model of the twin, not a hardware measurement.",
+  facts: [["tests", "68"], ["agreement", "1.0e-05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
+  stack: ["Python", "Xcos", "cascade control", "feedforward", "plant modelling", "CI figure checks"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/tandem-control-model" }],
+  image: { src: "tandem-control-step.svg", alt: "Simulated 0.2 rad position step response on both gain sets", cap: "Committed figure: simulated 0.2 rad position step response on both gain sets." },
+  demoTag: "cascade block diagram",
+  demoAlt: "Interactive block diagram of the position, velocity and current cascade into the joint plant",
+  demoCaption: "<b>Interactive diagram.</b> Click a block to see its role in the cascade. The real step response is above; Xcos agrees with Python to 1.0e-05 rad, 68 tests.",
+});
+
+PROJECTS.push({
+  slug: "predictive-maintenance-ml",
+  title: "Predictive Maintenance ML",
+  subtitle: "The threshold is a cost decision",
+  kicker: "machine learning · python · fastapi · 2026",
+  cats: ["web", "ai"],
+  year: "2026",
+  short: "Failure prediction with physics features and a cost-based alarm threshold. AP 0.773, ROC AUC 0.952.",
+  summary: "Machine failure prediction from process telemetry, with physics features, a time-ordered split and an alarm threshold chosen from a maintenance cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests and a live FastAPI demo.",
+  problem: "The interesting part is not the classifier. It is everything around it: the split, the features and the decision the alarm triggers.",
+  build: [
+    "A pipeline that reads process telemetry and raises an alarm before a machine tool fails. The split respects time, the physics features make the model cheap, and the alarm threshold comes from a maintenance cost model rather than a default of 0.5.",
+    "On the held-out test block of a synthetic dataset, average precision is 0.773 against a 0.020 base rate, with ROC AUC 0.952. The chosen threshold trades precision for recall on purpose, and the cost model says why.",
+    "46 tests, CI retrains the model on every push, and the same model is served by a FastAPI endpoint with a page you can use in a browser.",
+  ],
+  works: [
+    "Average precision 0.773 against a 0.020 base rate; ROC AUC 0.952.",
+    "Time-ordered split and physics features keep the model cheap and honest.",
+    "Alarm threshold set from a maintenance cost model, not a default 0.5.",
+    "46 tests; CI retrains on every push; served by FastAPI with a browser page.",
+  ],
+  limits: "Held-out results are on a synthetic dataset.",
+  facts: [["avg precision", "0.773"], ["ROC AUC", "0.952"], ["base rate", "0.020"], ["tests", "46"], ["dataset", "synthetic"]],
+  stack: ["Python", "scikit-learn", "FastAPI", "physics features", "cost-based threshold", "Vercel"],
+  links: [
+    { label: "open the demo", href: "https://predictive-maintenance-ml-black.vercel.app", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/predictive-maintenance-ml" },
+  ],
+  image: { src: "predictive-maintenance.png", alt: "Precision recall curve for the predictive maintenance model", cap: "Committed figure: precision-recall curve for the predictive maintenance model." },
+  demoTag: "cost-based threshold",
+  demoAlt: "Interactive sketch of a precision-recall curve where two cost sliders move the alarm threshold marker",
+  demoCaption: "<b>Interactive sketch.</b> Change the cost of a missed failure against a false alarm to move the threshold along a sketch curve. Real model: average precision 0.773, ROC AUC 0.952, base rate 0.020.",
+});
+
+PROJECTS.push({
+  slug: "imu-robotic-arm",
+  title: "IMU-Based Robotic Arm",
+  subtitle: "A servo arm that follows your hand",
+  kicker: "robotics · stm32 · mpu-6050 · in progress",
+  cats: ["firmware", "control", "hardware"],
+  year: "2026",
+  status: "in progress",
+  short: "A gesture-controlled three-axis servo arm on STM32, with a complementary filter and FreeRTOS. In progress.",
+  summary: "A gesture-controlled three-axis servo arm on an STM32F103 Blue Pill. A complementary filter fuses MPU-6050 data over I2C for drift-free angle estimation; three FreeRTOS tasks run on PlatformIO, tested in simulation before hardware.",
+  problem: "The MPU-6050 gives you an accelerometer that is noisy and a gyroscope that drifts. The arm needs one stable angle, fast, without dragging a Kalman filter onto the chip.",
+  build: [
+    "A complementary filter fuses the two over I2C, which is enough for a stable angle at under 10 ms without a heavy estimator on the chip.",
+    "Three FreeRTOS tasks split the work: read the sensor, compute the angle, drive the SG90 servos over PWM. The firmware targets an STM32F103 Blue Pill and builds with PlatformIO.",
+    "The control logic runs under a POSIX simulation layer first, so the behaviour can be tested without the arm on the bench.",
+  ],
+  works: [
+    "Complementary filter fuses accelerometer and gyroscope over I2C on STM32F103.",
+    "Three axes driven by SG90 servos over PWM; under 10 ms latency.",
+    "FreeRTOS tasks split sensor read, angle estimation and servo drive; PlatformIO build.",
+    "Control logic runs under a POSIX simulation layer first.",
+  ],
+  limits: "Still in progress. The next step is the hardware build and tuning the filter against real motion instead of simulated data.",
+  facts: [["axes", "3"], ["sensor", "MPU-6050"], ["latency", "under 10 ms"], ["board", "STM32F103 Blue Pill"], ["servos", "SG90"], ["rtos", "FreeRTOS"]],
+  stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "SG90 servos", "complementary filter", "PlatformIO"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }],
+  demoTag: "3-axis servo arm",
+  demoAlt: "Interactive three-axis arm sketch driven by base, shoulder and elbow sliders",
+  demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO. In progress.",
+  viewer: "3D arm viewer slot — three-axis SG90 servo arm",
+});
+
+PROJECTS.push({
+  slug: "dc-circuit-analyzer",
+  title: "DC Circuit Analyzer",
+  subtitle: "A solver that checks its own answers",
+  kicker: "tools · c++17 · 2025–2026",
+  cats: ["tools"],
+  year: "2026",
+  short: "A C++17 netlist solver that checks its own answer against KCL and a power balance. 153 checks.",
+  summary: "A C++17 solver for arbitrary resistor networks. It reads netlists, solves by modified nodal analysis, then checks its own answer against KCL and a power balance. 153 checks, warnings as errors.",
+  problem: "It started as a way to stop doing voltage dividers by hand in physics lab, and the first version only handled series and parallel strings.",
+  build: [
+    "This one parses a netlist and solves arbitrary resistor networks with modified nodal analysis and Gaussian elimination, so a bridge or a ladder is a few lines of text.",
+    "Every run ends with two checks: the worst KCL residual at each node, and a comparison of what the sources deliver against what the resistors dissipate. Values accept engineering notation, so 4k7 and 220 ohms both parse.",
+    "153 checks cover the parsers, both circuit types, the solver on a divider, a parallel pair and an unbalanced bridge, plus the failure modes: a floating section, conflicting sources and a singular matrix. The build treats warnings as errors and CI runs on Ubuntu and macOS.",
+  ],
+  works: [
+    "Parses netlists with engineering notation (4k7, 220 ohms).",
+    "Modified nodal analysis and Gaussian elimination; bridge and ladder networks in a few lines.",
+    "Each run checks worst KCL residual and source power against resistor dissipation; bad netlists report a line number.",
+    "153 checks, warnings as errors, CI on Ubuntu and macOS.",
+  ],
+  limits: "Built for DC resistor networks. The live demo on this page solves the bridge in your browser; the real tool is C++17.",
+  facts: [["language", "C++17"], ["solver", "nodal analysis"], ["checks", "153"], ["KCL residual", "3.9e-18 A"]],
+  stack: ["C++17", "modified nodal analysis", "Gaussian elimination", "netlist parser", "Make", "GitHub Actions"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/dc-circuit-analyzer" }],
+  image: { src: "dc-circuit-analyzer.png", alt: "DC Circuit Analyzer card showing a Wheatstone bridge with node voltages and passing KCL and power checks", cap: "The tool on a Wheatstone bridge: node voltages, KCL and a power balance check." },
+  demoTag: "live bridge solver",
+  demoAlt: "Interactive Wheatstone bridge with editable resistors and source voltage, showing solved node voltages and the KCL residual",
+  demoCaption: "<b>This one really solves.</b> It runs modified nodal analysis on the bridge in your browser: edit R1–R5 or Vs and the node voltages, bridge current and KCL residual update. Real tool: C++17, 153 checks, KCL residual 3.9e-18 A.",
+});
+
+PROJECTS.push({
+  slug: "parallax-research",
+  title: "Parallax Research",
+  subtitle: "The view depends on where you stand",
+  kicker: "founder · research publication · 2026 – present",
+  cats: ["leadership", "web"],
+  year: "2026",
+  short: "Co-founded research group and daily brief. I run the technology desk and built the site.",
+  summary: "Co-founder of Parallax Research Group, an independent research publication and daily morning brief. I run the technology desk and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase.",
+  problem: "The same facts look different depending on where you stand. A daily brief should be useful to someone making a decision, not someone scrolling past a headline.",
+  build: [
+    "I run the technology desk: AI infrastructure, hardware supply chains and the engineering constraints that decide what actually ships, written for people who want the mechanism.",
+    "I built parallaxresearchgroup.ca with Next.js, TypeScript and Vercel, with a Supabase subscriber system using double opt-in and idempotent unsubscribe, and set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers.",
+    "I also keep the site and the archive addressable, so a brief stays readable months after the morning it went out.",
+  ],
+  works: [
+    "Co-founded an independent research publication publishing a daily morning brief across markets, technology and company fundamentals.",
+    "Technology desk: AI infrastructure, hardware supply chains and the engineering constraints that decide what ships.",
+    "Built the site (Next.js, TypeScript, Vercel) with a Supabase subscriber system using double opt-in and idempotent unsubscribe.",
+    "Set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers.",
+  ],
+  limits: "An independent publication. The brief is written for readers, not investment advice.",
+  facts: [["role", "co-founder"], ["desk", "technology"], ["cadence", "daily brief"], ["since", "2026"], ["stack", "Next.js · Supabase"]],
+  stack: ["research", "AI infrastructure", "hardware supply chains", "publishing", "writing", "Next.js", "TypeScript", "Supabase"],
+  links: [{ label: "read the brief", href: "https://www.parallaxresearchgroup.ca", live: true }],
+  image: { src: "parallax-research.jpg", alt: "Parallax Research Group homepage", cap: "parallaxresearchgroup.ca" },
+  demoTag: "parallax field",
+  demoAlt: "Interactive parallax sketch where pointer movement shifts two layers of dots in opposite directions",
+  demoCaption: "<b>Interactive sketch.</b> Move the pointer (or drag on a touch screen): the two layers shift in opposite directions. The same facts, a different place to stand. Read the real brief at parallaxresearchgroup.ca.",
+});
+PROJECTS.push({
+  slug: "clearshift",
+  title: "ClearShift",
+  subtitle: "Shift handoff for clinical care teams",
+  kicker: "hackathon · mind the product world product day · 2026",
+  cats: ["web", "ai"],
+  year: "2026",
+  short: "A clinical shift handoff tool with structured forms and a plain-English summary, shipped in a weekend.",
+  summary: "A shift handoff tool for clinical care teams. A structured form captures what happened, flags urgency and writes a plain-English summary; it shipped live on Vercel inside the competition window.",
+  problem: "Handoff at shift change is where clinical information quietly disappears.",
+  build: [
+    "ClearShift turns handoff into a structured form: what happened, what is still open, and how urgent it is. The incoming worker gets a plain-English summary instead of a wall of notes.",
+    "Built with Next.js, TypeScript and Supabase, with the Claude API writing the summary. It went from an empty repo to a live Vercel deployment inside the Mind the Product World Product Day competition window, which was mostly a lesson in deciding what not to build.",
+  ],
+  works: [
+    "Structured handoff: what happened, what is still open, and how urgent it is.",
+    "Plain-English summary generated with the Claude API for the incoming worker.",
+    "Next.js, TypeScript and Supabase; live on Vercel.",
+    "Built solo inside the Mind the Product World Product Day competition window.",
+  ],
+  limits: "Built in one weekend. The app is live; treat it as a hackathon build.",
+  facts: [["event", "World Product Day"], ["ship time", "one weekend"], ["database", "Supabase"], ["status", "live"], ["summary", "Claude API"]],
+  stack: ["Next.js", "TypeScript", "Supabase", "Claude API", "Vercel"],
+  links: [
+    { label: "live demo", href: "https://project-ak4dq.vercel.app/", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/ClearShift" },
+  ],
+  image: { src: "screenshot.png", alt: "ClearShift app screenshot showing a sample shift handoff card", cap: "The live ClearShift app: a sample handoff card with the urgency flag and open items." },
+  demoTag: "handoff card",
+  demoAlt: "Interactive sketch of a ClearShift handoff card, with a toggle for the needs attention flag",
+  demoCaption: "<b>Interactive sketch of the handoff card</b>, built on the sample shown in the real app screenshot. Toggle the urgency flag. The real ClearShift app is live on Vercel.",
+});
+
+PROJECTS.push({
+  slug: "sentinel",
+  title: "Sentinel",
+  subtitle: "Blast radius for a merge request",
+  kicker: "hackathon · gitlab transcend · jun 2026",
+  cats: ["web", "ai"],
+  year: "2026",
+  short: "A GitLab agent that maps a merge request's blast radius with /sentinel in under a minute.",
+  summary: "An Orbit-powered agent on the GitLab Duo Agent Platform. Type /sentinel in a merge request and it walks the knowledge graph across five node types, then posts a structured impact brief in under a minute.",
+  problem: "Every reviewer has the same question: what else does this merge request touch?",
+  build: [
+    "Type /sentinel in the merge request sidebar and it walks GitLab Orbit's knowledge graph across five node types, including files, imports, definitions, pipelines and vulnerabilities. Then it posts a structured impact brief back to the request in under a minute.",
+    "Built on the Duo Agent Platform for the GitLab Transcend hackathon, with YAML for the agent and Python for the graph traversal. The interesting part was deciding what a blast radius even means for a repository, and which edges are worth following before the brief stops being useful.",
+  ],
+  works: [
+    "One command in the merge request sidebar: /sentinel.",
+    "Walks GitLab Orbit's knowledge graph across five node types.",
+    "Posts a structured impact brief back to the merge request in under a minute.",
+    "YAML agent and Python graph traversal; recognized at GitLab Transcend 2026.",
+  ],
+  limits: "A hackathon build on the Duo Agent Platform.",
+  facts: [["command", "/sentinel"], ["node types", "5"], ["response", "under 60 s"], ["event", "GitLab Transcend 2026"]],
+  stack: ["GitLab Orbit", "Duo Agent Platform", "YAML", "Python", "Prompt Engineering", "GitLab CI/CD"],
+  links: [
+    { label: "open on gitlab", href: "https://gitlab.com/dwijjoshi14/sentinel-orbit-agent", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/sentinel-orbit-agent" },
+  ],
+  demoTag: "knowledge-graph walk",
+  demoAlt: "Interactive sketch of a knowledge graph walk across five node types around a merge request",
+  demoCaption: "<b>Interactive sketch.</b> Press Run /sentinel to walk five node types and post an impact brief. Real agent: GitLab Orbit and Duo Agent Platform, under 60 seconds.",
+});
+
+PROJECTS.push({
+  slug: "clause-check",
+  title: "Clause Check",
+  subtitle: "A contract reader with no server to lose it",
+  kicker: "solo project · javascript · security · 2026",
+  cats: ["web"],
+  year: "2026",
+  short: "A contract reader for freelancers that runs entirely in the browser. 31 patterns, 0 network calls.",
+  summary: "A contract reader for freelancers. Paste a client contract and it quotes the clauses that usually cause trouble, explains each in plain English and gives wording to send back. One static page, no server, no upload, with a CSP that blocks network requests.",
+  problem: "Freelancers get sent contracts they have no way to judge. Searching whether net 60 is normal returns law firm marketing and paid review services.",
+  build: [
+    "The rules came from real complaints in r/freelance and r/Upwork, plus a well known writer's list of clauses he refuses to sign. Thirty one patterns across three severities, each quoting the exact sentence, saying why it matters and offering wording to send back to the client.",
+    "Client contracts are confidential, so there is no backend at all: one static page, all logic in the browser, no accounts, no database, no AI API, no analytics, and a Content Security Policy that stops the page making network requests. The privacy claim is enforced by the browser instead of promised in a document, and you can watch it in dev tools.",
+    "Half the work was the trust layer: privacy policy, terms with liability capped at zero, a plain security page, security.txt, and two Node scripts. One runs 31 rule cases plus nine clean sentences at zero false positives; the other audits every shipped file for network calls, storage, dead links and placeholders.",
+  ],
+  works: [
+    "31 patterns across three severities; each quotes the exact sentence, says why it matters and offers wording to send back.",
+    "Zero dependencies, zero network calls, 40 KB page, no accounts, no database, no analytics.",
+    "Content Security Policy blocks the page from making network requests; enforced by the browser, visible in dev tools.",
+    "Node harnesses: 31 rule cases plus nine clean sentences at zero false positives; an audit script checks every shipped file.",
+    "Privacy policy, terms, plain security page and security.txt.",
+  ],
+  limits: "Information, not legal advice.",
+  facts: [["patterns", "31"], ["dependencies", "0"], ["network calls", "0"], ["page", "40 KB"]],
+  stack: ["JavaScript", "HTML + CSS", "Content Security Policy", "regex and pattern matching", "Node test harnesses", "GitHub Pages"],
+  links: [
+    { label: "open the tool", href: "https://dwijjoshi14.github.io/clause-check/", live: true },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/clause-check" },
+  ],
+  demoTag: "zero-upload proof",
+  demoAlt: "Interactive sketch of a browser-only contract box with a network request counter that stays at zero",
+  demoCaption: "<b>Try it.</b> Type or paste into the box: the outbound counter stays at zero because this page has no backend either. Real Clause Check: 31 patterns, 0 dependencies, 0 network calls, 40 KB, CSP blocks network requests.",
+});
+
+PROJECTS.push({
+  slug: "heat-management-system",
+  title: "Heat Management System",
+  subtitle: "Closed-loop thermal control for MTE301",
+  kicker: "group project · MTE301 · fall 2025",
+  cats: ["hardware", "firmware", "control"],
+  year: "2025",
+  short: "Closed-loop thermal control on an Arduino Uno for MTE301, held within ±2 °C.",
+  summary: "Closed-loop thermal control on an Arduino Uno for MTE301: TMP36 sensing, a PID-style PWM fan through a PMOS high-side driver, a 16×2 LCD and an 80-LED NeoPixel strip. It held within ±2 °C, after catching an inverted PWM fault in Tinkercad.",
+  problem: "A fan driven through a PMOS high-side driver switches backwards: a higher duty means less cooling. The loop has to be right before it reaches hardware.",
+  build: [
+    "A TMP36 reads temperature through the ADC, the code decides a fan duty, and a PMOS high-side driver switches the fan with PWM. A 16×2 LCD shows the numbers and an 80-LED NeoPixel strip shows the state from across the room.",
+    "The bug worth remembering was inverted PWM logic from the PMOS driver, where a higher duty meant less cooling. I caught it in Tinkercad before it ever reached hardware, which is the whole reason the simulation came first. That one still comes up when I explain why I test in layers.",
+  ],
+  works: [
+    "TMP36 through the ADC; PID-style fan duty through a PMOS high-side driver.",
+    "Held within ±2 °C in the group build.",
+    "16×2 LCD readout and an 80-LED NeoPixel strip for state at a glance.",
+    "Caught inverted PWM logic from the PMOS driver in Tinkercad before powering hardware.",
+  ],
+  limits: "MTE301 group project, fall 2025. The code is on GitHub.",
+  facts: [["course", "MTE301"], ["sensor", "TMP36"], ["output", "PWM fan via PMOS"], ["display", "16×2 LCD + 80 NeoPixel"], ["accuracy", "±2 °C"]],
+  stack: ["C++", "Arduino", "TMP36", "PWM", "PMOS", "NeoPixel", "LCD"],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }],
+  demoTag: "thermal loop + PWM bug",
+  demoAlt: "Interactive thermal loop sketch with a heat load slider and a toggle for the inverted PWM bug",
+  demoCaption: "<b>Interactive sketch.</b> Turn on the inverted PWM fault and watch the fan duty shrink as the temperature rises. Real build: TMP36, PWM fan through a PMOS high-side driver, held within ±2 °C, fault caught in Tinkercad first.",
+  viewer: "3D rig viewer slot — fan, PMOS driver and NeoPixel strip",
+});
+
+PROJECTS.push({
+  slug: "smart-parking-assistant",
+  title: "Smart Parking Assistant",
+  subtitle: "Proximity feedback that speeds up as you close in",
+  kicker: "capstone · jun 2024",
+  cats: ["hardware", "firmware"],
+  year: "2024",
+  short: "A proximity parking aid with 95% accuracy from 5 to 100 cm and a loop under 50 ms.",
+  summary: "A proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a feedback loop under 50 ms. Ten edge cases took reliability from 65 to 88%, which is where I learned what testing is for.",
+  problem: "The first version was unreliable at the edges of its range.",
+  build: [
+    "An ultrasonic sensor measures distance and the feedback gets faster as you close in. It held 95% detection accuracy from 5 to 100 cm with a feedback loop under 50 ms.",
+    "I ran more than ten edge case scenarios, rewrote the timing, and took reliability from 65 to 88%. That gap is the reason I now write the failure cases before I trust a number.",
+  ],
+  works: [
+    "95% detection accuracy from 5 to 100 cm.",
+    "Feedback loop under 50 ms; feedback gets faster as the car closes in.",
+    "More than ten edge-case scenarios; timing rewritten to take reliability from 65 to 88%.",
+  ],
+  limits: "First capstone, June 2024. Documented on request.",
+  facts: [["range", "5–100 cm"], ["accuracy", "95%"], ["loop", "under 50 ms"], ["reliability", "65 → 88%"]],
+  stack: ["C++", "Arduino", "ultrasonic", "PWM", "testing"],
+  links: [],
+  note: "documented on request",
+  demoTag: "proximity feedback",
+  demoAlt: "Interactive parking sensor sketch: a distance slider changes the proximity bar and the feedback pulse rate",
+  demoCaption: "<b>Interactive sketch.</b> Move the distance slider from 5 to 100 cm: the bar fills and the feedback pulses faster as the car closes in. Real build: 95% detection accuracy, loop under 50 ms, reliability 65 to 88%.",
+});
+/* ── interactive demos ─────────────────────────────────────────
+   Each demo returns { draw(ctx, w, h, t, dt) }. In a card it runs
+   as a small animated sketch. In the story it adds real controls.
+   Where a number is measured, it is named as measured. Where the
+   drawing is a sketch, the caption says so.
+──────────────────────────────────────────────────────────────── */
+const DEMOS = {};
+
+DEMOS["tandem-sim"] = {
+  create(api) {
+    const st = { delay: 8, passivity: false };
+    if (api.ctrl) {
+      const d = document.createElement("label");
+      d.className = "ctl";
+      d.innerHTML = '<span class="ctl-head">LINK DELAY <b>8 ms</b></span><input type="range" min="0" max="16" step="1" value="8" aria-label="Link delay in milliseconds" />';
+      const inp = d.querySelector("input"), out = d.querySelector("b");
+      inp.addEventListener("input", () => { st.delay = +inp.value; out.textContent = inp.value + " ms"; api.redraw(); });
+      const p = document.createElement("label");
+      p.className = "ctl ctl-check";
+      p.innerHTML = '<input type="checkbox" aria-label="Passivity controller at each end" /><span>Passivity controller at each end</span>';
+      p.querySelector("input").addEventListener("change", (e) => { st.passivity = e.target.checked; api.redraw(); });
+      api.ctrl.append(d, p);
     }
-    return false;
-  }
-}
-
-const running = new Set();
-
-function animate({
-  from = 0,
-  to = 1,
-  tension = 170,
-  friction = 26,
-  delay = 0,
-  onUpdate,
-  onRest,
-} = {}) {
-  if (REDUCED) {
-    onUpdate?.(to);
-    onRest?.();
-    return;
-  }
-  const spring = new Spring(from, { tension, friction });
-  spring.to(to);
-  running.add({ spring, delay, onUpdate, onRest });
-}
-
-subscribe((dt) => {
-  for (const item of Array.from(running)) {
-    if (item.delay > 0) {
-      item.delay -= dt * 1000;
-      continue;
-    }
-    const resting = item.spring.update(dt);
-    item.onUpdate?.(item.spring.value);
-    if (resting) {
-      running.delete(item);
-      item.onRest?.();
-    }
-  }
-}, 0);
-
-/* ── in-view gate ──────────────────────────────────────────────── */
-function inView(el, cb, { margin = "0px 0px -12% 0px", once = true } = {}) {
-  if (!el) return;
-  if (!("IntersectionObserver" in window)) {
-    cb();
-    return;
-  }
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        cb();
-        if (once) io.disconnect();
-      }
-    },
-    { rootMargin: margin }
-  );
-  io.observe(el);
-}
-
-/* ── text engine ───────────────────────────────────────────────── */
-function revealText(
-  el,
-  { by = "word", stagger = 55, tension = 170, friction = 26, delay = 0, distance = 0.34, auto = true } = {}
-) {
-  if (!el) return { start() {} };
-  const raw = (el.textContent || "").replace(/\s+/g, " ").trim();
-
-  // Keep the red <em> accent: each part of the line carries its own colour.
-  const parts = [];
-  el.childNodes.forEach((node) => {
-    if (node.nodeType === 3) parts.push({ text: node.nodeValue || "", em: false });
-    else if (node.nodeName === "EM") parts.push({ text: node.textContent || "", em: true });
-    else parts.push({ text: node.textContent || "", em: false });
-  });
-
-  el.textContent = "";
-  el.classList.add("reveal-text");
-  el.setAttribute("aria-label", raw);
-
-  const units = [];
-  const makeUnit = (segments) => {
-    const outer = document.createElement("span");
-    outer.className = "rt-u";
-    outer.setAttribute("aria-hidden", "true");
-    const inner = document.createElement("span");
-    inner.className = "rt-i";
-    segments.forEach((seg) => {
-      if (!seg.em) {
-        inner.appendChild(document.createTextNode(seg.text));
-        return;
-      }
-      const mark = document.createElement("em");
-      mark.className = "is-em";
-      mark.textContent = seg.text;
-      inner.appendChild(mark);
-    });
-    inner.style.opacity = "0";
-    inner.style.transform = `translate3d(0, ${distance}em, 0)`;
-    outer.appendChild(inner);
-    units.push(inner);
-    return outer;
-  };
-
-  // Words are split by whitespace only: a mid-word <em> ("experi<em>ence</em>")
-  // stays inside its word instead of becoming a separate, gap-separated unit.
-  const words = [];
-  let breakBefore = true;
-  parts.forEach((part) => {
-    const text = part.text;
-    const leading = /^\s/.test(text);
-    const trailing = /\s$/.test(text);
-    const pieces = text.trim().split(/\s+/).filter(Boolean);
-    pieces.forEach((word, i) => {
-      if (i > 0 || leading || breakBefore || words.length === 0) words.push({ segments: [] });
-      words[words.length - 1].segments.push({ text: word, em: part.em });
-    });
-    if (pieces.length) breakBefore = trailing;
-  });
-
-  if (by === "char") {
-    words.forEach(({ segments }) => {
-      const wrap = document.createElement("span");
-      wrap.className = "rt-word";
-      segments.forEach((seg) => {
-        Array.from(seg.text).forEach((ch) => wrap.appendChild(makeUnit([{ text: ch, em: seg.em }])));
-      });
-      el.appendChild(wrap);
-    });
-  } else {
-    words.forEach(({ segments }) => el.appendChild(makeUnit(segments)));
-  }
-
-  let started = false;
-  const start = () => {
-    if (started) return;
-    started = true;
-    units.forEach((unit, i) => {
-      animate({
-        tension,
-        friction,
-        delay: delay + i * stagger,
-        onUpdate: (p) => {
-          unit.style.opacity = String(p);
-          unit.style.transform = `translate3d(0, ${(1 - p) * distance}em, 0)`;
-        },
-        onRest: () => {
-          unit.style.willChange = "";
-        },
-      });
-    });
-  };
-
-  if (auto) inView(el, start, { margin: "0px 0px -8% 0px" });
-  return { start };
-}
-
-/* ── scroll triggers ───────────────────────────────────────────── */
-const triggers = [];
-
-function addTrigger(el, start, end, onProgress) {
-  if (!el) return;
-  triggers.push({ el, start, end, onProgress, last: -1 });
-}
-
-function posesFor(rect, vh) {
-  const half = rect.height / 2;
-  return {
-    top_top: rect.top,
-    center_top: rect.top + half,
-    bottom_top: rect.bottom,
-    top_bottom: rect.top - vh,
-    center_bottom: rect.top + half - vh,
-    bottom_bottom: rect.bottom - vh,
-    top_center: rect.top - vh / 2,
-    center_center: rect.top + half - vh / 2,
-    bottom_center: rect.bottom - vh / 2,
-  };
-}
-
-subscribe(() => {
-  const vh = window.innerHeight;
-  for (const trigger of triggers) {
-    const rect = trigger.el.getBoundingClientRect();
-    if (rect.bottom < -vh || rect.top > vh * 2) continue;
-    const poses = posesFor(rect, vh);
-    const start = poses[trigger.start];
-    const end = poses[trigger.end];
-    const length = Math.abs(start - end) || 1;
-    const progress = clamp01(1 - (start + length) / length);
-    if (Math.abs(progress - trigger.last) < 0.0005) continue;
-    trigger.last = progress;
-    trigger.onProgress(progress);
-  }
-}, 12);
-
-/* ── loading veil + entrance ───────────────────────────────────── */
-const veil = $("#veil");
-const veilInner = $("#veilInner");
-const veilPct = $("#veilPct");
-const veilMeter = $("#veilMeter");
-const heroReveals = [];
-
-function bootVeil() {
-  if (!veil) {
-    document.body.classList.add("is-entered");
-    heroReveals.forEach((r) => r.start());
-    return;
-  }
-
-  if (REDUCED) {
-    veil.classList.add("is-gone");
-    veil.remove();
-    document.body.classList.add("is-entered");
-    heroReveals.forEach((r) => r.start());
-    return;
-  }
-
-  const progress = new Spring(0, { tension: 12, friction: 30 });
-  progress.to(0.68);
-
-  let removed = false;
-  const paint = () => {
-    const p = clamp01(progress.value);
-    if (veilMeter) veilMeter.style.transform = `scaleX(${p})`;
-    if (veilPct) {
-      const pct = Math.round(p * 100) >= 99 ? 100 : Math.round(p * 100);
-      veilPct.textContent = String(pct).padStart(2, "0");
-    }
-  };
-
-  const stopPaint = subscribe((dt) => {
-    if (removed) return;
-    progress.update(dt);
-    paint();
-  }, 0);
-
-  const exit = () => {
-    if (removed) return;
-    // beat 1 — the veil's own content clears
-    veilInner?.classList.add("is-cleared");
-    setTimeout(() => {
-      if (removed) return;
-      // beat 2 — the veil lifts and the page begins
-      veil.classList.add("is-gone");
-      document.body.classList.add("is-entered");
-      heroReveals.forEach((r, i) => setTimeout(() => r.start(), i * 90));
-      setTimeout(() => {
-        removed = true;
-        stopPaint();
-        veil.remove();
-      }, 950);
-    }, 430);
-  };
-
-  const ready = Promise.race([
-    document.fonts ? document.fonts.ready : Promise.resolve(),
-    new Promise((resolve) => setTimeout(resolve, 1600)),
-  ]);
-
-  ready.then(() => {
-    progress.tension = 170;
-    progress.friction = 26;
-    progress.to(1);
-    const watch = subscribe(() => {
-      if (removed || progress.resting) {
-        watch();
-        setTimeout(exit, 140);
-      }
-    }, 30);
-  });
-}
-
-/* ── hero contour field ────────────────────────────────────────── */
-let fieldPaused = false;
-
-function initField() {
-  const canvas = $("#field");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d", { alpha: true });
-  if (!ctx) return;
-
-  let w = 0;
-  let h = 0;
-  let dpr = 1;
-  let cx = 0;
-  let cy = 0;
-  let R = 0;
-  let visible = true;
-  const pointer = { x: 0, y: 0, active: false };
-
-  /* ── the galaxy: a red spiral of dust with a live core ─────────── */
-  const RAYS = 4;
-  const stars = [];
-  const dust = [];
-  for (let i = 0; i < 3000; i += 1) {
-    const t = Math.pow(Math.random(), 0.56);
-    stars.push({
-      t,
-      a0:
-        ((i % RAYS) / RAYS) * Math.PI * 2 +
-        t * 4.4 +
-        (Math.random() - 0.5) * (0.1 + t * 0.44),
-      spin: 0.05 + 0.45 / (0.55 + t * 4.5),
-      wob: Math.random() * Math.PI * 2,
-      size: Math.random() < 0.06 ? 2 : 1,
-      bright: 0.18 + Math.random() * 0.82,
-      spark: Math.random() < 0.5,
-      tw: Math.random() * Math.PI * 2,
-    });
-  }
-  for (let i = 0; i < 240; i += 1) {
-    dust.push({
-      x: Math.random(),
-      y: Math.random(),
-      size: Math.random() < 0.15 ? 2 : 1,
-      bright: 0.1 + Math.random() * 0.4,
-      tw: Math.random() * Math.PI * 2,
-    });
-  }
-
-  function resize() {
-    const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 1.6);
-    w = Math.max(1, rect.width);
-    h = Math.max(1, rect.height);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const narrow = w < 760;
-    /* on a phone the galaxy stays high and compact, so the name sits in
-       its own dark band instead of on top of the dust */
-    cx = w * (narrow ? 0.5 : 0.68);
-    cy = h * (narrow ? 0.19 : 0.5);
-    R = Math.min(w, h) * (narrow ? 0.76 : 0.84);
-  }
-
-  function draw(time) {
-    const t = time / 1000;
-    ctx.clearRect(0, 0, w, h);
-
-    /* core bloom */
-    const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.42);
-    core.addColorStop(0, "rgba(255,120,90,.22)");
-    core.addColorStop(0.16, "rgba(255,46,46,.1)");
-    core.addColorStop(1, "rgba(255,46,46,0)");
-    ctx.fillStyle = core;
-    ctx.fillRect(0, 0, w, h);
-
-    /* flattened disc haze under the arms */
-    ctx.save();
-    ctx.translate(cx, cy);
-    ctx.scale(1, 0.46);
-    const haze = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 0.94);
-    haze.addColorStop(0, "rgba(255,128,96,.17)");
-    haze.addColorStop(0.38, "rgba(255,46,46,.075)");
-    haze.addColorStop(1, "rgba(255,46,46,0)");
-    ctx.fillStyle = haze;
-    ctx.beginPath();
-    ctx.arc(0, 0, R * 0.94, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    ctx.globalCompositeOperation = "lighter";
-
-    /* the bright nucleus */
-    const nucleus = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.11);
-    nucleus.addColorStop(0, "rgba(255,228,210,.5)");
-    nucleus.addColorStop(0.3, "rgba(255,96,74,.3)");
-    nucleus.addColorStop(1, "rgba(255,46,46,0)");
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = nucleus;
-    ctx.fillRect(cx - R * 0.12, cy - R * 0.12, R * 0.24, R * 0.24);
-
-    /* far dust */
-    for (let i = 0; i < dust.length; i += 1) {
-      const d = dust[i];
-      const tw = 0.55 + 0.45 * Math.sin(t * 1.1 + d.tw);
-      ctx.globalAlpha = d.bright * tw * 0.75;
-      ctx.fillStyle = "#ff2e2e";
-      ctx.fillRect((d.x * w + t * 3) % w, d.y * h, d.size, d.size);
-    }
-
-    /* spiral arms */
-    for (let i = 0; i < stars.length; i += 1) {
-      const s = stars[i];
-      const r = (0.05 + s.t * 0.95) * R;
-      const a = s.a0 + t * s.spin;
-      const px = cx + Math.cos(a) * r;
-      const py = cy + Math.sin(a) * r * 0.46 + Math.sin(a * 1.9 + s.wob) * R * 0.014;
-      if (px < -40 || px > w + 40 || py < -40 || py > h + 40) continue;
-      const tw = 0.62 + 0.38 * Math.sin(t * 1.5 + s.tw);
-      const fade = 1 - s.t * 0.26;
-      ctx.globalAlpha = Math.min(1, (0.4 + s.bright * 0.6) * tw * fade);
-      ctx.fillStyle = s.spark ? "#ff8f7c" : "#ff2e2e";
-      const size = s.t < 0.28 ? s.size + 1 : s.size;
-      ctx.fillRect(px, py, size, size);
-    }
-
-    /* pointer light */
-    if (pointer.active) {
-      const rad = Math.min(w, h) * 0.42;
-      const halo = ctx.createRadialGradient(pointer.x, pointer.y, 0, pointer.x, pointer.y, rad);
-      halo.addColorStop(0, "rgba(255,96,78,.20)");
-      halo.addColorStop(0.4, "rgba(255,46,46,.07)");
-      halo.addColorStop(1, "rgba(255,46,46,0)");
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = halo;
-      ctx.fillRect(pointer.x - rad, pointer.y - rad, rad * 2, rad * 2);
-    }
-
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-  }
-
-  window.addEventListener("pointermove", (e) => {
-    const rect = canvas.getBoundingClientRect();
-    pointer.x = e.clientX - rect.left;
-    pointer.y = e.clientY - rect.top;
-    pointer.active = e.pointerType !== "touch";
-  }, { passive: true });
-
-  new IntersectionObserver((entries) => {
-    for (const entry of entries) visible = entry.isIntersecting;
-  }, { rootMargin: "0px" }).observe($("#hero") || canvas);
-
-  resize();
-  window.addEventListener("resize", resize);
-
-  subscribe((_dt, now) => {
-    if (!visible || fieldPaused || document.hidden) return;
-    draw(now);
-  }, 0);
-
-  if (REDUCED) {
-    draw(0);
-    fieldPaused = true;
-  }
-}
-
-/* ── drifting motes: the museum sections get an atmosphere ─────── */
-function initMotes(canvas) {
-  if (!canvas || REDUCED) return;
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return;
-
-  let w = 0;
-  let h = 0;
-  let dpr = 1;
-  let visible = false;
-  let t = 0;
-
-  const motes = Array.from({ length: 130 }, () => ({
-    x: Math.random(),
-    y: Math.random(),
-    size: Math.random() < 0.12 ? 2 : 1,
-    rise: 0.012 + Math.random() * 0.055,
-    sway: 0.4 + Math.random() * 1.4,
-    phase: Math.random() * Math.PI * 2,
-    alpha: 0.18 + Math.random() * 0.55,
-    spark: Math.random() < 0.3,
-  }));
-
-  function size() {
-    const rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    w = Math.max(1, rect.width);
-    h = Math.max(1, rect.height);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  function draw(dt) {
-    t += dt;
-    ctx.clearRect(0, 0, w, h);
-    ctx.globalCompositeOperation = "lighter";
-    for (const m of motes) {
-      m.y -= m.rise * dt;
-      if (m.y < -0.05) {
-        m.y = 1.05;
-        m.x = Math.random();
-      }
-      const x = (m.x + Math.sin(t * m.sway + m.phase) * 0.014) * w;
-      const tw = 0.55 + 0.45 * Math.sin(t * 1.4 + m.phase);
-      ctx.globalAlpha = m.alpha * tw;
-      ctx.fillStyle = m.spark ? "#ff8f7c" : "#ff2e2e";
-      ctx.fillRect(x, m.y * h, m.size, m.size);
-    }
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-  }
-
-  if ("IntersectionObserver" in window) {
-    new IntersectionObserver(
-      (entries) => entries.forEach((e) => { visible = e.isIntersecting; }),
-      { rootMargin: "140px 0px" }
-    ).observe(canvas);
-  } else {
-    visible = true;
-  }
-
-  size();
-  window.addEventListener("resize", size, { passive: true });
-
-  subscribe((dt) => {
-    if (!visible || document.hidden) return;
-    draw(Math.min(dt, 0.05));
-  }, 0);
-}
-
-/* ── chequered seam dissolve ───────────────────────────────────── */
-function initSeam(canvas) {
-  if (!canvas) return () => {};
-  const ctx = canvas.getContext("2d");
-  if (!ctx) return () => {};
-  const label = getComputedStyle(document.documentElement).getPropertyValue("--red").trim() || "#ff2e2e";
-  const CELL = 10;
-  const KERB_ROWS = 1;
-  const LIFT = 0.22;
-
-  const noise = (x, y) => {
-    let hash = Math.imul(x, 374761393) + Math.imul(y, 668265263);
-    hash = Math.imul(hash ^ (hash >>> 13), 1274126177);
-    return ((hash ^ (hash >>> 16)) >>> 0) / 4294967295;
-  };
-
-  let w = 0;
-  let h = 0;
-
-  function size() {
-    const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    w = Math.max(1, rect.width);
-    h = Math.max(1, rect.height);
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-
-  let lastProgress = -1;
-  let current = 0;
-  function render(progress) {
-    current = progress;
-    if (Math.abs(progress - lastProgress) < 0.001) return;
-    lastProgress = progress;
-    ctx.clearRect(0, 0, w, h);
-    const columns = Math.ceil(w / CELL);
-    const rows = Math.ceil(h / CELL);
-    // one chequered kerb row, then a dissolve measured in pixels so the
-    // fade looks the same at every viewport height
-    const lift = (1 - clamp01(progress)) * LIFT;
-    const SPAN = 62;
-
-    for (let y = 0; y < rows; y += 1) {
-      const py = y * CELL + lift * CELL;
-      const solid = y < KERB_ROWS;
-      const fade = solid ? 1 : Math.max(0, 1 - py / SPAN);
-      if (!solid && fade <= 0) break;
-
-      for (let x = 0; x < columns; x += 1) {
-        if ((x + y) % 2 !== 0) continue;
-        if (!solid && noise(x, y) > fade) continue;
-        ctx.fillStyle = noise(x + 101, y + 57) < 0.1 ? "#ff7a6b" : label;
-        ctx.globalAlpha = solid ? 1 : 0.2 + fade * 0.8;
-        ctx.fillRect(x * CELL, y * CELL, CELL - 1, CELL - 1);
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  size();
-  render(0);
-  window.addEventListener("resize", () => {
-    size();
-    lastProgress = -1;
-    render(current);
-  });
-  return render;
-}
-
-/* ── orchestrate ───────────────────────────────────────────────── */
-function init() {
-  /* rail + nav active state */
-  const sections = $$("[data-section]");
-  const railLinks = $$(".rail a");
-  const navLinks = $$(".nav a");
-
-  const setActive = (id) => {
-    railLinks.forEach((a) => a.classList.toggle("is-active", a.dataset.rail === id));
-    navLinks.forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === `#${id}`));
-  };
-
-  if ("IntersectionObserver" in window) {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.065;
+        const passivity = api.mini ? Math.floor(t / 4.5) % 2 === 1 : st.passivity;
+        const delay = api.mini ? 8 : st.delay;
+        const amp = 0.696 * Math.pow(Math.max(delay, 0.01) / 8, 1.15);
+        const x0 = pad, x1 = w - pad, yMid = h * 0.55;
+        const vis = (h * 0.3) / Math.max(0.7, amp);
+        txt(ctx, "TANDEM-SIM · LINK " + delay + " MS", x0, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, passivity ? "PASSIVITY ON" : "PASSIVITY OFF", x1, 8 + fs * 1.3, { size: fs, color: passivity ? C.blue : C.red, weight: 600, align: "right" });
+        seg(ctx, x0, yMid, x1, yMid, "rgba(245,242,234,.16)", 1);
+        for (let k = 0; k <= 6; k++) { const xx = x0 + (k / 6) * (x1 - x0); seg(ctx, xx, yMid - 4, xx, yMid + 4, "rgba(245,242,234,.2)"); }
+        const N = 150;
+        const f = (tau) => {
+          let env = 1 - Math.exp(-tau * 0.9);
+          if (passivity) env *= Math.exp(-tau * 0.7);
+          return amp * env * 0.5 * Math.cos(tau * 5.6);
+        };
+        for (let i = 1; i <= N; i++) {
+          const ta = ((i - 1) / N) * 6, tb = (i / N) * 6;
+          const xa = x0 + (ta / 6) * (x1 - x0), xb = x0 + (tb / 6) * (x1 - x0);
+          const a0 = f(ta), a1 = f(tb);
+          seg(ctx, xa, yMid - a0 * vis, xb, yMid - a1 * vis, C.blue, 1.6 + u * 0.6);
+          seg(ctx, xa, yMid + a0 * vis, xb, yMid + a1 * vis, C.red, 1.6 + u * 0.6);
+        }
+        txt(ctx, "JOINT A", x0, h - fs * 1.2, { size: fs * 0.92, color: C.blue, weight: 600 });
+        txt(ctx, "JOINT B", x0 + fs * 6.4, h - fs * 1.2, { size: fs * 0.92, color: C.red, weight: 600 });
+        txt(ctx, "GAP " + amp.toFixed(3) + " RAD", x1, h - fs * 1.2, { size: fs * 0.92, color: C.white, weight: 600, align: "right" });
       },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
-    );
-    sections.forEach((section) => spy.observe(section));
-  }
+    };
+  },
+};
 
-  /* anchors */
-  $$('a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", (e) => {
-      const href = a.getAttribute("href");
-      if (!href || href.length < 2) return;
-      const target = document.querySelector(href);
-      if (!target) return;
-      e.preventDefault();
-      closeSheet();
-      goTo(target);
-    });
-  });
-
-  /* progress bar + masthead auto-hide */
-  const masthead = $("#masthead");
-  const progressFill = $("#progressFill");
-  let lastY = window.scrollY;
-
-  subscribe(() => {
-    const y = window.scrollY;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    if (progressFill) progressFill.style.transform = `scaleX(${max > 0 ? clamp01(y / max) : 0})`;
-    if (Math.abs(y - lastY) > 3) {
-      masthead?.classList.toggle("is-hidden", y > lastY && y > 220);
-      lastY = y;
+DEMOS["bldc-drive"] = {
+  create(api) {
+    const st = { rpm: 1000, comp: true };
+    if (api.ctrl) {
+      const s = document.createElement("label");
+      s.className = "ctl";
+      s.innerHTML = '<span class="ctl-head">SPEED <b>1000 rpm</b></span><input type="range" min="200" max="1000" step="50" value="1000" aria-label="Motor speed in rpm" />';
+      const inp = s.querySelector("input"), out = s.querySelector("b");
+      inp.addEventListener("input", () => { st.rpm = +inp.value; out.textContent = inp.value + " rpm"; api.redraw(); });
+      const c = document.createElement("label");
+      c.className = "ctl ctl-check";
+      c.innerHTML = '<input type="checkbox" checked aria-label="Dead-time compensation" /><span>Dead-time compensation</span>';
+      c.querySelector("input").addEventListener("change", (e) => { st.comp = e.target.checked; api.redraw(); });
+      api.ctrl.append(s, c);
     }
-  }, 24);
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.065;
+        const comp = api.mini ? Math.floor(t / 4) % 2 === 0 : st.comp;
+        const rpm = api.mini ? 1000 : st.rpm;
+        const x0 = pad, x1 = w - pad, yMid = h * 0.5, A = h * 0.22;
+        const f = 0.12 + (rpm / 1000) * 0.5;
+        txt(ctx, "BLDC · 24 V · " + rpm + " RPM", x0, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, comp ? "COMP ON" : "COMP OFF", x1, 8 + fs * 1.3, { size: fs, color: comp ? C.blue : C.red, weight: 600, align: "right" });
+        seg(ctx, x0, yMid, x1, yMid, "rgba(245,242,234,.14)", 1);
+        const phases = [[0, C.red], [(-2 * Math.PI) / 3, C.blue], [(2 * Math.PI) / 3, C.white]];
+        for (const [ph, col] of phases) {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 1.6 + u * 0.6;
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const tau = (i / 120) * 4;
+            const y = yMid - Math.sin((t * f + tau) * Math.PI * 2 + ph) * A;
+            const x = x0 + (i / 120) * (x1 - x0);
+            if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+          }
+          ctx.stroke();
+        }
+        const err = comp ? "0.0049" : "0.0271";
+        txt(ctx, "ERR " + err + " A RMS @ 2 A", x0, h - fs * 1.2, { size: fs * 0.9, color: C.dim, weight: 500 });
+        txt(ctx, "20 kHz FOC", x1, h - fs * 1.2, { size: fs * 0.9, color: C.blue, weight: 600, align: "right" });
+      },
+    };
+  },
+};
 
-  /* mobile sheet */
-  const sheet = $("#sheet");
-  const burger = $("#burger");
-  function closeSheet() {
-    if (!sheet) return;
-    sheet.classList.remove("is-open");
-    sheet.setAttribute("aria-hidden", "true");
-    burger?.setAttribute("aria-expanded", "false");
-    document.body.classList.remove("menu-open");
-    lenis?.start();
-  }
-  burger?.addEventListener("click", () => {
-    const open = !sheet?.classList.contains("is-open");
-    sheet?.classList.toggle("is-open", open);
-    sheet?.setAttribute("aria-hidden", String(!open));
-    burger.setAttribute("aria-expanded", String(open));
-    document.body.classList.toggle("menu-open", open);
-    if (open) lenis?.stop();
-    else lenis?.start();
-  });
-  $("#sheetClose")?.addEventListener("click", closeSheet);
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeSheet();
-  });
-  window.matchMedia("(min-width: 901px)").addEventListener("change", (e) => {
-    if (e.matches) closeSheet();
-  });
-
-  /* hero entrance reveals */
-  const heroTitle = revealText($("#heroName"), {
-    by: "char",
-    stagger: 42,
-    tension: 190,
-    friction: 24,
-    delay: 220,
-    distance: 0.3,
-    auto: false,
-  });
-  heroReveals.push(heroTitle);
-
-  // three blocks are welded in, one letter went in cracked, one is missing
-  const heroGlyphs = $$("#heroName .rt-i");
-  heroGlyphs.forEach((glyph, i) => {
-    if (i === 0 || i === 4 || i === 8) glyph.classList.add("is-block");
-  });
-  const heroUnits = $$("#heroName .rt-u");
-  const markLetter = (ch, cls) => {
-    for (const unit of heroUnits) {
-      if (unit.textContent.trim() === ch) { unit.classList.add(cls); return; }
+DEMOS["plc-can-motor-rig"] = {
+  create(api) {
+    const st = { state: "run" };
+    if (api.ctrl) {
+      const wrap = document.createElement("div");
+      wrap.className = "ctl-btns";
+      const mk = (label, cls, fn) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mini-btn" + (cls ? " " + cls : "");
+        b.textContent = label;
+        b.addEventListener("click", () => { fn(); api.redraw(); });
+        wrap.appendChild(b);
+      };
+      mk("Start", "", () => { if (st.state === "idle") st.state = "run"; });
+      mk("E-stop", "is-red", () => { st.state = "estop"; });
+      mk("Reset", "", () => { if (st.state === "estop") st.state = "idle"; });
+      const note = document.createElement("p");
+      note.className = "ctl-note";
+      note.textContent = "A latched stop: releasing E-stop does not restart the motor. Only Reset, then Start.";
+      api.ctrl.append(wrap, note);
     }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), pad = w * 0.06;
+        let state = st.state;
+        if (api.mini) { const c = t % 7; state = c < 2.6 ? "run" : c < 5.4 ? "estop" : "idle"; }
+        const col = state === "run" ? C.blue : state === "estop" ? C.red : C.dim;
+        txt(ctx, "CAN 2.0A · 250 KBIT/S · 7 MSG · 1 DBC", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        const label = state === "run" ? "RUNNING" : state === "estop" ? "E-STOP LATCHED" : "IDLE";
+        ctx.fillStyle = state === "run" ? "rgba(143,176,255,.14)" : state === "estop" ? "rgba(255,64,84,.16)" : "rgba(245,242,234,.07)";
+        rr(ctx, pad, h * 0.23, Math.max(w * 0.42, fs * 13), fs * 2.3, 3);
+        ctx.fill();
+        txt(ctx, label, pad + fs * 0.9, h * 0.23 + fs * 1.6, { size: fs, color: col, weight: 600 });
+        const yBus = h * 0.64;
+        seg(ctx, pad, yBus, w - pad, yBus, state === "estop" ? "rgba(255,64,84,.4)" : "rgba(143,176,255,.3)", 2);
+        const n = 7, fw = (w - pad * 2) / (n + 0.5), bh = h * 0.13;
+        for (let i = 0; i < n; i++) {
+          const x = pad + i * fw + fw * 0.15, bw = fw * 0.7;
+          const pulse = state === "run" && (t * 2.2 + i / n) % 1 < 0.32;
+          ctx.fillStyle = state === "run" ? (pulse ? C.blue : "rgba(143,176,255,.22)") : state === "estop" ? "rgba(255,64,84,.7)" : "rgba(245,242,234,.12)";
+          rr(ctx, x, yBus - bh - 6, bw, bh, 2);
+          ctx.fill();
+          txt(ctx, String(i + 1), x + bw / 2, yBus + fs * 1.5, { size: fs * 0.85, color: C.dim, align: "center", weight: 500 });
+        }
+        const msg = state === "run" ? "DRIVE 2,000 RPM · SIMULATED REPLAY" : state === "estop" ? "DRIVE ENABLE BROKEN · LATCHED" : "IDLE · WAITING FOR START";
+        txt(ctx, msg, pad, h - fs * 1.1, { size: fs * 0.86, color: state === "estop" ? C.red : C.dim, weight: 500 });
+      },
+    };
+  },
+};
+
+DEMOS["fpga-uart-spi"] = {
+  create(api) {
+    const st = { regs: [0x00, 0x3c, 0xa5, 0x0f], last: -1, host: "UART", reg: 0, val: "5A", tWrite: -9 };
+    if (api.ctrl) {
+      const host = document.createElement("label");
+      host.className = "ctl-input";
+      host.innerHTML = '<span>Host</span><select aria-label="Bus host"><option>UART</option><option>SPI</option></select>';
+      const reg = document.createElement("label");
+      reg.className = "ctl-input";
+      reg.innerHTML = '<span>Register</span><select aria-label="Register"><option value="0">R0</option><option value="1">R1</option><option value="2">R2</option><option value="3">R3</option></select>';
+      const val = document.createElement("label");
+      val.className = "ctl-input";
+      val.innerHTML = '<span>Value (hex)</span><input type="text" maxlength="2" value="5A" aria-label="Byte value in hex" />';
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-btn is-red";
+      btn.textContent = "Write to bank";
+      host.querySelector("select").addEventListener("change", (e) => { st.host = e.target.value; api.redraw(); });
+      reg.querySelector("select").addEventListener("change", (e) => { st.reg = +e.target.value; api.redraw(); });
+      val.querySelector("input").addEventListener("input", (e) => { st.val = e.target.value; });
+      btn.addEventListener("click", () => {
+        const v = parseInt(st.val, 16);
+        const input = val.querySelector("input");
+        if (Number.isFinite(v) && v >= 0 && v <= 255) { st.regs[st.reg] = v; st.last = st.reg; st.tWrite = performance.now() / 1000; }
+        else { input.value = st.val = "5A"; }
+        api.redraw();
+      });
+      api.ctrl.append(host, reg, val, btn);
+    }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.06;
+        txt(ctx, "UART ↔ SPI · ONE 4-REGISTER BANK", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        const bw = w * 0.2, bh = h * 0.16, bx1 = pad, bx2 = w - pad - bw, by = h * 0.2;
+        const miniHost = Math.floor(t / 2) % 2 === 0 ? "UART" : "SPI";
+        const curHost = api.mini ? miniHost : st.host;
+        for (const [name, x, col] of [["UART", bx1, C.blue], ["SPI", bx2, C.red]]) {
+          const on = curHost === name;
+          ctx.fillStyle = on ? "rgba(143,176,255,.16)" : "rgba(245,242,234,.05)";
+          rr(ctx, x, by, bw, bh, 3);
+          ctx.fill();
+          ctx.strokeStyle = on ? col : "rgba(245,242,234,.25)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          txt(ctx, name, x + bw / 2, by + bh / 2 + fs * 0.35, { size: fs, color: on ? C.white : C.dim, weight: 600, align: "center" });
+        }
+        const cols = 2, cw = w * 0.19, ch = h * 0.17, gap = w * 0.028;
+        const gx = w / 2 - (cols * cw + gap) / 2, gy = h * 0.44;
+        const activeHost = api.mini ? (miniHost === "UART" ? 0 : 1) : (st.host === "UART" ? 0 : 1);
+        const activeIdx = api.mini ? Math.floor(t / 1.1) % 4 : st.last;
+        const activeT = api.mini ? t % 1.1 : t - st.tWrite;
+        seg(ctx, bx1 + bw / 2, by + bh, gx + cw / 2, gy, activeHost === 0 && activeT < 0.7 ? C.blue : "rgba(143,176,255,.24)", 1.5);
+        seg(ctx, bx2 + bw / 2, by + bh, gx + cw + gap + cw / 2, gy, activeHost === 1 && activeT < 0.7 ? C.red : "rgba(255,64,84,.24)", 1.5);
+        for (let i = 0; i < 4; i++) {
+          const x = gx + (i % 2) * (cw + gap), y = gy + Math.floor(i / 2) * (ch + gap);
+          const hot = i === activeIdx && activeT < 0.8;
+          ctx.fillStyle = hot ? (activeHost === 0 ? "rgba(143,176,255,.22)" : "rgba(255,64,84,.2)") : "rgba(245,242,234,.06)";
+          rr(ctx, x, y, cw, ch, 3);
+          ctx.fill();
+          ctx.strokeStyle = hot ? (activeHost === 0 ? C.blue : C.red) : "rgba(245,242,234,.24)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+          txt(ctx, "R" + i, x + 5 * u, y + fs * 1.15, { size: fs * 0.8, color: C.dim, weight: 500 });
+          const value = api.mini ? [0x00, 0x3c, 0xa5, 0x0f][i] : st.regs[i];
+          txt(ctx, "0x" + value.toString(16).toUpperCase().padStart(2, "0"), x + cw / 2, y + ch * 0.72, { size: fs * 1.2, color: C.white, weight: 600, align: "center" });
+        }
+        txt(ctx, "438 CHECKS · 300/5,280 LUT4 · 59.82 MHz MAX vs 12 MHz", pad, h - fs * 1.1, { size: fs * 0.82, color: C.dim, weight: 500 });
+      },
+    };
+  },
+};
+
+DEMOS["rtos-task-scheduler"] = {
+  create(api) {
+    const st = { load: 60, temp: 76.5, fan: 40, hist: [], acc: 0 };
+    if (api.ctrl) {
+      const s = document.createElement("label");
+      s.className = "ctl";
+      s.innerHTML = '<span class="ctl-head">WORKLOAD <b>60%</b></span><input type="range" min="20" max="100" step="5" value="60" aria-label="Workload percent" />';
+      const inp = s.querySelector("input"), out = s.querySelector("b");
+      inp.addEventListener("input", () => { st.load = +inp.value; out.textContent = inp.value + "%"; api.redraw(); });
+      api.ctrl.appendChild(s);
+    }
+    function step(dt) {
+      st.acc += dt;
+      if (st.acc < 0.04) return;
+      const d = st.acc;
+      st.acc = 0;
+      const load = api.mini ? 60 : st.load;
+      const heat = 0.02 + 0.058 * load, cool = 0.07 * st.fan;
+      st.temp = clamp(st.temp + d * (heat - cool), 20, 120);
+      if (st.temp > 79) st.fan = st.fan === 40 ? 70 : 100;
+      else if (st.temp < 75) st.fan = st.fan === 100 ? 70 : 40;
+      st.hist.push({ temp: st.temp, fan: st.fan });
+      if (st.hist.length > 300) st.hist.shift();
+    }
+    return {
+      draw(ctx, w, h, t, dt) {
+        step(dt);
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.065;
+        const x0 = pad, x1 = w - pad, top = h * 0.25, bot = h * 0.8;
+        const tMin = 70, tMax = 88;
+        const yOf = (temp) => bot - ((temp - tMin) / (tMax - tMin)) * (bot - top);
+        txt(ctx, "3 TASKS · 200 MS · 2 °C GUARD BAND", x0, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, st.temp.toFixed(1) + " °C", x1, 8 + fs * 1.4, { size: fs * 1.4, color: st.temp > 81 ? C.red : C.white, weight: 600, align: "right" });
+        ctx.fillStyle = "rgba(143,176,255,.09)";
+        ctx.fillRect(x0, yOf(79), x1 - x0, yOf(77) - yOf(79));
+        seg(ctx, x0, yOf(79), x1, yOf(79), "rgba(143,176,255,.5)", 1);
+        seg(ctx, x0, yOf(77), x1, yOf(77), "rgba(143,176,255,.25)", 1);
+        txt(ctx, "79 °C", x1, yOf(79) - 5, { size: fs * 0.8, color: C.blue, align: "right" });
+        txt(ctx, "77 °C", x1, yOf(77) - 5, { size: fs * 0.8, color: C.blue, align: "right" });
+        const n = st.hist.length, span = 300;
+        ctx.strokeStyle = "rgba(245,242,234,.48)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = x1 - ((n - 1 - i) / (span - 1)) * (x1 - x0);
+          const y = bot - (st.hist[i].fan / 100) * (bot - top) * 0.42 - 2;
+          if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        ctx.strokeStyle = C.red;
+        ctx.lineWidth = 2 + u * 0.6;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = x1 - ((n - 1 - i) / (span - 1)) * (x1 - x0);
+          const y = yOf(clamp(st.hist[i].temp, tMin, tMax));
+          if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        txt(ctx, "FAN " + st.fan + "%", x0, h - fs * 1.1, { size: fs * 0.9, color: C.white, weight: 600 });
+        txt(ctx, "PEAK 80.8 °C · 494 CHECKS · 3 SANITIZERS", x1, h - fs * 1.1, { size: fs * 0.8, color: C.dim, align: "right" });
+      },
+    };
+  },
+};
+
+DEMOS["joint-cad-fea"] = {
+  create(api) {
+    const modes = [
+      { label: "As drawn", gap: 0.2, note: "zero margin" },
+      { label: "2× M3 clearance screws", gap: -0.1, note: "fails" },
+      { label: "2 dowels + 6.6 mm hole", gap: 0.266, note: "holds" },
+    ];
+    const st = { mode: 0 };
+    const tone = (g) => (g < 0 ? C.red : g === 0.2 ? C.white : C.blue);
+    if (api.ctrl) {
+      const set = document.createElement("fieldset");
+      set.className = "ctl-fieldset";
+      const leg = document.createElement("legend");
+      leg.textContent = "Mounting at the bracket foot";
+      set.appendChild(leg);
+      modes.forEach((m, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "mini-btn";
+        b.textContent = m.label;
+        b.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        b.addEventListener("click", () => {
+          st.mode = i;
+          Array.from(set.querySelectorAll("button")).forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
+          api.redraw();
+        });
+        set.appendChild(b);
+      });
+      api.ctrl.appendChild(set);
+    }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.06;
+        const idx = api.mini ? Math.floor(t / 2.8) % 3 : st.mode;
+        const m = modes[idx];
+        const col = tone(m.gap);
+        txt(ctx, "BRACKET FOOT CLEARANCE", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, m.label, pad, h * 0.25, { size: fs, color: col, weight: 600 });
+        const cy = h * 0.58, cx = w * 0.26, rb = Math.min(w, h) * 0.1;
+        ctx.strokeStyle = "rgba(245,242,234,.35)";
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(cx - w * 0.12, cy - h * 0.17, w * 0.24, h * 0.34);
+        ctx.beginPath();
+        ctx.arc(cx, cy, rb, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, rb * 0.82, 0, Math.PI * 2);
+        ctx.strokeStyle = C.blue;
+        ctx.stroke();
+        const bx = w * 0.5, bwMax = w * 0.4, y = cy;
+        seg(ctx, bx, y - 18 * u, bx + bwMax, y - 18 * u, "rgba(245,242,234,.25)", 1);
+        seg(ctx, bx, y, bx, y - 30 * u, "rgba(245,242,234,.4)", 1);
+        const len = Math.min(1, Math.abs(m.gap) / 0.3) * bwMax;
+        ctx.fillStyle = col;
+        rr(ctx, m.gap < 0 ? bx - len : bx, y - 9 * u, len, 18 * u, 2);
+        ctx.fill();
+        seg(ctx, bx, y - 26 * u, bx, y + 14 * u, C.red, 1.5);
+        txt(ctx, "0", bx, y + fs * 2.9, { size: fs * 0.8, color: C.dim, align: "center" });
+        txt(ctx, (m.gap > 0 ? "+" : "") + m.gap.toFixed(3) + " mm", bx + bwMax, y - 26 * u, { size: fs * 1.3, color: col, weight: 600, align: "right" });
+        txt(ctx, m.note.toUpperCase(), bx + bwMax, y + fs * 2.9, { size: fs * 0.9, color: col, weight: 600, align: "right" });
+        txt(ctx, "FIRST MODE 73.37 Hz · MASS 0.194 kg · 6 × A3", pad, h - fs * 1.1, { size: fs * 0.82, color: C.dim });
+      },
+    };
+  },
+};
+
+DEMOS["tandem-control-model"] = {
+  create(api) {
+    const blocks = [
+      { name: "POSITION", desc: "Outer position cascade around the joint model." },
+      { name: "VELOCITY", desc: "Velocity loop with back-EMF and cross-coupling feedforward." },
+      { name: "CURRENT", desc: "Current loop with the twin's sample-to-actuation delay modelled." },
+      { name: "PLANT", desc: "Rotor-frame plant, checked open loop against the twin's own plant." },
+    ];
+    const st = { active: 0 };
+    if (api.ctrl) {
+      const wrap = document.createElement("div");
+      wrap.className = "ctl-btns";
+      blocks.forEach((b, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mini-btn";
+        btn.textContent = b.name;
+        btn.setAttribute("aria-pressed", i === 0 ? "true" : "false");
+        btn.addEventListener("click", () => {
+          st.active = i;
+          wrap.querySelectorAll("button").forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
+          api.redraw();
+        });
+        wrap.appendChild(btn);
+      });
+      const note = document.createElement("p");
+      note.className = "ctl-note";
+      note.textContent = "Xcos diagram = Python run to 1.0e-05 rad of position, on both gain sets. 68 tests.";
+      api.ctrl.append(wrap, note);
+    }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.06;
+        const active = api.mini ? Math.floor(t / 1.6) % 4 : st.active;
+        txt(ctx, "POSITION → VELOCITY → CURRENT → PLANT", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        const n = 4, gap = w * 0.04, bw = (w - pad * 2 - gap * (n - 1)) / n, bh = h * 0.23, y = h * 0.3;
+        for (let i = 0; i < n; i++) {
+          const x = pad + i * (bw + gap);
+          const on = i === active;
+          ctx.fillStyle = on ? "rgba(143,176,255,.18)" : "rgba(245,242,234,.055)";
+          rr(ctx, x, y, bw, bh, 3);
+          ctx.fill();
+          ctx.strokeStyle = on ? C.blue : "rgba(245,242,234,.26)";
+          ctx.lineWidth = on ? 2 : 1.2;
+          ctx.stroke();
+          txt(ctx, blocks[i].name, x + bw / 2, y + bh / 2 + fs * 0.35, { size: Math.max(8, fs * 0.8), color: on ? C.white : C.dim, weight: 600, align: "center" });
+          if (i < n - 1) {
+            const ax = x + bw + 2, bx = x + bw + gap - 2, my = y + bh / 2;
+            seg(ctx, ax, my, bx, my, on ? C.red : C.faint, 1.5);
+            ctx.fillStyle = on ? C.red : C.faint;
+            ctx.beginPath();
+            ctx.moveTo(bx, my);
+            ctx.lineTo(bx - 5 * u, my - 4 * u);
+            ctx.lineTo(bx - 5 * u, my + 4 * u);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        const p = (t * 0.45) % 1, px = pad + p * (w - pad * 2);
+        ctx.fillStyle = C.red;
+        ctx.beginPath();
+        ctx.arc(px, y - 10 * u, 3.5 * u + 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,64,84,.5)";
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(pad + bw * 0.5, y + bh);
+        ctx.lineTo(pad + bw * 0.5, y + bh + h * 0.1);
+        ctx.lineTo(pad + 3 * (bw + gap) + bw * 0.5, y + bh + h * 0.1);
+        ctx.lineTo(pad + 3 * (bw + gap) + bw * 0.5, y + bh);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = "500 " + (fs * 0.9) + "px " + MONO;
+        const lines = wrapLines(ctx, blocks[active].desc, w - pad * 2);
+        lines.slice(0, 2).forEach((ln, i) => txt(ctx, ln, pad, h * 0.72 + i * fs * 1.35, { size: fs * 0.9, color: C.dim }));
+        txt(ctx, "DELAY · BACK EMF · CROSS COUPLING", pad, h - fs * 1.1, { size: fs * 0.82, color: C.blue, weight: 500 });
+      },
+    };
+  },
+};
+
+DEMOS["predictive-maintenance-ml"] = {
+  create(api) {
+    const st = { miss: 60, fal: 10 };
+    if (api.ctrl) {
+      const mk = (key, label, def) => {
+        const d = document.createElement("label");
+        d.className = "ctl";
+        d.innerHTML = '<span class="ctl-head">' + label + ' <b>' + def + '</b></span><input type="range" min="1" max="100" step="1" value="' + def + '" aria-label="' + label + '" />';
+        const inp = d.querySelector("input"), out = d.querySelector("b");
+        inp.addEventListener("input", () => { st[key] = +inp.value; out.textContent = inp.value; api.redraw(); });
+        api.ctrl.appendChild(d);
+      };
+      mk("miss", "COST OF A MISSED FAILURE", 60);
+      mk("fal", "COST OF A FALSE ALARM", 10);
+    }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.085;
+        const miss = api.mini ? 60 + 40 * Math.sin(t * 0.7) : st.miss;
+        const fal = api.mini ? 10 + 8 * (1 + Math.sin(t * 0.5 + 1)) : st.fal;
+        const th = clamp(miss / (miss + Math.max(fal, 0.001)), 0, 1);
+        const x0 = pad, x1 = w - pad, y0 = h * 0.22, y1 = h * 0.78;
+        txt(ctx, "PRECISION-RECALL · SKETCH", x0, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "THRESHOLD " + th.toFixed(2), x1, 8 + fs * 1.3, { size: fs, color: C.red, weight: 600, align: "right" });
+        seg(ctx, x0, y1, x1, y1, "rgba(143,176,255,.3)", 1.5);
+        seg(ctx, x0, y1, x0, y0, "rgba(143,176,255,.3)", 1.5);
+        for (let k = 1; k <= 4; k++) seg(ctx, x0, y1 - (k / 4) * (y1 - y0), x1, y1 - (k / 4) * (y1 - y0), "rgba(143,176,255,.09)");
+        ctx.strokeStyle = C.blue;
+        ctx.lineWidth = 2 + u * 0.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const r = i / 60;
+          const p = 0.97 - 0.55 * Math.pow(r, 1.9);
+          const x = x0 + r * (x1 - x0), y = y1 - p * (y1 - y0);
+          if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        const recall = clamp(1 - th * 0.92, 0.02, 0.98);
+        const prec = 0.97 - 0.55 * Math.pow(recall, 1.9);
+        const mx = x0 + recall * (x1 - x0), my = y1 - prec * (y1 - y0);
+        ctx.strokeStyle = "rgba(255,64,84,.45)";
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(mx, y1);
+        ctx.lineTo(mx, my);
+        ctx.lineTo(x0, my);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = C.red;
+        ctx.beginPath();
+        ctx.arc(mx, my, 5 * u + 2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = C.white;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        txt(ctx, "RECALL (SKETCH)", (x0 + x1) / 2, y1 + fs * 1.6, { size: fs * 0.82, color: C.dim, align: "center" });
+        txt(ctx, "PRECISION", x0, y0 - 7, { size: fs * 0.8, color: C.dim });
+        txt(ctx, "REAL: AP 0.773 · ROC AUC 0.952 · BASE RATE 0.020", x0, h - fs * 1.1, { size: fs * 0.82, color: C.white, weight: 500 });
+      },
+    };
+  },
+};
+DEMOS["imu-robotic-arm"] = {
+  create(api) {
+    const st = { base: 90, shoulder: 105, elbow: 60, cur: { b: 90, s: 105, e: 60 } };
+    if (api.ctrl) {
+      const mk = (key, label, min, max, def) => {
+        const d = document.createElement("label");
+        d.className = "ctl";
+        d.innerHTML = '<span class="ctl-head">' + label + ' <b>' + def + '°</b></span><input type="range" min="' + min + '" max="' + max + '" step="1" value="' + def + '" aria-label="' + label + ' angle in degrees" />';
+        const inp = d.querySelector("input"), out = d.querySelector("b");
+        inp.addEventListener("input", () => { st[key] = +inp.value; out.textContent = inp.value + "°"; api.redraw(); });
+        api.ctrl.appendChild(d);
+      };
+      mk("base", "BASE YAW", 0, 180, 90);
+      mk("shoulder", "SHOULDER", 20, 160, 105);
+      mk("elbow", "ELBOW", 15, 140, 60);
+    }
+    return {
+      draw(ctx, w, h, t, dt) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480;
+        const target = api.mini
+          ? { b: 90 + 50 * Math.sin(t * 0.6), s: 105 + 32 * Math.sin(t * 0.8 + 0.5), e: 70 + 38 * Math.sin(t * 0.9 + 1.4) }
+          : { b: st.base, s: st.shoulder, e: st.elbow };
+        const k = clamp(dt * 9, 0.02, 1);
+        st.cur.b += (target.b - st.cur.b) * k;
+        st.cur.s += (target.s - st.cur.s) * k;
+        st.cur.e += (target.e - st.cur.e) * k;
+        txt(ctx, "3-AXIS ARM · KINEMATICS SKETCH", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        const ox = w * 0.38, oy = h * 0.82;
+        const L1 = Math.min(h * 0.36, w * 0.21), L2 = Math.min(h * 0.3, w * 0.17), L3 = Math.min(h * 0.12, w * 0.07);
+        const yaw = ((st.cur.b - 90) * Math.PI) / 180;
+        ctx.strokeStyle = "rgba(143,176,255,.45)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(ox, oy, L1 * 0.34, L1 * 0.11, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(143,176,255,.18)";
+        rr(ctx, ox - 12 * u, oy - 16 * u, 24 * u, 20 * u, 3);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(143,176,255,.7)";
+        ctx.stroke();
+        const a1 = (st.cur.s * Math.PI) / 180;
+        const reach = 0.9 + 0.1 * Math.cos(yaw);
+        const x1 = ox + Math.cos(a1) * L1 * reach, y1 = oy - 16 * u - Math.sin(a1) * L1;
+        const a2 = ((st.cur.s - st.cur.e) * Math.PI) / 180;
+        const x2 = x1 + Math.cos(a2) * L2, y2 = y1 - Math.sin(a2) * L2;
+        const a3 = a2 - 0.3;
+        const x3 = x2 + Math.cos(a3) * L3, y3 = y2 - Math.sin(a3) * L3;
+        const limb = (xa, ya, xb, yb, col) => {
+          ctx.strokeStyle = col;
+          ctx.lineWidth = Math.max(7, 10 * u);
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(xa, ya);
+          ctx.lineTo(xb, yb);
+          ctx.stroke();
+        };
+        limb(ox, oy - 16 * u, x1, y1, C.red);
+        limb(x1, y1, x2, y2, C.blue);
+        limb(x2, y2, x3, y3, C.white);
+        for (const [jx, jy] of [[x1, y1], [x2, y2]]) {
+          ctx.fillStyle = C.ink;
+          ctx.beginPath();
+          ctx.arc(jx, jy, 6 * u + 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = C.white;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        // gripper fingers
+        const fa = 0.4;
+        limb(x3, y3, x3 + Math.cos(a3 + fa) * L3 * 0.7, y3 - Math.sin(a3 + fa) * L3 * 0.7, C.white);
+        limb(x3, y3, x3 + Math.cos(a3 - fa) * L3 * 0.7, y3 - Math.sin(a3 - fa) * L3 * 0.7, C.white);
+        // HUD readout panel
+        ctx.fillStyle = "rgba(10,13,21,.9)";
+        rr(ctx, w * 0.68, h * 0.2, w * 0.3, h * 0.62, 4);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(143,176,255,.28)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        const rx = w * 0.72;
+        txt(ctx, "BASE", rx, h * 0.3, { size: fs * 0.78, color: C.dim });
+        txt(ctx, Math.round(st.cur.b) + "°", rx, h * 0.3 + fs * 1.5, { size: fs * 1.2, color: C.blue, weight: 600 });
+        txt(ctx, "SHOULDER", rx, h * 0.5, { size: fs * 0.78, color: C.dim });
+        txt(ctx, Math.round(st.cur.s) + "°", rx, h * 0.5 + fs * 1.5, { size: fs * 1.2, color: C.red, weight: 600 });
+        txt(ctx, "ELBOW", rx, h * 0.7, { size: fs * 0.78, color: C.dim });
+        txt(ctx, Math.round(st.cur.e) + "°", rx, h * 0.7 + fs * 1.5, { size: fs * 1.2, color: C.white, weight: 600 });
+        txt(ctx, "STM32F103 · MPU-6050 · SG90 · FREERTOS", w * 0.06, h - fs * 1.1, { size: fs * 0.8, color: C.dim });
+      },
+    };
+  },
+};
+
+DEMOS["dc-circuit-analyzer"] = {
+  create(api) {
+    const st = { R1: 1000, R2: 2000, R3: 1000, R4: 1000, R5: 1000, Vs: 5 };
+    const solve = () => {
+      const { R1, R2, R3, R4, R5, Vs } = st;
+      const a = 1 / R1 + 1 / R3 + 1 / R5, b = -1 / R5, c = -1 / R5, d = 1 / R2 + 1 / R4 + 1 / R5;
+      const e = Vs / R1, f = Vs / R2;
+      const det = a * d - b * c;
+      if (!Number.isFinite(det) || Math.abs(det) < 1e-18) return null;
+      const VA = (e * d - b * f) / det, VB = (a * f - e * c) / det;
+      return { VA, VB, Vab: VA - VB, I5: (VA - VB) / R5, res: (VA - Vs) / R1 + VA / R3 + (VA - VB) / R5 };
+    };
+    if (api.ctrl) {
+      const wrap = document.createElement("div");
+      wrap.className = "ctl-btns";
+      wrap.style.flexWrap = "wrap";
+      const mk = (key, label, unit, min, max, step) => {
+        const d = document.createElement("label");
+        d.className = "ctl-input";
+        d.style.flex = "1 1 72px";
+        d.innerHTML = '<span>' + label + ' (' + unit + ')</span><input type="number" inputmode="decimal" min="' + min + '" max="' + max + '" step="' + step + '" value="' + st[key] + '" aria-label="' + label + ' in ' + unit + '" />';
+        const inp = d.querySelector("input");
+        inp.addEventListener("input", () => {
+          const v = parseFloat(inp.value);
+          if (Number.isFinite(v) && v > 0) { st[key] = v; api.redraw(); }
+        });
+        wrap.appendChild(d);
+      };
+      mk("R1", "R1", "Ω", 100, 100000, 100);
+      mk("R2", "R2", "Ω", 100, 100000, 100);
+      mk("R3", "R3", "Ω", 100, 100000, 100);
+      mk("R4", "R4", "Ω", 100, 100000, 100);
+      mk("R5", "R5", "Ω", 100, 100000, 100);
+      mk("Vs", "Vs", "V", 0.5, 24, 0.5);
+      const note = document.createElement("p");
+      note.className = "ctl-note";
+      note.textContent = "Real modified nodal analysis in the browser. Default bridge: 1k, 2k, 1k, 1k, 1k with a 5 V source. Same method as the C++17 tool.";
+      api.ctrl.append(wrap, note);
+    }
+    const fmtR = (v) => (v >= 1000 ? (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "k" : String(Math.round(v)));
+    const fmtV = (v) => (Math.abs(v) < 0.0005 ? "0.00" : v.toFixed(3));
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.06;
+        const s = solve() || st;
+        const sx = pad + w * 0.06, tx = w * 0.5, ax = w * 0.3, bx = w * 0.7;
+        const ty = h * 0.25, gy = h * 0.79, my = h * 0.52;
+        txt(ctx, "DC BRIDGE · MODIFIED NODAL ANALYSIS", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "R1 " + fmtR(st.R1), ax - w * 0.02, ty + h * 0.1, { size: fs * 0.76, color: C.dim, align: "right" });
+        txt(ctx, "R2 " + fmtR(st.R2), bx + w * 0.03, ty + h * 0.1, { size: fs * 0.76, color: C.dim });
+        txt(ctx, "R3 " + fmtR(st.R3), ax - w * 0.02, gy - h * 0.08, { size: fs * 0.76, color: C.dim, align: "right" });
+        txt(ctx, "R4 " + fmtR(st.R4), bx + w * 0.03, gy - h * 0.08, { size: fs * 0.76, color: C.dim });
+        txt(ctx, "R5 " + fmtR(st.R5), tx, my + fs * 1.7, { size: fs * 0.76, color: C.dim, align: "center" });
+        // source
+        seg(ctx, sx, ty, tx, ty, "rgba(143,176,255,.5)", 2);
+        seg(ctx, sx, gy, tx, gy, "rgba(143,176,255,.5)", 2);
+        seg(ctx, sx, ty, sx, my - h * 0.05, "rgba(143,176,255,.5)", 2);
+        seg(ctx, sx, my + h * 0.05, sx, gy, "rgba(143,176,255,.5)", 2);
+        seg(ctx, sx - w * 0.035, my - h * 0.025, sx + w * 0.035, my - h * 0.025, C.white, 2);
+        seg(ctx, sx - w * 0.02, my + h * 0.025, sx + w * 0.02, my + h * 0.025, C.white, 2);
+        txt(ctx, "Vs " + st.Vs + " V", sx, my - h * 0.085, { size: fs * 0.78, color: C.white, align: "center", weight: 600 });
+        // diamond edges
+        const edges = [[tx, ty, ax, my], [tx, ty, bx, my], [ax, my, tx, gy], [bx, my, tx, gy], [ax, my, bx, my]];
+        for (const [x1, y1, x2, y2] of edges) seg(ctx, x1, y1, x2, y2, "rgba(143,176,255,.55)", 2);
+        // nodes
+        for (const [nx, ny, name, val, col, al] of [[ax, my, "A", s.VA, C.blue, "right"], [bx, my, "B", s.VB, C.blue, "left"]]) {
+          ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(nx, ny, 5.5 * u + 2, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = C.white; ctx.lineWidth = 1.6; ctx.stroke();
+          txt(ctx, name + " " + fmtV(val) + " V", nx + (al === "right" ? -14 * u : 14 * u), ny - 12 * u, { size: fs * 0.8, color: C.blue, weight: 600, align: al });
+        }
+        // bridge current glow
+        const glow = 0.5 + 0.5 * Math.sin(t * 3);
+        ctx.fillStyle = "rgba(255,64,84," + (0.25 + 0.4 * glow).toFixed(2) + ")";
+        ctx.beginPath(); ctx.arc(tx, my, 4 * u + 2, 0, Math.PI * 2); ctx.fill();
+        txt(ctx, "VAB " + (s.Vab >= 0 ? "+" : "") + s.Vab.toFixed(3) + " V", tx, my - 12 * u, { size: fs * 0.8, color: C.red, weight: 600, align: "center" });
+        txt(ctx, "I(R5) " + (s.I5 * 1000).toFixed(3) + " mA", tx, my + fs * 3.1, { size: fs * 0.76, color: C.dim, align: "center" });
+        txt(ctx, "KCL " + Math.abs(s.res || 0).toExponential(1) + " A · 153 CHECKS", pad, h - fs * 1.1, { size: fs * 0.8, color: C.white, weight: 500 });
+      },
+    };
+  },
+};
+
+DEMOS["parallax-research"] = {
+  create(api) {
+    const st = { tx: 0.5, ty: 0.5, x: 0.5, y: 0.5 };
+    if (!api.mini) {
+      api.el.addEventListener("pointermove", (e) => {
+        const r = api.el.getBoundingClientRect();
+        st.tx = clamp((e.clientX - r.left) / r.width, 0, 1);
+        st.ty = clamp((e.clientY - r.top) / r.height, 0, 1);
+      });
+      api.el.addEventListener("pointerleave", () => { st.tx = 0.5; st.ty = 0.5; });
+    }
+    return {
+      draw(ctx, w, h, t, dt) {
+        screen(ctx, w, h);
+        const fs = fz(w);
+        const tx = api.mini ? 0.5 + 0.3 * Math.sin(t * 0.5) : st.tx;
+        const ty = api.mini ? 0.5 + 0.18 * Math.cos(t * 0.4) : st.ty;
+        const k = clamp(dt * 6, 0.02, 1);
+        st.x += (tx - st.x) * k;
+        st.y += (ty - st.y) * k;
+        const dx = st.x - 0.5, dy = st.y - 0.5;
+        for (let j = 0; j < 5; j++) {
+          for (let i = 0; i < 9; i++) {
+            const bx = ((i + 0.5) / 9) * w + dx * w * 0.16 * (1 + j * 0.08);
+            const by = ((j + 0.5) / 5) * h + dy * h * 0.12;
+            ctx.fillStyle = "rgba(143,176,255,.55)";
+            ctx.beginPath();
+            ctx.arc(((bx % w) + w) % w, clamp(by, 0, h), 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        for (let j = 0; j < 3; j++) {
+          for (let i = 0; i < 6; i++) {
+            const bx = ((i + 0.5) / 6) * w - dx * w * 0.3;
+            const by = ((j + 0.5) / 3) * h - dy * h * 0.18;
+            ctx.strokeStyle = "rgba(255,64,84,.65)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(((bx % w) + w) % w, clamp(by, 0, h), 5 + j * 2.5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        const ox = st.x * w, oy = st.y * h;
+        seg(ctx, ox, oy - 12, ox, oy + 12, C.white, 1.4);
+        seg(ctx, ox - 12, oy, ox + 12, oy, C.white, 1.4);
+        ctx.strokeStyle = C.white;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(ox, oy, 7, 0, Math.PI * 2);
+        ctx.stroke();
+        txt(ctx, "PARALLAX RESEARCH GROUP", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "TECHNOLOGY DESK · DAILY BRIEF", w * 0.06, h - fs * 1.1, { size: fs * 0.84, color: C.blue, weight: 600 });
+        txt(ctx, api.mini ? "WHERE YOU STAND CHANGES THE VIEW" : "MOVE YOUR POINTER", w - w * 0.06, h - fs * 1.1, { size: fs * 0.8, color: C.dim, align: "right" });
+      },
+    };
+  },
+};
+
+DEMOS["clearshift"] = {
+  create(api) {
+    const st = { urgent: true };
+    if (api.ctrl) {
+      const c = document.createElement("label");
+      c.className = "ctl ctl-check";
+      c.innerHTML = '<input type="checkbox" checked aria-label="Flag handoff as needs attention" /><span>Flag as needs attention</span>';
+      c.querySelector("input").addEventListener("change", (e) => { st.urgent = e.target.checked; api.redraw(); });
+      const note = document.createElement("p");
+      note.className = "ctl-note";
+      note.textContent = "Sample content from the real app screenshot. In the live app, the Claude API writes the plain-English summary.";
+      api.ctrl.append(c, note);
+    }
+    return {
+      draw(ctx, w, h) {
+        screen(ctx, w, h);
+        const fs = Math.max(8, Math.min(12, w * 0.022));
+        const urgent = api.mini ? true : st.urgent;
+        const cx = w * 0.04, cy = h * 0.11, cw = w * 0.92, ch = h * 0.8;
+        ctx.fillStyle = "#f4f1e9";
+        rr(ctx, cx, cy, cw, ch, 6);
+        ctx.fill();
+        ctx.strokeStyle = "#c9142b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + 8, cy + 2);
+        ctx.lineTo(cx + cw - 8, cy + 2);
+        ctx.stroke();
+        const pad = cx + cw * 0.05;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#10131c";
+        ctx.font = "600 " + (fs * 0.92) + "px " + MONO;
+        ctx.fillText("CLEARSHIFT · SHIFT HANDOFF", pad, cy + ch * 0.15);
+        ctx.fillStyle = "#5b6070";
+        ctx.font = "500 " + (fs * 0.8) + "px " + MONO;
+        ctx.fillText("SARAH K. · SAT, JUN 14", pad, cy + ch * 0.27);
+        const badge = urgent ? "NEEDS ATTENTION" : "ROUTINE";
+        ctx.font = "600 " + (fs * 0.78) + "px " + MONO;
+        const bw = ctx.measureText(badge).width + 14;
+        ctx.fillStyle = urgent ? "#f9dfe1" : "#e6ecfb";
+        rr(ctx, cx + cw - cw * 0.05 - bw, cy + ch * 0.11, bw, fs * 1.9, 8);
+        ctx.fill();
+        ctx.fillStyle = urgent ? "#a81024" : "#1b47c8";
+        ctx.fillText(badge, cx + cw - cw * 0.05 - bw + 7, cy + ch * 0.11 + fs * 1.3);
+        const colGap = cw * 0.06, innerW = cw - cw * 0.1;
+        const twoCols = w >= 430;
+        const colW = twoCols ? (innerW - colGap) / 2 : innerW;
+        const blocks = [
+          { head: "WHAT HAPPENED", body: "Client in room 4 had a difficult episode around 2pm. De-escalated with support. Family was called and updated." },
+          { head: "OPEN ITEMS", body: "Follow-up call with family tomorrow. Incident form still needs to be completed." },
+        ];
+        let y = cy + ch * 0.42;
+        if (twoCols) {
+          blocks.forEach((b, i) => {
+            const bx = pad + i * (colW + colGap);
+            ctx.fillStyle = "#c9142b";
+            ctx.font = "600 " + (fs * 0.72) + "px " + MONO;
+            ctx.fillText(b.head, bx, y);
+            ctx.fillStyle = "#1c2130";
+            ctx.font = "400 " + fs + "px \"IBM Plex Sans\", sans-serif";
+            let yy = y + fs * 1.35;
+            for (const ln of wrapLines(ctx, b.body, colW).slice(0, 4)) { ctx.fillText(ln, bx, yy); yy += fs * 1.25; }
+          });
+        } else {
+          blocks.forEach((b) => {
+            if (y > cy + ch * 0.9) return;
+            ctx.fillStyle = "#c9142b";
+            ctx.font = "600 " + (fs * 0.72) + "px " + MONO;
+            ctx.fillText(b.head, pad, y);
+            y += fs * 1.25;
+            ctx.fillStyle = "#1c2130";
+            ctx.font = "400 " + fs + "px \"IBM Plex Sans\", sans-serif";
+            for (const ln of wrapLines(ctx, b.body, colW)) { if (y > cy + ch * 0.94) break; ctx.fillText(ln, pad, y); y += fs * 1.2; }
+            y += fs * 0.4;
+          });
+        }
+      },
+    };
+  },
+};
+
+DEMOS["sentinel"] = {
+  create(api) {
+    const st = { start: null };
+    if (api.ctrl) {
+      const wrap = document.createElement("div");
+      wrap.className = "ctl-btns";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-btn is-red";
+      btn.textContent = "Run /sentinel";
+      btn.addEventListener("click", () => { st.start = performance.now() / 1000; api.redraw(); });
+      wrap.appendChild(btn);
+      const note = document.createElement("p");
+      note.className = "ctl-note";
+      note.textContent = "Sketch of the knowledge-graph walk. Real agent: GitLab Orbit and the Duo Agent Platform; posts an impact brief in under a minute.";
+      api.ctrl.append(wrap, note);
+    }
+    const nodes = [
+      { name: "FILES", fx: 0.34, fy: 0.25 },
+      { name: "IMPORTS", fx: 0.66, fy: 0.27 },
+      { name: "DEFS", fx: 0.75, fy: 0.58 },
+      { name: "PIPELINES", fx: 0.5, fy: 0.73 },
+      { name: "VULNS", fx: 0.22, fy: 0.58 },
+    ];
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480;
+        let elapsed;
+        if (api.mini) elapsed = t % 5;
+        else if (st.start == null) elapsed = 99;
+        else elapsed = ((t - st.start) % 100 + 100) % 100;
+        const walk = 2.4;
+        const p = elapsed < walk ? elapsed / walk : 1;
+        txt(ctx, "/SENTINEL · KNOWLEDGE-GRAPH WALK", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        const cx = w * 0.5, cy = h * 0.5;
+        for (let i = 0; i < nodes.length; i++) {
+          const a = nodes[i], b = nodes[(i + 1) % nodes.length];
+          seg(ctx, a.fx * w, a.fy * h, b.fx * w, b.fy * h, "rgba(143,176,255,.22)", 1.2);
+        }
+        ctx.fillStyle = "rgba(245,242,234,.08)";
+        rr(ctx, cx - w * 0.09, cy - h * 0.085, w * 0.18, h * 0.17, 4);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(245,242,234,.35)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        txt(ctx, "MR", cx, cy + fs * 0.35, { size: fs, color: C.white, weight: 600, align: "center" });
+        nodes.forEach((n, i) => {
+          const nx = n.fx * w, ny = n.fy * h;
+          const visited = p * nodes.length > i;
+          const activeNode = visited && p * nodes.length < i + 1.15;
+          seg(ctx, cx, cy, nx, ny, visited ? "rgba(143,176,255,.5)" : "rgba(143,176,255,.16)", visited ? 1.6 : 1);
+          ctx.fillStyle = visited ? (activeNode ? C.blue : "rgba(143,176,255,.28)") : "rgba(245,242,234,.08)";
+          ctx.beginPath();
+          ctx.arc(nx, ny, (activeNode ? 9 : 6.5) * u + 3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = visited ? C.blue : "rgba(245,242,234,.35)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+          txt(ctx, n.name, nx, ny + fs * 1.95, { size: fs * 0.76, color: visited ? C.white : C.dim, weight: 600, align: "center" });
+        });
+        if (p >= 1) {
+          ctx.fillStyle = "rgba(255,64,84,.14)";
+          rr(ctx, w * 0.26, h * 0.86, w * 0.48, fs * 2.2, 3);
+          ctx.fill();
+          txt(ctx, "IMPACT BRIEF POSTED · < 60 S", cx, h * 0.86 + fs * 1.5, { size: fs * 0.8, color: C.red, weight: 600, align: "center" });
+        } else {
+          txt(ctx, "WALKING " + Math.round(p * 100) + "% · 5 NODE TYPES", cx, h * 0.9, { size: fs * 0.8, color: C.dim, align: "center" });
+        }
+      },
+    };
+  },
+};
+
+DEMOS["clause-check"] = {
+  create(api) {
+    const st = { chars: 0, flash: -9 };
+    if (api.ctrl) {
+      const ta = document.createElement("textarea");
+      ta.className = "ctl-textarea";
+      ta.maxLength = 2000;
+      ta.placeholder = "Type or paste anything here. Nothing leaves this page.";
+      ta.setAttribute("aria-label", "Local text box: text stays in your browser");
+      ta.addEventListener("input", () => { st.chars = ta.value.length; api.redraw(); });
+      const wrap = document.createElement("div");
+      wrap.className = "ctl-btns";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "mini-btn is-red";
+      btn.textContent = "Simulate upload attempt";
+      btn.addEventListener("click", () => { st.flash = performance.now() / 1000; api.redraw(); });
+      wrap.appendChild(btn);
+      const note = document.createElement("p");
+      note.className = "ctl-note";
+      note.textContent = "This page has no backend. The real Clause Check uses a Content Security Policy that blocks network requests in the browser.";
+      api.ctrl.append(ta, wrap, note);
+    }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), pad = w * 0.06;
+        const flash = !api.mini && performance.now() / 1000 - st.flash < 2;
+        txt(ctx, "BROWSER ONLY · NETWORK OUT", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "0", w - pad, 8 + fs * 1.9, { size: fs * 1.8, color: C.blue, weight: 600, align: "right" });
+        txt(ctx, "REQUESTS", w - pad, 8 + fs * 2.8, { size: fs * 0.76, color: C.dim, align: "right" });
+        const bx = pad, by = h * 0.3, bw = w * 0.42, bh = h * 0.4;
+        ctx.fillStyle = "rgba(245,242,234,.06)";
+        rr(ctx, bx, by, bw, bh, 4);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(245,242,234,.3)";
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        txt(ctx, "BROWSER", bx + bw / 2, by + bh / 2 + fs * 0.35, { size: fs, color: C.white, weight: 600, align: "center" });
+        const chars = api.mini ? 120 + 90 * (1 + Math.sin(t * 1.6)) : st.chars;
+        const barW = bw * 0.8, fill = clamp(chars / 1000, 0, 1) * barW;
+        ctx.fillStyle = "rgba(245,242,234,.12)";
+        rr(ctx, bx + bw * 0.1, by + bh + fs * 1.2, barW, fs * 0.6, 2);
+        ctx.fill();
+        ctx.fillStyle = C.blue;
+        rr(ctx, bx + bw * 0.1, by + bh + fs * 1.2, Math.max(2, fill), fs * 0.6, 2);
+        ctx.fill();
+        txt(ctx, "LOCAL BUFFER " + Math.round(chars) + " CH", bx + bw * 0.1, by + bh + fs * 2.7, { size: fs * 0.74, color: C.dim });
+        const wx = w * 0.64, wy = h * 0.58, ww = w * 0.055, wh = h * 0.34;
+        ctx.fillStyle = flash ? C.red : "rgba(245,242,234,.25)";
+        rr(ctx, wx, wy - wh / 2, ww, wh, 2);
+        ctx.fill();
+        seg(ctx, bx + bw, h * 0.52, wx, h * 0.52, flash ? C.red : "rgba(143,176,255,.3)", 2);
+        if (flash) {
+          txt(ctx, "BLOCKED · CSP", w - pad, h * 0.52 + fs * 0.35, { size: fs, color: C.red, weight: 600, align: "right" });
+        } else {
+          const px = bx + bw + ((t * 0.22) % 1) * (wx - bx - bw);
+          ctx.fillStyle = C.red;
+          ctx.beginPath();
+          ctx.arc(px, h * 0.52, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          txt(ctx, "NO SERVER", w - pad, h * 0.52 + fs * 0.35, { size: fs * 0.84, color: C.dim, align: "right" });
+        }
+        txt(ctx, "31 PATTERNS · 0 DEPENDENCIES · 40 KB · CSP", pad, h - fs * 1.1, { size: fs * 0.8, color: C.white, weight: 500 });
+      },
+    };
+  },
+};
+
+DEMOS["heat-management-system"] = {
+  create(api) {
+    const st = { load: 60, inverted: false, temp: 35, fan: 54, hist: [], acc: 0 };
+    if (api.ctrl) {
+      const s = document.createElement("label");
+      s.className = "ctl";
+      s.innerHTML = '<span class="ctl-head">HEAT LOAD <b>60%</b></span><input type="range" min="20" max="100" step="5" value="60" aria-label="Heat load percent" />';
+      const inp = s.querySelector("input"), out = s.querySelector("b");
+      inp.addEventListener("input", () => { st.load = +inp.value; out.textContent = inp.value + "%"; api.redraw(); });
+      const c = document.createElement("label");
+      c.className = "ctl ctl-check";
+      c.innerHTML = '<input type="checkbox" aria-label="Inverted PWM logic, the bug" /><span>Inverted PWM logic (the bug)</span>';
+      c.querySelector("input").addEventListener("change", (e) => { st.inverted = e.target.checked; api.redraw(); });
+      api.ctrl.append(s, c);
+    }
+    const reset = () => { st.temp = 35; st.fan = 54; st.hist = []; st.acc = 0; };
+    const step = (dt, t) => {
+      if (api.mini && t % 12 < 0.06) reset();
+      st.acc += dt;
+      if (st.acc < 0.04) return;
+      const d = st.acc;
+      st.acc = 0;
+      const inv = api.mini ? Math.floor((t % 12) / 6) === 1 : st.inverted;
+      const load = api.mini ? 60 : st.load;
+      const heat = 1.0 + 0.035 * load;
+      const wanted = clamp((st.temp - 32) * 18, 0, 100);
+      const duty = inv ? 100 - wanted : wanted;
+      st.fan = duty;
+      st.temp = clamp(st.temp + d * (heat - 0.055 * duty), 20, 70);
+      st.hist.push(st.temp);
+      if (st.hist.length > 300) st.hist.shift();
+    };
+    return {
+      draw(ctx, w, h, t, dt) {
+        step(dt, t);
+        screen(ctx, w, h);
+        const fs = fz(w), u = w / 480, pad = w * 0.06;
+        const inv = api.mini ? Math.floor((t % 12) / 6) === 1 : st.inverted;
+        const x0 = pad, x1 = w * 0.6, top = h * 0.26, bot = h * 0.78;
+        const tMin = 30, tMax = 45;
+        const yOf = (v) => bot - ((v - tMin) / (tMax - tMin)) * (bot - top);
+        txt(ctx, "ARDUINO UNO · TMP36 · PMOS FAN DRIVER", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        ctx.fillStyle = "rgba(143,176,255,.12)";
+        ctx.fillRect(x0, yOf(37), x1 - x0, yOf(33) - yOf(37));
+        seg(ctx, x0, yOf(35), x1, yOf(35), "rgba(143,176,255,.55)", 1);
+        txt(ctx, "TARGET 35 °C ± 2", x0, yOf(37) - 5, { size: fs * 0.76, color: C.blue });
+        const n = st.hist.length, span = 300;
+        ctx.strokeStyle = C.red;
+        ctx.lineWidth = 2 + u * 0.5;
+        ctx.beginPath();
+        let broke = false;
+        for (let i = 0; i < n; i++) {
+          const x = x1 - ((n - 1 - i) / (span - 1)) * (x1 - x0);
+          const v = st.hist[i];
+          if (v > tMax) { broke = true; break; }
+          const y = yOf(v);
+          if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+        if (broke) txt(ctx, "OUT OF BAND", x1, yOf(tMax) - 5, { size: fs * 0.8, color: C.red, weight: 600, align: "right" });
+        // right panel
+        const rx = w * 0.68;
+        txt(ctx, st.temp.toFixed(1) + " °C", rx, h * 0.36, { size: fs * 1.9, color: Math.abs(st.temp - 35) > 2 ? C.red : C.white, weight: 600 });
+        txt(ctx, "FAN " + Math.round(st.fan) + "%", rx, h * 0.47, { size: fs, color: C.blue, weight: 600 });
+        const fx = rx + fs * 2.2, fy = h * 0.64, fr = Math.min(w, h) * 0.09;
+        ctx.strokeStyle = "rgba(245,242,234,.35)";
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+        ctx.stroke();
+        const rot = t * (0.4 + (st.fan / 100) * 14);
+        for (let b = 0; b < 4; b++) {
+          const a = rot + (b * Math.PI) / 2;
+          ctx.strokeStyle = st.fan > 5 ? C.white : "rgba(245,242,234,.25)";
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy);
+          ctx.lineTo(fx + Math.cos(a) * fr * 0.82, fy + Math.sin(a) * fr * 0.82);
+          ctx.stroke();
+        }
+        // LED strip
+        for (let i = 0; i < 8; i++) {
+          const ok = Math.abs(st.temp - 35) <= 2;
+          ctx.fillStyle = ok ? (i % 2 ? C.blue : "#5f80d8") : C.red;
+          ctx.beginPath();
+          ctx.arc(rx + i * (fs * 1.9), h * 0.8, fs * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        txt(ctx, "MTE301 · BUG: INVERTED PWM LOGIC FROM PMOS DRIVER", pad, h - fs * 1.1, { size: fs * 0.74, color: C.dim });
+        txt(ctx, inv ? "INVERTED" : "PWM OK", w - pad, h - fs * 1.1, { size: fs * 0.8, color: inv ? C.red : C.blue, weight: 600, align: "right" });
+      },
+    };
+  },
+};
+
+DEMOS["smart-parking-assistant"] = {
+  create(api) {
+    const st = { dist: 60 };
+    if (api.ctrl) {
+      const d = document.createElement("label");
+      d.className = "ctl";
+      d.innerHTML = '<span class="ctl-head">DISTANCE <b>60 cm</b></span><input type="range" min="5" max="100" step="1" value="60" aria-label="Distance to obstacle in centimetres" />';
+      const inp = d.querySelector("input"), out = d.querySelector("b");
+      inp.addEventListener("input", () => { st.dist = +inp.value; out.textContent = inp.value + " cm"; api.redraw(); });
+      api.ctrl.appendChild(d);
+    }
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), pad = w * 0.06;
+        const dist = api.mini ? clamp(52 + 44 * Math.sin(t * 0.8), 5, 100) : st.dist;
+        txt(ctx, "ULTRASONIC · 5–100 CM", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, Math.round(dist) + " cm", w - pad, 8 + fs * 1.4, { size: fs * 1.3, color: dist < 25 ? C.red : C.white, weight: 600, align: "right" });
+        const period = 0.12 + (dist / 100) * 0.9;
+        const ph = (t % period) / period;
+        if (ph < 0.35) txt(ctx, "● BEEP", w - pad, 8 + fs * 2.7, { size: fs * 0.8, color: C.red, weight: 600, align: "right" });
+        const yCar = h * 0.53;
+        const wallX = w - pad - w * 0.07;
+        ctx.fillStyle = "rgba(245,242,234,.1)";
+        rr(ctx, pad, yCar - h * 0.15, w * 0.2, h * 0.3, 6);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(245,242,234,.4)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        txt(ctx, "CAR", pad + w * 0.1, yCar + fs * 0.35, { size: fs * 0.78, color: C.dim, align: "center" });
+        ctx.fillStyle = "rgba(255,64,84,.38)";
+        rr(ctx, wallX, h * 0.25, w * 0.035, h * 0.55, 2);
+        ctx.fill();
+        const sensorX = pad + w * 0.2;
+        const reach = (dist / 100) * (wallX - sensorX - 10);
+        for (let i = 1; i <= 4; i++) {
+          const r = (i / 4) * reach;
+          ctx.strokeStyle = "rgba(143,176,255," + (0.55 - i * 0.1).toFixed(2) + ")";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(sensorX, yCar, r, -0.5, 0.5);
+          ctx.stroke();
+        }
+        const segs = 6, bw = (w - pad * 2 - (segs - 1) * 8) / segs, by = h * 0.8, bh = h * 0.055;
+        const level = dist <= 12 ? 6 : dist < 25 ? 5 : dist < 40 ? 4 : dist < 55 ? 3 : dist < 75 ? 2 : 1;
+        for (let i = 0; i < segs; i++) {
+          const on = i < level;
+          ctx.fillStyle = on ? (i >= 4 ? C.red : i >= 2 ? C.blue : C.white) : "rgba(245,242,234,.1)";
+          rr(ctx, pad + i * (bw + 8), by, bw, bh, 2);
+          ctx.fill();
+        }
+        txt(ctx, "95% ACCURACY · LOOP < 50 MS · 65 → 88% RELIABILITY", pad, h - fs * 1.1, { size: fs * 0.76, color: C.dim });
+      },
+    };
+  },
+};
+/* ── demo mount ────────────────────────────────────────────────── */
+function mountDemo(slug, canvas, ctrlHost, mini) {
+  const def = DEMOS[slug];
+  if (!def || !canvas) return null;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  let w = 1, h = 1, inst = null;
+  const resize = () => {
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, mini ? 1.5 : 2);
+    w = Math.round(r.width);
+    h = Math.round(r.height);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (REDUCED && inst) inst.draw(ctx, w, h, performance.now() / 1000, 0.04);
   };
-  markLetter("w", "is-broken");
-  markLetter("h", "is-gap");
-
-  // The veil may already be gone (reduced motion, or the fallback timer).
-  if (document.body.classList.contains("is-entered")) {
-    heroReveals.forEach((r) => r.start());
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+  resize();
+  const api = {
+    mini,
+    el: canvas,
+    ctrl: mini ? null : ctrlHost,
+    redraw() { if (inst) inst.draw(ctx, w, h, performance.now() / 1000, 0.04); },
+  };
+  inst = def.create(api);
+  let raf = 0, io = null, visible = true, last = performance.now();
+  if ("IntersectionObserver" in window) {
+    io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { rootMargin: "100px 0px" });
+    io.observe(canvas);
   }
-
-  /* hero recede under the work block */
-  const heroInner = $("#heroInner");
-  const heroShade = $("#heroShade");
-  const hero = $("#hero");
-  const fieldCanvas = $("#field");
-
-  addTrigger($("#work"), "top_bottom", "top_top", (p) => {
-    if (heroInner) {
-      heroInner.style.transform = `translate3d(0, ${-p * 5}vh, 0) scale(${1 - 0.07 * p})`;
-      heroInner.style.visibility = p > 0.995 ? "hidden" : "visible";
-    }
-    if (heroShade) heroShade.style.opacity = (0.62 * p).toFixed(3);
-    if (fieldCanvas) {
-      fieldCanvas.style.transform = `translate3d(0, ${p * 8}vh, 0)`;
-      fieldCanvas.style.opacity = (1 - p).toFixed(3);
-    }
-    fieldPaused = p > 0.985;
-  });
-
-  /* the work deck — pinned, scroll-dealt, draggable */
-  const pin = $(".work-pin");
-  const deck = $("#deck");
-  const cards = $$(".deck-card");
-  const deckIndexEl = $("#deckIndex");
-  const deckDots = $$(".deck-dots button");
-  const LAST = Math.max(1, cards.length - 1);
-  let deckStep = 420;
-  let deckW = 460;
-  let deckTarget = 0;
-  let deckPos = 0;
-  let frontIndex = -1;
-  let tracking = false;
-  let tiltX = 0;
-  let tiltY = 0;
-  let tiltTX = 0;
-  let tiltTY = 0;
-  let sheenX = 50;
-  let sheenY = 0;
-  let suppressClick = false;
-  const cardState = new Array(cards.length).fill("");
-  const dims = cards.map((card) => {
-    const dim = document.createElement("span");
-    dim.className = "card-dim";
-    dim.setAttribute("aria-hidden", "true");
-    card.appendChild(dim);
-    // Cards with no screenshot get a schematic band so the deck stays even.
-    if (!card.querySelector(".card-shot")) {
-      const art = document.createElement("div");
-      art.className = "card-art";
-      art.setAttribute("aria-hidden", "true");
-      card.querySelector(".card-name")?.insertAdjacentElement("afterend", art);
-    }
-    return dim;
-  });
-
-  // card numbers follow the deck order, so a new lead card renumbers the rest
-  cards.forEach((card, i) => {
-    const label = String(i + 1).padStart(2, "0");
-    $$(".card-corner b", card).forEach((b) => { b.textContent = label; });
-    const ghost = $(".card-ghost", card);
-    if (ghost) ghost.textContent = label;
-    card.tabIndex = 0;
-  });
-
-  function measureDeck() {
-    if (!pin) return;
-    deckW = deck ? deck.offsetWidth : 460;
-    if (MOBILE_TRACK.matches) {
-      pin.style.height = "";
-      return;
-    }
-    deckStep = Math.max(300, Math.min(640, window.innerHeight * 0.58));
-    pin.style.height = `${Math.round(window.innerHeight + LAST * deckStep)}px`;
+  if (REDUCED) {
+    for (let i = 0; i < 420; i++) inst.draw(ctx, w, h, i * 0.05, 0.05);
+    inst.draw(ctx, w, h, 21, 0.016);
+  } else {
+    const frame = (now) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
+      if (!visible || document.hidden) return;
+      if (mini && storyOpen) return;
+      inst.draw(ctx, w, h, now / 1000, dt);
+    };
+    raf = requestAnimationFrame(frame);
   }
-
-  measureDeck();
-  window.addEventListener("resize", measureDeck);
-  if (document.fonts) document.fonts.ready.then(measureDeck);
-
-  addTrigger(pin, "top_top", "bottom_bottom", (p) => {
-    if (!MOBILE_TRACK.matches) deckTarget = clamp01(p) * LAST;
-  });
-
-  if (deck && FINE) {
-    deck.addEventListener("pointermove", (e) => {
-      const r = deck.getBoundingClientRect();
-      tiltTX = (e.clientX - r.left) / r.width - 0.5;
-      tiltTY = (e.clientY - r.top) / r.height - 0.5;
-      sheenX = (tiltTX + 0.5) * 100;
-      sheenY = (tiltTY + 0.5) * 100;
-    }, { passive: true });
-    deck.addEventListener("pointerleave", () => {
-      tiltTX = 0;
-      tiltTY = 0;
-    });
-
-    /* drag the top card sideways: the deck deals and the pin follows */
-    let drag = null;
-
-    // Drag tracking stays on window instead of using pointer capture, because
-    // capture retargets the click to the deck and the cards never open.
-    function onDragMove(e) {
-      if (!drag) return;
-      drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
-      const travel = Math.max(1, pin.offsetHeight - window.innerHeight);
-      const base = pin.getBoundingClientRect().top + window.scrollY;
-      const y = drag.y - ((e.clientX - drag.x) / Math.max(260, deckW)) * travel;
-      const clamped = Math.min(base + travel, Math.max(base, y));
-      if (lenis) lenis.scrollTo(clamped, { immediate: true });
-      else window.scrollTo(0, clamped);
-    }
-
-    function endDrag() {
-      window.removeEventListener("pointermove", onDragMove);
-      window.removeEventListener("pointerup", endDrag);
-      window.removeEventListener("pointercancel", endDrag);
-      // A drag that deals the deck should not also open the card it ended on.
-      suppressClick = !!drag && drag.moved > 8;
-      drag = null;
-      deck.classList.remove("is-dragging");
-    }
-
-    deck.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || MOBILE_TRACK.matches) return;
-      drag = { x: e.clientX, y: window.scrollY, moved: 0 };
-      deck.classList.add("is-dragging");
-      window.addEventListener("pointermove", onDragMove, { passive: true });
-      window.addEventListener("pointerup", endDrag, { once: true });
-      window.addEventListener("pointercancel", endDrag, { once: true });
-    });
-  }
-
-  function scrollToCard(i) {
-    if (!pin) return;
-    const idx = Math.max(0, Math.min(LAST, i));
-    const travel = Math.max(1, pin.offsetHeight - window.innerHeight);
-    const base = pin.getBoundingClientRect().top + window.scrollY;
-    const top = base + (idx / LAST) * travel;
-    if (lenis) lenis.scrollTo(top, { duration: 1.05, easing: (t) => 1 - Math.pow(1 - t, 3) });
-    else window.scrollTo({ top, behavior: REDUCED ? "auto" : "smooth" });
-  }
-
-  $("#deckNext")?.addEventListener("click", () => scrollToCard(Math.round(deckPos) + 1));
-  $("#deckPrev")?.addEventListener("click", () => scrollToCard(Math.round(deckPos) - 1));
-  deckDots.forEach((dot, i) => dot.addEventListener("click", () => scrollToCard(i)));
-
-  // The glide lives here, not in the trigger: a trigger only fires when the
-  // scroll progress moves, so easing inside it would stop short of the target.
-  subscribe(() => {
-    if (!pin || !cards.length || MOBILE_TRACK.matches) return;
-    deckPos = REDUCED ? deckTarget : lerp(deckPos, deckTarget, 0.15);
-    if (Math.abs(deckTarget - deckPos) < 0.0015) deckPos = deckTarget;
-    tiltX = lerp(tiltX, tiltTX, 0.09);
-    tiltY = lerp(tiltY, tiltTY, 0.09);
-
-    // The top card is always the one at floor(deckPos): it slides away as the
-    // fraction grows, so the deck rests perfectly square between cards.
-    const idx = Math.min(LAST, Math.floor(deckPos + 0.0001));
-    const frac = Math.max(0, Math.min(1, deckPos - idx));
-    const near = 1 - Math.min(1, Math.abs(frac - 0.5) * 1.4);
-
-    for (let i = 0; i < cards.length; i += 1) {
-      const card = cards[i];
-      const rel = i - idx;
-      let x = 0;
-      let y = 0;
-      let rot = 0;
-      let scale = 1;
-      let op = 1;
-      let z = 100;
-      let dim = 0;
-      let hidden = rel < 0;
-
-      if (rel === 0) {
-        // picked up and carried off the top of the deck
-        x = frac * deckW * 1.55;
-        y = -frac * 34;
-        rot = frac * 10;
-        scale = 1 + frac * 0.035;
-        op = frac < 0.38 ? 1 : Math.max(0, 1 - (frac - 0.38) / 0.46);
-        z = 120 + Math.round(frac * 10);
-      } else if (rel > 0) {
-        const b = rel - 1;
-        x = b * 3;
-        y = b * 18;
-        rot = (i % 2 ? 1 : -1) * b * 1.4;
-        scale = 1 - b * 0.034;
-        z = 100 - rel * 8;
-        dim = Math.min(0.8, b * 0.28);
-        hidden = rel > 5;
-      }
-
-      let transform =
-        `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) ` +
-        `rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-      if (rel === 0 && near > 0.02) {
-        transform += ` rotateX(${(-tiltY * 7 * near).toFixed(2)}deg) rotateY(${(tiltX * 9 * near).toFixed(2)}deg)`;
-      }
-
-      const state = `${transform}|${op.toFixed(3)}|${z}|${hidden ? 1 : 0}|${dim.toFixed(2)}`;
-      if (cardState[i] !== state) {
-        cardState[i] = state;
-        card.style.transform = transform;
-        card.style.opacity = op.toFixed(3);
-        card.style.zIndex = String(z);
-        card.style.visibility = hidden ? "hidden" : "visible";
-        if (dims[i]) dims[i].style.opacity = dim.toFixed(2);
-      }
-      if (rel === 0 && near > 0.2) {
-        card.style.setProperty("--mx", `${sheenX.toFixed(1)}%`);
-        card.style.setProperty("--my", `${sheenY.toFixed(1)}%`);
-      }
-    }
-
-    // The counter follows the card that is centred, which flips halfway
-    // through a deal rather than at its end.
-    const shown = Math.min(LAST, Math.round(deckPos));
-    if (shown !== frontIndex) {
-      frontIndex = shown;
-      cards.forEach((card, i) => card.classList.toggle("is-front", i === shown));
-      const label = String(shown + 1).padStart(2, "0");
-      if (deckIndexEl && deckIndexEl.textContent !== label) deckIndexEl.textContent = label;
-      deckDots.forEach((dot, i) => dot.classList.toggle("is-on", i === shown));
-    }
-
-    // The cards run full-bleed past the fixed furniture while the deck is pinned.
-    const box = pin.getBoundingClientRect();
-    const nowTracking = box.top < window.innerHeight * 0.52 && box.bottom > window.innerHeight * 0.12;
-    if (nowTracking !== tracking) {
-      tracking = nowTracking;
-      document.body.classList.toggle("is-tracking", nowTracking);
-    }
-  }, 0);
-
-  /* ── project detail overlay: a card opens into its own page ───── */
-  const PROJECTS = {
-    "BLDC Drive": {
-      kicker: "motor control / c11 / field oriented control",
-      intro: "A 20 kHz field oriented drive that stops itself so hard that stopping is a second fault.",
-      body: [
-        "The firmware talks to the hardware through one header, hal.h, and a simulator implements that same header over a plant model. The loop the tests exercise on the laptop is the loop that will be flashed.",
-        "Dead time is not a rounding error: at 500 ns and 20 kHz it costs 0.0271 A rms of simulated current error at 2 A, and compensation takes that to 0.0049 A rms. Protection latches across five conditions, and a clear is refused while the condition is still raised.",
-        "The fault stop is a brake in the model: outputs off shorts the phases, a shaft turning at 1000 rpm drives 7.17 A through them, and a second fault latches. Coast, a brake resistor or a controlled ramp down is a decision written down for the board. Every period leaves a 24 byte record, so a trip can be replayed to say exactly when it came.",
-      ],
-      facts: [["current loop", "20 kHz"], ["tests", "44 entries"], ["firmware", "6,732 B"], ["release", "v1.0.0-software"]],
-      stack: ["C11", "field oriented control", "space vector modulation", "dead-time compensation", "latched protection", "CMake"],
-      links: [["view on github", "https://github.com/dwijjoshi14/bldc-drive"]],
-    },
-    "PLC/CAN Motor Rig": {
-      kicker: "plc / can bus / test automation",
-      intro: "A motor rig whose message contract is a DBC file, not a paragraph of prose.",
-      body: [
-        "A PLC program, a drive node and an I/O node with a latching emergency stop talk over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file that the code, the tests and any analyser all read.",
-        "76 tests and 26 acceptance checks run against the simulator, and the same acceptance procedure is what will run on the bench. The live demo replays simulator frames at 2,000 rpm and says so on its face.",
-        "The stop button latches: releasing it does not restart the motor. A CAN frame is not a safety device, so the real build has to break drive enable in hardware — that limit is written in the repo, not discovered later.",
-      ],
-      facts: [["bus", "CAN 2.0A"], ["rate", "250 kbit/s"], ["tests", "76"], ["acceptance", "26 checks"]],
-      stack: ["CAN 2.0A", "DBC", "IEC 61131-3 structured text", "watchdogs", "acceptance testing", "Python"],
-      links: [["open the replay", "https://dwijjoshi14.github.io/plc-can-motor-rig/", true], ["view on github", "https://github.com/dwijjoshi14/plc-can-motor-rig"]],
-    },
-    "FPGA UART/SPI Bridge": {
-      kicker: "fpga / verilog / ice40",
-      intro: "Two serial buses, one register bank, one source of truth.",
-      body: [
-        "A UART and an SPI slave both read and write the same four registers, so a host on either bus sees the same state. That is the peripheral pattern behind sensor bridges, debug ports and bus converters.",
-        "Written in Verilog-2001 and verified with Icarus Verilog: 4 suites, 438 self-checking checks, directed and randomized traffic on both buses and across them.",
-        "Synthesised and placed and routed with Yosys and nextpnr for iCE40 UP5K: 300 of 5,280 LUT4, 9 of 39 IO pins, 59.82 MHz reported maximum against a 12 MHz constraint.",
-      ],
-      facts: [["checks", "438"], ["logic", "300 LUT4"], ["clock", "59.82 MHz max"], ["target", "iCE40 UP5K"]],
-      stack: ["Verilog-2001", "UART", "SPI", "Icarus Verilog", "Yosys", "nextpnr"],
-      links: [["view on github", "https://github.com/dwijjoshi14/fpga-uart-spi"]],
-    },
-    "Haptic Joint — CAD, FEA and GD&T": {
-      kicker: "mechanical design / freecad / fea / gd&t",
-      intro: "My joint holds its tightest gap by exactly nothing.",
-      body: [
-        "Five machined parts for a one degree of freedom haptic joint, built by script headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle.",
-        "The tightest clearance, shaft in bracket foot hole, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm. The angle budget does not hold as drawn, and the report says so.",
-        "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz clear of the loop and the anti-resonance keep-out, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
-      ],
-      facts: [["gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 x A3"]],
-      stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack-up", "STEP", "Python"],
-      links: [["view on github", "https://github.com/dwijjoshi14/joint-cad-fea"]],
-    },
-    "Tandem Control Model": {
-      kicker: "control modelling / xcos / python",
-      intro: "The same joint, modelled a second way, with no MATLAB licence.",
-      body: [
-        "A block diagram control model of the TANDEM-SIM haptic joint built with free tools. The reference plant is checked open loop against the twin's own plant, then written a second time in the rotor frame.",
-        "A position, velocity and current cascade runs over it with the twin's own sample to actuation delay, back EMF and cross coupling feed forward. The Xcos diagram is built from code on both gain sets and agrees with the matching Python run to 1.0e-05 rad of position.",
-        "CI regenerates the figure and fails if the committed file has drifted. 68 tests.",
-      ],
-      facts: [["tests", "68"], ["agreement", "1.0e-05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
-      stack: ["Python", "Xcos", "cascade control", "feedforward", "plant modelling"],
-      links: [["view on github", "https://github.com/dwijjoshi14/tandem-control-model"]],
-    },
-    "Predictive Maintenance ML": {
-      kicker: "machine learning / python / fastapi",
-      intro: "The interesting part is not the classifier. It is everything around it.",
-      body: [
-        "A pipeline that reads process telemetry and raises an alarm before a machine tool fails. The split respects time, the physics features make the model cheap, and the alarm threshold comes from a maintenance cost model rather than a default of 0.5.",
-        "On the held-out test block of a synthetic dataset, average precision is 0.773 against a 0.020 base rate, with ROC AUC 0.952. The chosen threshold trades precision for recall on purpose, and the cost model says why.",
-        "46 tests, CI retrains the model on every push, and the same model is served by a FastAPI endpoint with a page you can use in a browser.",
-      ],
-      facts: [["avg precision", "0.773"], ["ROC AUC", "0.952"], ["tests", "46"], ["dataset", "synthetic"]],
-      stack: ["Python", "scikit-learn", "FastAPI", "physics features", "cost-based threshold", "Vercel"],
-      links: [["open the demo", "https://predictive-maintenance-ml-black.vercel.app", true], ["view on github", "https://github.com/dwijjoshi14/predictive-maintenance-ml"]],
-    },
-    "RTOS Task Scheduler": {
-      kicker: "embedded systems / c11 / freertos",
-      intro: "A temperature controller on three FreeRTOS tasks, built so it cannot quietly trust a sensor that has failed.",
-      body: [
-        "The earlier version of this ran three tasks on a scripted waveform, which meant nothing could really go wrong. This one samples a first order thermal model that heats up from a workload and cools from the fan the controller commands, so overshoot, saturation and recovery all happen for real.",
-        "ControlTask runs a hysteresis state machine with a 2 C guard band. It escalates the moment a reading crosses a threshold and steps down one state at a time, only after the temperature falls a full band below the line that caused the step. Health checks read the raw signal before the EMA, because a stuck sensor looks perfectly smooth once you filter it.",
-        "The same sources build for an STM32 later. For now they run on Linux through a POSIX port of the FreeRTOS API. CI runs 77 cases and 494 checks under ASan, UBSan and TSan, plus the GCC static analyzer over the whole program.",
-      ],
-      facts: [["tasks", "3"], ["sample period", "200 ms"], ["checks", "494"], ["peak", "80.8 C"]],
-      stack: ["C11", "FreeRTOS", "POSIX threads", "queues and semaphores", "hysteresis control", "EMA filter", "sanitizers", "GitHub Actions"],
-      links: [["view on github", "https://github.com/dwijjoshi14/rtos-task-scheduler"]],
-    },
-    "DC Circuit Analyzer": {
-      kicker: "tools / c++17",
-      intro: "A solver for DC networks that checks its own answers instead of printing confident nonsense.",
-      body: [
-        "It started as a way to stop doing voltage dividers by hand in physics lab, and the first version only handled series and parallel strings. This one parses a netlist and solves arbitrary resistor networks with modified nodal analysis and Gaussian elimination, so a bridge or a ladder is a few lines of text.",
-        "Every run ends with two checks: the worst KCL residual at each node, and a comparison of what the sources deliver against what the resistors dissipate. If the answer is wrong, the tool says so, and a bad netlist comes back with a line number. Values accept engineering notation, so 4k7 and 220 ohms both parse.",
-        "153 checks cover the parsers, both circuit types, the solver on a divider, a parallel pair and an unbalanced bridge, plus the failure modes: a floating section, conflicting sources and a singular matrix. The build treats warnings as errors and CI runs on Ubuntu and macOS.",
-      ],
-      facts: [["language", "C++17"], ["solver", "nodal analysis"], ["checks", "153"], ["KCL residual", "3.9e-18 A"]],
-      stack: ["C++17", "modified nodal analysis", "Gaussian elimination", "netlist parser", "Make", "GitHub Actions"],
-      links: [["view on github", "https://github.com/dwijjoshi14/dc-circuit-analyzer"]],
-    },
-    "Parallax Research": {
-      kicker: "founder / research publication",
-      intro: "A research group I co founded, publishing a morning brief across markets, technology and company fundamentals.",
-      body: [
-        "Parallax is built on a simple idea: the same facts look different depending on where you stand. We publish a daily brief that tries to be useful to someone making a decision, not someone scrolling past a headline.",
-        "I run the technology desk. That means AI infrastructure, hardware supply chains and the engineering constraints that decide what actually ships, written for people who want the mechanism. I also keep the site and the archive addressable, so a brief stays readable months after the morning it went out.",
-      ],
-      facts: [["role", "co founder"], ["desk", "technology"], ["cadence", "daily brief"], ["since", "2026"]],
-      stack: ["research", "AI infrastructure", "hardware supply chains", "publishing", "writing"],
-      links: [["read the brief", "https://www.parallaxresearchgroup.ca", true]],
-    },
-    "IMU-Based Robotic Arm": {
-      kicker: "robotics / stm32 / in progress",
-      intro: "A servo arm that follows your hand, built on an STM32 with a filter that keeps the angle honest.",
-      body: [
-        "The MPU-6050 gives you an accelerometer that is noisy and a gyroscope that drifts. A complementary filter fuses the two over I2C, which is enough for a stable angle at under 10 ms without dragging a Kalman filter onto the chip.",
-        "Three FreeRTOS tasks split the work: read the sensor, compute the angle, drive the servos over PWM. The control logic runs under a POSIX simulation layer first, so I can test the behaviour without the arm sitting on the bench.",
-        "Still in progress. The next step is the hardware build and tuning the filter against real motion instead of simulated data.",
-      ],
-      facts: [["axes", "3"], ["sensor", "MPU-6050"], ["latency", "under 10 ms"], ["board", "STM32F103"]],
-      stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "complementary filter"],
-      links: [["view on github", "https://github.com/dwijjoshi14/imu-robotic-arm"]],
-    },
-    "ClearShift": {
-      kicker: "hackathon / full stack / shipped",
-      intro: "A shift handoff tool for clinical care teams, built and shipped live inside a hackathon window.",
-      body: [
-        "Handoff at shift change is where clinical information quietly disappears. ClearShift turns it into a structured form: what happened, what is still open, and how urgent it is. The incoming worker gets a plain English summary instead of a wall of notes.",
-        "Built with Next.js, TypeScript and Supabase, with the Claude API writing the summary. It went from an empty repo to a live Vercel deployment inside the Mind the Product World Product Day competition window, which was mostly a lesson in deciding what not to build.",
-      ],
-      facts: [["event", "World Product Day"], ["ship time", "one weekend"], ["database", "Supabase"], ["status", "live"], ["summary", "Claude API"]],
-      stack: ["Next.js", "TypeScript", "Supabase", "Claude API", "Vercel"],
-      links: [["live demo", "https://project-ak4dq.vercel.app/", true], ["view on github", "https://github.com/dwijjoshi14/ClearShift"]],
-    },
-    "Sentinel": {
-      kicker: "hackathon / gitlab / agents",
-      intro: "A GitLab agent that answers the question every reviewer actually has: what else does this merge request touch?",
-      body: [
-        "Type /sentinel in the merge request sidebar and it walks GitLab Orbit's knowledge graph across five node types, including files, imports, definitions, pipelines, vulnerabilities and contributors. Then it posts a structured impact brief back to the request in under a minute.",
-        "Built on the Duo Agent Platform for the GitLab Transcend hackathon, with YAML for the agent and Python for the graph traversal. The interesting part was deciding what a blast radius even means for a repository, and which edges are worth following before the brief stops being useful.",
-      ],
-      facts: [["command", "/sentinel"], ["node types", "5"], ["response", "under 60 s"], ["event", "GitLab Transcend"]],
-      stack: ["GitLab Orbit", "Duo Agent Platform", "YAML", "Python", "GitLab CI/CD"],
-      links: [["open on gitlab", "https://gitlab.com/dwijjoshi14/sentinel-orbit-agent", true], ["view on github", "https://github.com/dwijjoshi14/sentinel-orbit-agent"]],
-    },
-    "Clause Check": {
-      kicker: "solo project / javascript / security",
-      intro: "A contract reader for freelancers that has no server to lose the contract in.",
-      body: [
-        "Freelancers get sent contracts they have no way to judge. Searching whether net 60 is normal returns law firm marketing and paid review services, nothing that tells you if the clause in front of you is ordinary or the kind that ends badly.",
-        "The rules came from real complaints in r/freelance and r/Upwork, plus a well known writer's list of clauses he refuses to sign. Thirty one patterns across three severities, each quoting the exact sentence, saying why it matters and offering wording to send back to the client.",
-        "Client contracts are confidential, so there is no backend at all: one static page, all logic in the browser, no accounts, no database, no AI API, no analytics, and a Content Security Policy that stops the page making network requests. The privacy claim is enforced by the browser instead of promised in a document, and you can watch it in dev tools.",
-        "Half the work was the trust layer: privacy policy, terms with liability capped at zero, a plain security page, security.txt, and two Node scripts. One runs 31 rule cases plus nine clean sentences at zero false positives; the other audits every shipped file for network calls, storage, dead links and placeholders.",
-      ],
-      facts: [["patterns", "31"], ["dependencies", "0"], ["network calls", "0"], ["page", "40 KB"]],
-      stack: ["JavaScript", "HTML + CSS", "Content Security Policy", "regex and pattern matching", "Node test harnesses", "GitHub Pages"],
-      links: [["open the tool", "https://dwijjoshi14.github.io/clause-check/", true], ["view on github", "https://github.com/dwijjoshi14/clause-check"]],
-    },
-    "Heat Management System": {
-      kicker: "coursework / mte301 / arduino",
-      intro: "A closed loop thermal controller on an Arduino Uno, built for MTE301.",
-      body: [
-        "A TMP36 reads temperature through the ADC, the code decides a fan duty, and a PMOS high side driver switches the fan with PWM. A 16x2 LCD shows the numbers and an 80 LED NeoPixel strip shows the state from across the room.",
-        "The bug worth remembering was inverted PWM logic from the PMOS driver, where a higher duty meant less cooling. I caught it in Tinkercad before it ever reached hardware, which is the whole reason the simulation came first. That one still comes up when I explain why I test in layers.",
-      ],
-      facts: [["course", "MTE301"], ["sensor", "TMP36"], ["output", "PWM fan"], ["display", "LCD + NeoPixel"]],
-      stack: ["C++", "Arduino", "TMP36", "PWM", "PMOS", "NeoPixel", "LCD"],
-      links: [["view on github", "https://github.com/dwijjoshi14/heat-management-system"]],
-    },
-    "Smart Parking Assistant": {
-      kicker: "capstone / 2024 / arduino",
-      intro: "My first capstone, and the project where testing stopped being a checkbox for me.",
-      body: [
-        "An ultrasonic sensor measures distance and the feedback gets faster as you close in. It held 95% detection accuracy from 5 to 100 cm with a feedback loop under 50 ms.",
-        "The first version was unreliable at the edges of its range. I ran more than ten edge case scenarios, rewrote the timing, and took reliability from 65 to 88%. That gap is the reason I now write the failure cases before I trust a number.",
-      ],
-      facts: [["range", "5 to 100 cm"], ["accuracy", "95%"], ["loop", "under 50 ms"], ["reliability", "65 to 88%"]],
-      stack: ["C++", "Arduino", "ultrasonic", "PWM", "testing"],
-      links: [],
-      note: "documented on request",
+  return {
+    destroy() {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      if (io) io.disconnect();
     },
   };
+}
 
-  const projModal = $("#projModal");
-  const projPanel = projModal ? $(".proj-panel", projModal) : null;
-  const projScroll = $("#projScroll");
-  let projReturnFocus = null;
+/* ── project grid + filters ────────────────────────────────────── */
+let activeFilter = "all";
 
-  // Every card gets a real way in, so the deck is not just a display.
-  cards.forEach((card) => {
-    const name = $(".card-name", card)?.textContent.trim();
-    const links = $(".card-links", card);
-    if (!name || !PROJECTS[name] || !links) return;
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "card-link card-open";
-    btn.dataset.open = name;
-    btn.textContent = "the full story";
-    links.prepend(btn);
-    card.setAttribute("aria-haspopup", "dialog");
+function cardHTML(p, i) {
+  const catLabel = p.cats.map((c) => CATS[c].label).slice(0, 3).join(" · ");
+  const fact = p.facts[0] ? p.facts[0][0] + ": " + p.facts[0][1] : "";
+  return (
+    '<a class="card reveal" href="#/work/' + p.slug + '" data-slug="' + p.slug + '" data-cats="' + p.cats.join(" ") + '" style="--d:' + ((i % 3) * 70) + 'ms" aria-label="' + esc(p.title) + '. Open the full story and live demo.">' +
+      '<div class="card-top mono"><span class="card-idx">' + pad2(i + 1) + " / " + PROJECTS.length + '</span><span>' + esc(catLabel) + "</span></div>" +
+      '<div class="card-canvas"><canvas data-mini="' + p.slug + '" aria-hidden="true"></canvas>' + (p.status ? '<span class="card-flag mono">' + esc(p.status) + "</span>" : "") + "</div>" +
+      '<h3 class="card-title">' + esc(p.title) + "</h3>" +
+      '<p class="card-sub">' + esc(p.subtitle) + "</p>" +
+      '<p class="card-tagline">' + esc(p.short) + "</p>" +
+      '<div class="card-foot"><span class="card-fact">' + esc(fact) + '</span><span class="card-open">open story <i aria-hidden="true">→</i></span></div>' +
+    "</a>"
+  );
+}
+
+function renderProjects() {
+  const grid = $("#projectGrid");
+  if (!grid) return;
+  grid.innerHTML = PROJECTS.map(cardHTML).join("");
+  $$("canvas[data-mini]", grid).forEach((c) => mountDemo(c.dataset.mini, c, null, true));
+  const filtersEl = $("#filters");
+  const filterCount = $("#filterCount");
+  if (!filtersEl) return;
+  filtersEl.innerHTML = FILTER_ORDER.map((key) => {
+    const n = key === "all" ? PROJECTS.length : PROJECTS.filter((p) => p.cats.includes(key)).length;
+    const label = key === "all" ? "All" : CATS[key].label;
+    return '<button type="button" class="chip" data-filter="' + key + '" aria-pressed="' + (key === "all") + '">' + esc(label) + "<b>" + n + "</b></button>";
+  }).join("");
+  filtersEl.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-filter]");
+    if (!btn || !grid) return;
+    activeFilter = btn.dataset.filter;
+    $$(".chip", filtersEl).forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    let shown = 0;
+    $$(".card", grid).forEach((card) => {
+      const on = activeFilter === "all" || card.dataset.cats.split(" ").includes(activeFilter);
+      card.hidden = !on;
+      if (on) { card.classList.add("in"); shown += 1; }
+    });
+    if (filterCount) {
+      filterCount.textContent = "Showing " + shown + " of " + PROJECTS.length + " builds" + (activeFilter === "all" ? "" : " · " + CATS[activeFilter].label);
+    }
   });
+}
 
-  function fillProject(name) {
-    const data = PROJECTS[name];
-    if (!data || !projModal) return false;
-    const card = cards.find((c) => $(".card-name", c)?.textContent.trim() === name);
+/* ── project story ─────────────────────────────────────────────── */
+let currentSlug = null;
+let currentDemo = null;
+let lastFocus = null;
+let fromSite = false;
 
-    $("#projKicker").textContent = data.kicker;
-    $("#projTitle").textContent = name;
+function storyHTML(p, i) {
+  const n = PROJECTS.length;
+  const prevIdx = (i - 1 + n) % n;
+  const nextIdx = (i + 1) % n;
+  const prev = PROJECTS[prevIdx];
+  const next = PROJECTS[nextIdx];
+  const catLabel = p.cats.map((c) => CATS[c].label).join(" · ");
+  return (
+    '<header class="story-head">' +
+      '<p class="eyebrow"><span class="sec-num mono">' + pad2(i + 1) + "</span>" + esc(p.kicker) + "</p>" +
+      '<div class="story-title-row"><h2 class="story-title" id="storyTitle" tabindex="-1">' + esc(p.title) + '</h2><span class="story-sub">' + esc(p.subtitle) + "</span></div>" +
+      '<p class="story-intro">' + esc(p.summary) + "</p>" +
+    "</header>" +
+    '<div class="story-layout">' +
+      '<div class="story-main">' +
+        '<section class="demo-panel" aria-label="Interactive demo">' +
+          '<div class="demo-head mono"><span>LIVE DEMO · ' + esc(p.demoTag) + "</span><span>" + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
+          '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
+          '<div class="demo-controls" id="storyControls"></div>' +
+          '<p class="demo-caption">' + p.demoCaption + "</p>" +
+        "</section>" +
+        (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
+        '<section class="story-sec"><h3>Problem</h3><p>' + esc(p.problem) + "</p></section>" +
+        '<section class="story-sec"><h3>What I built</h3>' + p.build.map((x) => "<p>" + esc(x) + "</p>").join("") + "</section>" +
+        '<section class="story-sec"><h3>What works</h3><ul class="checks">' + p.works.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" +
+        (p.limits ? '<section class="story-sec"><h3>What it does not claim</h3><p class="limits">' + esc(p.limits) + "</p></section>" : "") +
+      "</div>" +
+      '<aside class="story-side">' +
+        '<div class="side-card"><h3>Numbers</h3><dl class="facts">' + p.facts.map(([k, v]) => '<div class="fact"><dt>' + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>").join("") + "</dl></div>" +
+        '<div class="side-card"><h3>Stack</h3><ul class="chips">' + p.stack.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></div>" +
+        '<div class="side-card"><h3>Links</h3><div class="story-link-list">' + p.links.map((l) => '<a class="story-link' + (l.live ? " is-live" : "") + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + ' <span aria-hidden="true">↗</span></a>').join("") + (p.note ? '<span class="story-note">' + esc(p.note) + "</span>" : "") + "</div></div>" +
+        (p.viewer
+          ? '<div class="viewer-slot" data-viewer-slot="' + p.slug + '"><div class="viewer-head"><span>3D VIEWER SLOT</span><span>PIECE 02</span></div><div class="viewer-frame"><svg viewBox="0 0 160 100" fill="none" stroke="#1b47c8" stroke-width="1.5" aria-hidden="true"><path d="M30 70l50-28 50 28-50 28z" /><path d="M30 70V40l50-28 50 28v30" /><path d="M80 98V70l50-28M80 70L30 42" stroke-opacity=".5" /><circle cx="80" cy="70" r="8" stroke="#c9142b" /></svg></div><p><b>' + esc(p.viewer) + "</b>Reserved for piece two: a loadable 3D model wired into this page.</p></div>"
+          : "") +
+      "</aside>" +
+    "</div>" +
+    '<nav class="story-pager" aria-label="More projects">' +
+      '<button type="button" class="pager-btn pager-prev" data-go="' + prev.slug + '"><span class="mono">← previous · ' + pad2(prevIdx + 1) + "</span>" + esc(prev.title) + "</button>" +
+      '<button type="button" class="pager-btn pager-next" data-go="' + next.slug + '"><span class="mono">next · ' + pad2(nextIdx + 1) + " →</span>" + esc(next.title) + "</button>" +
+    "</nav>"
+  );
+}
 
-    const shot = $("#projShot");
-    const source = card?.querySelector(".card-shot img");
-    if (shot) {
-      shot.innerHTML = "";
-      if (source) {
-        const img = new Image();
-        img.src = source.currentSrc || source.src;
-        img.alt = source.alt || name;
-        img.decoding = "async";
-        shot.appendChild(img);
-        shot.hidden = false;
-      } else {
-        shot.hidden = true;
-      }
+function openStory(slug, push) {
+  const story = $("#story");
+  const storyBody = $("#storyBody");
+  const storyScroll = $("#storyScroll");
+  const storyCount = $("#storyCount");
+  const i = PROJECTS.findIndex((p) => p.slug === slug);
+  if (i < 0 || !story || !storyBody) return;
+  const p = PROJECTS[i];
+  if (currentDemo) currentDemo.destroy();
+  storyBody.innerHTML = storyHTML(p, i);
+  story.hidden = false;
+  story.setAttribute("aria-hidden", "false");
+  document.documentElement.classList.add("story-open");
+  storyOpen = true;
+  currentSlug = slug;
+  if (storyCount) storyCount.textContent = pad2(i + 1) + " / " + PROJECTS.length;
+  if (storyScroll) storyScroll.scrollTop = 0;
+  currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false);
+  if (push && location.hash !== "#/work/" + slug) history.replaceState(null, "", "#/work/" + slug);
+  const title = $("#storyTitle", storyBody);
+  if (title) title.focus({ preventScroll: true });
+  $$("[data-go]", storyBody).forEach((b) => {
+    b.addEventListener("click", () => openStory(b.dataset.go, true));
+  });
+}
+
+function closeStoryNow() {
+  const story = $("#story");
+  const storyBody = $("#storyBody");
+  if (!story || story.hidden) return;
+  story.hidden = true;
+  story.setAttribute("aria-hidden", "true");
+  document.documentElement.classList.remove("story-open");
+  storyOpen = false;
+  if (currentDemo) currentDemo.destroy();
+  currentDemo = null;
+  currentSlug = null;
+  if (storyBody) storyBody.innerHTML = "";
+  if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
+  else document.getElementById("work")?.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
+  lastFocus = null;
+}
+
+function requestClose() {
+  const story = $("#story");
+  if (!story || story.hidden) return;
+  if (fromSite) {
+    fromSite = false;
+    history.back();
+  } else {
+    closeStoryNow();
+    history.replaceState(null, "", "#work");
+    document.getElementById("work")?.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
+  }
+}
+
+function route(source) {
+  const story = $("#story");
+  if (!story) return;
+  const m = location.hash.match(/^#\/work\/([a-z0-9-]+)$/);
+  if (m) {
+    if (story.hidden) {
+      lastFocus = document.querySelector('.card[data-slug="' + m[1] + '"]') || document.activeElement;
     }
-
-    $("#projIntro").textContent = data.intro;
-
-    const copy = $("#projCopy");
-    copy.innerHTML = "";
-    data.body.forEach((text) => {
-      const p = document.createElement("p");
-      p.textContent = text;
-      copy.appendChild(p);
-    });
-
-    const facts = $("#projFacts");
-    facts.innerHTML = "";
-    data.facts.forEach(([label, value]) => {
-      const cell = document.createElement("div");
-      cell.className = "proj-fact";
-      const dt = document.createElement("dt");
-      dt.textContent = label;
-      const dd = document.createElement("dd");
-      dd.textContent = value;
-      cell.append(dt, dd);
-      facts.appendChild(cell);
-    });
-
-    const stack = $("#projStack");
-    stack.innerHTML = "";
-    data.stack.forEach((item) => {
-      const li = document.createElement("li");
-      li.textContent = item;
-      stack.appendChild(li);
-    });
-
-    const links = $("#projLinks");
-    links.innerHTML = "";
-    data.links.forEach(([label, href, live]) => {
-      const a = document.createElement("a");
-      a.className = live ? "proj-link is-live" : "proj-link";
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.textContent = label + " \u2197";
-      links.appendChild(a);
-    });
-    if (data.note) {
-      const note = document.createElement("span");
-      note.className = "proj-note";
-      note.textContent = data.note;
-      links.appendChild(note);
-    }
-
-    if (projScroll) projScroll.scrollTop = 0;
-    return true;
+    if (source === "hash") fromSite = true;
+    if (currentSlug !== m[1] || story.hidden) openStory(m[1], false);
+    return;
   }
+  if (!story.hidden) closeStoryNow();
+}
 
-  function openProject(name) {
-    if (!projModal || !fillProject(name)) return;
-    projReturnFocus = document.activeElement;
-    projModal.classList.add("is-open");
-    projModal.setAttribute("aria-hidden", "false");
-    document.documentElement.classList.add("proj-open");
-    lenis?.stop();
-    $("#projClose")?.focus({ preventScroll: true });
-  }
-
-  function closeProject() {
-    if (!projModal?.classList.contains("is-open")) return;
-    projModal.classList.remove("is-open");
-    projModal.setAttribute("aria-hidden", "true");
-    document.documentElement.classList.remove("proj-open");
-    lenis?.start();
-    if (projReturnFocus?.focus) projReturnFocus.focus({ preventScroll: true });
-  }
-
-  if (deck) {
-    deck.addEventListener("click", (e) => {
-      if (suppressClick) {
-        suppressClick = false;
-        return;
-      }
-      const opener = e.target.closest("[data-open]");
-      if (opener) {
-        e.preventDefault();
-        openProject(opener.dataset.open);
-        return;
-      }
-      if (e.target.closest("a")) return;
-      const card = e.target.closest(".deck-card");
-      if (!card) return;
-      if (!MOBILE_TRACK.matches && !card.classList.contains("is-front")) return;
-      openProject($(".card-name", card).textContent.trim());
-    });
-
-    deck.addEventListener("keydown", (e) => {
-      if (e.key !== "Enter" && e.key !== " ") return;
-      if (e.target.closest("a, button")) return;
-      const card = e.target.closest(".deck-card");
-      if (!card) return;
-      e.preventDefault();
-      openProject($(".card-name", card).textContent.trim());
-    });
-  }
-
-  projModal?.querySelector("[data-proj-close]")?.addEventListener("click", closeProject);
-  $("#projClose")?.addEventListener("click", closeProject);
-
+function initStory() {
+  $("#storyClose")?.addEventListener("click", requestClose);
+  $("#storyBack")?.addEventListener("click", requestClose);
+  window.addEventListener("hashchange", () => route("hash"));
+  window.addEventListener("popstate", () => route("pop"));
   document.addEventListener("keydown", (e) => {
-    if (!projModal?.classList.contains("is-open")) return;
-    if (e.key === "Escape") {
-      closeProject();
-      return;
-    }
-    if (e.key !== "Tab" || !projPanel) return;
-    const focusable = Array.from(
-      projPanel.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
-    );
-    if (!focusable.length) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (e.shiftKey && document.activeElement === first) {
+    const story = $("#story");
+    if (!story || story.hidden) return;
+    if (e.key === "Escape") { e.preventDefault(); requestClose(); return; }
+    if (e.key !== "Tab") return;
+    const focusables = $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', story)
+      .filter((el) => el.offsetParent !== null);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !story.contains(document.activeElement))) {
       e.preventDefault();
       last.focus();
     } else if (!e.shiftKey && document.activeElement === last) {
@@ -1371,414 +1992,302 @@ function init() {
       first.focus();
     }
   });
+}
+/* ── track record ──────────────────────────────────────────────── */
+const ROLES = [
+  {
+    role: "Webmaster & Full-Stack Developer",
+    org: "Mechatronics Course Union (MCU), Toronto Metropolitan University",
+    date: "Jun 2026 – Present",
+    link: { label: "tmutron.ca", href: "https://tmutron.ca" },
+    bullets: [
+      "Sole developer of tmutron.ca: six hand-coded pages on GitHub Pages, cutting hosting from $240 to $20 a year (92%) against the agency quote.",
+      "Built a WebGL home page with four inverse-kinematics robot arms and a frame-rate monitor, plus a 37-course Academics section with search.",
+      "Hand-coded the visual system: canvas particle and circuit backgrounds, a 3D coverflow carousel, RGB-split glitch on load, a custom HUD cursor, scroll progress and per-section effects.",
+      "Integrated a live Square shop, Discord and social links, a light/dark toggle, page transitions and a fully responsive layout.",
+    ],
+  },
+  {
+    role: "Co-Founder, Technology",
+    org: "Parallax Research Group · Toronto",
+    date: "2026 – Present",
+    link: { label: "parallaxresearchgroup.ca", href: "https://www.parallaxresearchgroup.ca" },
+    bullets: [
+      "Co-founded an independent research group publishing data-driven analysis across markets, technology and company fundamentals.",
+      "Run the technology desk: AI infrastructure, hardware supply chains and the engineering constraints that shape what actually gets built.",
+      "Built parallaxresearchgroup.ca (Next.js, TypeScript, Vercel) with a Supabase subscriber system using double opt-in and idempotent unsubscribe.",
+      "Set up DNS, SPF, DKIM and DMARC so the daily brief reaches real subscribers; ship the daily morning brief and keep the archive addressable.",
+    ],
+  },
+  {
+    role: "Director of Communications, Operations and Media",
+    org: "Metropolitan Undergraduate Engineering Society (MUES), TMU",
+    date: "Leadership",
+    bullets: [
+      "Responsible for communications, operations and media for the undergraduate engineering society.",
+    ],
+  },
+  {
+    role: "Membership Lead",
+    org: "ASHRAE TMU",
+    date: "Leadership",
+    bullets: ["Membership lead at ASHRAE TMU."],
+  },
+  {
+    role: "Creator, Internship OS Lite",
+    org: "Gumroad · free digital product",
+    date: "Dec 2026",
+    bullets: ["Built and published a free internship application tracker and template kit for GTA students."],
+  },
+  {
+    role: "Program Leader (Take the LEAD) and Senior Assistant",
+    org: "LiftED Literacy and Leadership · Toronto",
+    date: "Jul 2023 – Present",
+    bullets: [
+      "Teach about 15 students in grades 6 to 8 alone for the full year; they build a Community Action Plan and present it at City Hall.",
+      "Flagged a 15% attendance drop in a 100+ student program; a schedule change recovered it in 6 weeks.",
+      "Cut report time by about 30%.",
+    ],
+  },
+  {
+    role: "Web Designer",
+    org: "Can Crops Inc. · North York",
+    date: "May – Jul 2026",
+    bullets: [
+      "Designed and launched a responsive six-page website and 30+ branded assets for an early-stage startup.",
+      "A reusable component library cut production time on later assets by roughly 40%.",
+      "Trimmed front-end weight with image compression, lazy loading and CSS/JS cleanup: about 30% faster pages on desktop and mobile.",
+    ],
+  },
+  {
+    role: "Intake Worker",
+    org: "Settlement Assistance & Family Support Services (SAFSS) · Toronto",
+    date: "May – Jul 2026",
+    bullets: [
+      "Processed intake and registration for 30+ walk-in cases per week, with zero data integrity errors across the term.",
+      "Designed an intake checklist that cut onboarding time by about 20% and made documentation consistent across staff.",
+      "Maintained 150+ confidential client files and produced weekly participation reports across 4 service streams.",
+    ],
+  },
+  {
+    role: "Administrative Assistant",
+    org: "Rosalie Hall Mental Health Institution · Toronto",
+    date: "Jul 2024 – Aug 2025",
+    bullets: [
+      "Rebuilt the Excel tracking system for 50+ users, cutting reports from about 3 hours to under 45 minutes.",
+      "The updated data-entry protocol was adopted across 3 program teams and improved audit readiness.",
+      "Supported clinical and daycare programming and food bank and clothing drive operations, with full confidentiality.",
+      "Monthly dashboards for clinical leadership that fed into staffing and resource decisions.",
+    ],
+  },
+  {
+    role: "Senior Program Assistant",
+    org: "Leacock Foundation · Toronto",
+    date: "Feb 2023 – Oct 2025",
+    bullets: [
+      "Tracked 100+ students across 4 streams; spotted a 15% attendance drop and led a schedule change that recovered it within 6 weeks.",
+      "Redesigned evaluation documentation, cutting report time by 30% and enabling same-week funder submissions.",
+      "Certificate of Recognition, Leacock Foundation.",
+    ],
+  },
+  {
+    role: "League Ambassador",
+    org: "JAM Sports · Toronto",
+    date: "Sep – Dec 2022",
+    bullets: ["Coordinated logistics for 30+ participants per session with zero incidents."],
+  },
+];
 
-  /* stat counters */
-  $$(".stat").forEach((stat) => {
-    const target = Number(stat.dataset.count);
-    const suffix = stat.dataset.suffix || "";
-    const number = $(".stat-n", stat);
-    if (!target || !number) return;
-    inView(stat, () => {
-      animate({
-        tension: 118,
-        friction: 26,
-        onUpdate: (p) => {
-          number.textContent = Math.round(target * clamp01(p)) + suffix;
-        },
-        onRest: () => {
-          number.textContent = target + suffix;
-        },
-      });
-    }, { margin: "0px 0px -18% 0px" });
-  });
-
-  /* section headings */
-  $$(".work-title, .section-title, .contact-title, .exp-head .section-title").forEach((el) => {
-    revealText(el, { by: "word", stagger: 80, tension: 160, friction: 26, distance: 0.3 });
-  });
-
-  /* generic in-view rows */
-  $$(".work-head, .exp-head, .cap-copy, .sk-group, .tl-entry, .contact-sub, .contact-links").forEach((el) => {
-    inView(el, () => {
-      el.classList.add("is-in");
-    }, { margin: "0px 0px -10% 0px" });
-  });
-
-  /* vitrine motion: the plinths glide, the catalogue numeral drifts,
-     and a spotlight follows the pointer over each plate */
-  const skGroups = $$(".cap-right .sk-group");
-  const ghostNums = [
-    ["#capability", $(".cap .sec-ghost")],
-    ["#experience", $(".exp .sec-ghost")],
-  ];
-
-  subscribe(() => {
-    const vh = window.innerHeight;
-    for (const group of skGroups) {
-      const r = group.getBoundingClientRect();
-      if (r.bottom < -60 || r.top > vh + 60) continue;
-      const d = (r.top + r.height / 2 - vh / 2) / vh;
-      group.style.translate = `0 ${(-d * 26).toFixed(1)}px`;
+function renderTimeline() {
+  const tl = $("#timeline");
+  if (!tl) return;
+  tl.innerHTML = ROLES.map((r, i) => {
+    const open = i === 0;
+    return (
+      '<article class="role' + (open ? " is-open" : "") + '">' +
+        '<h3><button class="role-btn" type="button" aria-expanded="' + open + '" aria-controls="role-panel-' + i + '">' +
+          '<span class="role-date mono">' + esc(r.date) + "</span>" +
+          '<span class="role-main"><span class="role-title">' + esc(r.role) + '</span><span class="role-org">' + esc(r.org) + "</span></span>" +
+          '<span class="role-plus" aria-hidden="true"></span>' +
+        "</button></h3>" +
+        '<div class="role-panel" id="role-panel-' + i + '"' + (open ? "" : " hidden") + ">" +
+          "<ul>" + r.bullets.map((b) => "<li>" + esc(b) + "</li>").join("") + "</ul>" +
+          (r.link ? '<a class="role-link" href="' + esc(r.link.href) + '" target="_blank" rel="noopener">' + esc(r.link.label) + ' <span aria-hidden="true">↗</span></a>' : "") +
+        "</div>" +
+      "</article>"
+    );
+  }).join("");
+  tl.addEventListener("click", (e) => {
+    const btn = e.target.closest(".role-btn");
+    if (!btn || !tl) return;
+    const article = btn.closest(".role");
+    const willOpen = !article.classList.contains("is-open");
+    $$(".role", tl).forEach((r) => {
+      r.classList.remove("is-open");
+      const b = $(".role-btn", r);
+      if (b) b.setAttribute("aria-expanded", "false");
+      const panel = $(".role-panel", r);
+      if (panel) panel.hidden = true;
+    });
+    if (willOpen) {
+      article.classList.add("is-open");
+      btn.setAttribute("aria-expanded", "true");
+      const panel = $(".role-panel", article);
+      if (panel) panel.hidden = false;
     }
-    for (const [sel, el] of ghostNums) {
-      if (!el) continue;
-      const section = $(sel);
-      if (!section) continue;
-      const r = section.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) continue;
-      const d = (r.top + r.height / 2 - vh / 2) / vh;
-      el.style.translate = `0 ${(d * 110).toFixed(1)}px`;
-    }
-  }, 16);
-
-  $(".cap-right")?.addEventListener("pointermove", (e) => {
-    const group = e.target.closest(".sk-group");
-    if (!group) return;
-    const r = group.getBoundingClientRect();
-    group.style.setProperty("--mx", `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    group.style.setProperty("--my", `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
-  }, { passive: true });
-
-  /* timeline: thread draw + expanders */
-  const expSection = $("#experience");
-  const thread = $("#tlThread");
-  const rail = $(".tl-rail");
-  const tlNode = $("#tlNode");
-  const tlEntries = $$(".tl-entry");
-  let nodeY = 0;
-  let nodeReady = false;
-  let nodeOn = false;
-
-  subscribe(() => {
-    if (!expSection || !thread) return;
-    const rect = expSection.getBoundingClientRect();
-    const p = clamp01((window.innerHeight - rect.top) / (window.innerHeight + rect.height));
-    thread.style.transform = `scaleY(${p.toFixed(4)})`;
-
-    // a read head that rides the rail to whichever role owns the middle of the screen
-    if (tlNode && rail && tlEntries.length) {
-      const mid = window.innerHeight * 0.48;
-      let best = tlEntries[0];
-      let bestD = Infinity;
-      for (const el of tlEntries) {
-        const r = el.getBoundingClientRect();
-        const d = Math.abs(r.top + r.height * 0.5 - mid);
-        if (d < bestD) { bestD = d; best = el; }
-      }
-      const rr = rail.getBoundingClientRect();
-      const y = best.getBoundingClientRect().top + 13 - rr.top;
-      nodeY = nodeReady ? nodeY + (y - nodeY) * 0.16 : y;
-      nodeReady = true;
-      tlNode.style.transform = `translateY(${nodeY.toFixed(1)}px) rotate(45deg)`;
-      const on = rr.top < window.innerHeight - 40 && rr.bottom > 40;
-      if (on !== nodeOn) {
-        nodeOn = on;
-        tlNode.classList.toggle("is-on", on);
-      }
-    }
-  }, 16);
-
-  $$(".tl-entry").forEach((entry) => {
-    const toggle = $(".tl-toggle", entry);
-    const head = $(".tl-head", entry);
-    const onActivate = () => {
-      const isOpen = entry.classList.contains("is-open");
-      $$(".tl-entry").forEach((other) => {
-        other.classList.remove("is-open");
-        const t = $(".tl-toggle", other);
-        if (t) t.textContent = "expand";
-      });
-      if (!isOpen) {
-        entry.classList.add("is-open");
-        if (toggle) toggle.textContent = "close";
-      }
-    };
-    head?.addEventListener("click", onActivate);
-    entry.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        onActivate();
-      }
-    });
-    head?.setAttribute("tabindex", "0");
-    head?.setAttribute("role", "button");
   });
+}
 
-  /* cursor */
-  if (FINE) {
-    document.body.classList.add("cursor-on");
-    const dot = $("#cDot");
-    const ring = $("#cRing");
-    let x = window.innerWidth / 2;
-    let y = window.innerHeight / 2;
-    let rx = x;
-    let ry = y;
-    let seen = false;
+/* ── quick answers console (rules, not AI) ─────────────────────── */
+const CONSOLE_RULES = [
+  [/tandem|digital twin|haptic joint|passivity/, "TANDEM-SIM: a switching-level twin of a haptic joint with unmodified C11 field-oriented control firmware inside it. 8,271 of 16,384 bytes, a 20 kHz current loop inside a 1 MHz inverter, 46 test cases. Two joints over one UDP socket end 0.696 rad apart at 8 ms of delay; a passivity controller holds them to 0.111 rad. <a href='https://github.com/dwijjoshi14/Tandem-Sim' target='_blank' rel='noopener'>github ↗</a>"],
+  [/bldc|dead.time|field.oriented|space vector|\bfoc\b/, "BLDC Drive: a 20 kHz field-oriented drive in C11 for a 24 V motor. Dead-time compensation cuts simulated current error at 2 A from 0.0271 to 0.0049 A rms. Latched protection covers five faults; 44 tests, software-in-the-loop. <a href='https://github.com/dwijjoshi14/bldc-drive' target='_blank' rel='noopener'>github ↗</a>"],
+  [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching e-stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
+  [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four-register bank. 438 self-checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. Not yet on hardware. <a href='https://github.com/dwijjoshi14/fpga-uart-spi' target='_blank' rel='noopener'>github ↗</a>"],
+  [/rtos|freertos|semaphore|queue|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first-order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
+  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five machined parts scripted in FreeCAD, CalculiX FEA with a first mode at 73.37 Hz, and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; two M3 clearance screws would eat it to -0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
+  [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e-05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
+  [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time-ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
+  [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU-Based Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency, tested in simulation first. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
+  [/circuit|netlist|nodal|kirchhoff|\bkcl\b|\bkvl\b|ohm|bridge/, "DC Circuit Analyzer: a C++17 solver that parses netlists and solves arbitrary resistor networks by modified nodal analysis, then checks KCL and a power balance. 153 checks. The demo on this page really solves a bridge in your browser. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github ↗</a>"],
+  [/parallax|research group|brief/, "Parallax Research Group: co-founded in 2026. Dwij runs the technology desk (AI infrastructure, hardware supply chains) and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase. <a href='https://www.parallaxresearchgroup.ca' target='_blank' rel='noopener'>read the brief ↗</a>"],
+  [/clearshift|clinical|handoff|shift/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and writes a plain-English summary with the Claude API. Next.js, Supabase, live on Vercel, built in one weekend at Mind the Product World Product Day. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
+  [/sentinel|orbit|blast.radius|knowledge graph|gitlab/, "Sentinel: a GitLab Orbit agent for the Duo Agent Platform. Type /sentinel and it walks the knowledge graph across five node types, then posts an impact brief to the merge request in under a minute. GitLab Transcend 2026, recognized. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
+  [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain-English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
+  [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID-style PWM fan through a PMOS high-side driver, a 16×2 LCD and an 80-LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
+  [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid, 95% detection accuracy from 5 to 100 cm, loop under 50 ms. Ten edge cases took reliability from 65 to 88%. Documented on request."],
+  [/project|built|build|github|repo/, "Sixteen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU-Based Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live demo on this page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
+  [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
+  [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand-coded pages on GitHub Pages) including a WebGL home page with four inverse-kinematics robot arms and a 37-course Academics section. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
+  [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 – present); Co-Founder, Technology, Parallax Research Group (2026 – present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 – present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
+  [/coop|intern|hire|available|recruit|summer/, "Looking for a Summer 2027 internship, May to August 2027: embedded systems, controls or test automation. Based in Scarborough, Ontario. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>"],
+  [/education|school|tmu|degree|study|graduate/, "BEng Mechatronics Engineering (Co-op) at Toronto Metropolitan University, Sep 2024 – Apr 2029. Ontario Scholar. Courses include Embedded Systems, Digital Logic and Circuit Analysis. Dwij transferred from Computer Engineering."],
+  [/contact|email|reach|resume|cv/, "dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a> · <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github ↗</a> · technical and general résumés are linked on this page."],
+  [/who|about|introduce|background|you/, "Dwij is a third-year Mechatronics Engineering student at TMU, graduating April 2029, who transferred from Computer Engineering. He builds embedded firmware, motor drives and simulations in C and C++, and also builds web tools and AI agents. He is an Ontario Scholar and teaches robotics with Scratch and Dash."],
+  [/hello|hi|hey|yo\b/, "Hey. Ask me about a project, a skill, a role or co-op availability."],
+];
 
-    window.addEventListener("pointermove", (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (!seen) {
-        seen = true;
-        rx = x;
-        ry = y;
-        document.body.classList.add("cursor-live");
-      }
-      if (dot) dot.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-    }, { passive: true });
-
-    subscribe(() => {
-      rx = lerp(rx, x, 0.16);
-      ry = lerp(ry, y, 0.16);
-      if (ring) ring.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%)`;
-    }, 0);
-
-    document.addEventListener("pointerover", (e) => {
-      const hot = e.target.closest("a, button, .deck-card, .sk-group, .tl-entry, .stat");
-      ring?.classList.toggle("is-hot", Boolean(hot));
-    });
-  }
-
-  /* magnetic buttons */
-  $$(".magnetic").forEach((el) => {
-    el.addEventListener("pointermove", (e) => {
-      if (!FINE) return;
-      const rect = el.getBoundingClientRect();
-      const dx = (e.clientX - rect.left - rect.width / 2) * 0.16;
-      const dy = (e.clientY - rect.top - rect.height / 2) * 0.2;
-      el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`;
-    });
-    el.addEventListener("pointerleave", () => {
-      el.style.transform = "";
-    });
-  });
-
-  /* chat */
-  const chatPanel = $("#chatPanel");
-  const chatHint = $("#chatHint");
-  const chatLog = $("#chatMessages");
-  const chatSuggs = $("#chatSuggs");
-  const chatForm = $("#chatForm");
-  const chatInput = $("#chatInput");
-  let chatOpen = false;
-
-  const time = () =>
-    new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
-  function addMessage(role, text) {
-    if (!chatLog) return;
-    const msg = document.createElement("div");
-    msg.className = `msg ${role}`;
-    const bubble = document.createElement("div");
-    bubble.className = "msg-bubble";
-    bubble.innerHTML = text;
-    const stamp = document.createElement("div");
-    stamp.className = "msg-time";
-    stamp.textContent = time();
-    msg.append(bubble, stamp);
-    chatLog.appendChild(msg);
-    chatLog.scrollTop = chatLog.scrollHeight;
-  }
-
-  function typing() {
-    const el = document.createElement("div");
-    el.className = "typing";
-    el.innerHTML = "<i></i><i></i><i></i>";
-    chatLog?.appendChild(el);
-    if (chatLog) chatLog.scrollTop = chatLog.scrollHeight;
-    return el;
-  }
-
-  function respond(text) {
-    const q = text.toLowerCase();
-    if (/sentinel|orbit|blast.radius|knowledge graph/.test(q))
-      return "Sentinel — an Orbit-powered MR blast-radius agent built for the GitLab Transcend Hackathon. One /sentinel command in the MR sidebar triggers it to traverse GitLab Orbit's knowledge graph across five node types and post a structured impact brief to the MR in under a minute. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>";
-    if (/clearshift|clinical|handoff|health/.test(q))
-      return "ClearShift — full-stack shift handoff tool for clinical care teams. Structured form captures what happened, open tasks and urgency flags; one tap generates an AI summary for tired incoming staff. Next.js, Supabase, Claude API, shipped live on Vercel during Mind the Product World Product Day. <a href='https://github.com/dwijjoshi14/ClearShift' target='_blank' rel='noopener'>github →</a>";
-    if (/clause|contract|freelance|legal/.test(q))
-      return "Clause Check — a free contract reader for freelancers. Paste a client contract and it quotes the clauses that usually cause trouble, explains why, and gives wording to send back. One static page, no server, no account, no upload, with a Content Security Policy that blocks network requests entirely. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>";
-    if (/rtos|freertos|semaphore|queue|mutex/.test(q))
-      return "RTOS Task Scheduler — three FreeRTOS tasks in C11 regulating a first-order thermal plant: SensorTask samples every 200 ms, ControlTask runs a hysteresis fan policy with a 1 s watchdog, DisplayTask renders and exports telemetry. Typed queues, a binary semaphore and a mutex; 77 cases / 494 checks, clean under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github →</a>";
-    if (/imu|robotic arm|mpu|gyro|servo/.test(q))
-      return "IMU robotic arm — a complementary filter fusing MPU-6050 accelerometer and gyroscope data over I2C for drift-free angle estimation on STM32F103, driving a gesture-controlled 3-DOF servo arm at sub-10 ms latency, tested in POSIX sim before hardware flash. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github →</a>";
-    if (/heat|fan|tmp36|neopixel|thermal/.test(q))
-      return "Heat Management System — Arduino Uno, TMP36 ADC sense, PMOS-driven PWM fan, 16×2 LCD and an 80-LED NeoPixel strip, for MTE301. The interesting bug was inverted PWM logic from the PMOS high-side driver, caught in Tinkercad before hardware.";
-    if (/circuit|ohm|kirchhoff|kvl|kcl/.test(q))
-      return "DC Circuit Analyzer — C++17 tool that solves arbitrary resistor networks by modified nodal analysis with Gaussian elimination, reads netlists in engineering notation, and checks every answer against KCL and a source-versus-dissipation power balance. 153 tests, warnings as errors, CI on Ubuntu and macOS. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github →</a>";
-    if (/mcu|webmaster|course union/.test(q))
-      return "Dwij is sole webmaster for the Mechatronics Course Union at TMU — built tmutron.ca from scratch in vanilla HTML/CSS/JS with a custom HUD aesthetic, cut hosting from $240/yr to $20/yr on GitHub Pages.";
-    if (/project|built|github|repo/.test(q))
-      return "Sixteen projects, best first: TANDEM-SIM (switching-level twin with unmodified FOC firmware), BLDC Drive (20 kHz field oriented control in C11, 44 test entries), PLC/CAN Motor Rig (CAN 2.0A, DBC contract, 76 tests, live replay), FPGA UART/SPI Bridge (Verilog, 438 checks, iCE40), RTOS Task Scheduler (closed-loop FreeRTOS control, 494 checks), Haptic Joint (FreeCAD, FEA, GD&T), Tandem Control Model (Xcos + Python, 68 tests), Predictive Maintenance ML (average precision 0.773, live demo), IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System, Smart Parking Assistant. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>";
-    if (/skill|language|tech|cpp|embedded/.test(q))
-      return "C and C++ mainly. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, GPIO, PlatformIO. Control: hysteresis loops, EMA filtering, watchdogs, queues/semaphores/mutexes. Numerical: modified nodal analysis, Gaussian elimination, KVL/KCL. AI: GitLab Orbit, Duo Agent Platform, prompt engineering, Claude API. Web: Next.js, Supabase, TypeScript, Vercel. Tools: Git, GitHub Actions, GitLab CI/CD, Make, sanitizers, GCC static analyzer, Linux, KiCad, MATLAB.";
-    if (/experience|work|job|safss|rosalie|leacock|can crops/.test(q))
-      return "Webmaster at MCU/TMU (Apr 2025–present); web designer at Can Crops (May–Jul 2026); intake worker at SAFSS (May–Jul 2026); administrative assistant at Rosalie Hall — rebuilt data systems, cut report time from 3hr to 45min; senior program assistant at Leacock Foundation; league ambassador at JAM Sports.";
-    if (/coop|intern|hire|available|recruit/.test(q))
-      return "Looking for co-op or internship in embedded systems / mechatronics for Summer 2027 (May to August), based in Toronto. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>";
-    if (/education|school|tmu|degree/.test(q))
-      return "BEng Mechatronics Engineering at Toronto Metropolitan University, graduating April 2029, transferred from Computer Engineering. Ontario Scholar.";
-    if (/contact|email|reach|linkedin|resume/.test(q))
-      return "dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a> · <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github ↗</a> · resume in the header.";
-    if (/who|about|introduce|background/.test(q))
-      return "Dwij is a mechatronics engineering student at TMU, graduating 2029, transferred from computer engineering. Builds embedded firmware in C++, works with FreeRTOS, sensor integration and real-time control — and also does web and AI agents. 4+ years of work experience, Ontario Scholar.";
-    if (/hello|hi|hey/.test(q)) return "hey — what do you want to know about dwij?";
-    return "not sure i have that. try projects, skills, experience or co-op availability — or email him at dwijjoshi14@gmail.com.";
-  }
-
-  function send(text) {
-    const value = (text || chatInput?.value || "").trim();
-    if (!value) return;
-    if (chatInput) chatInput.value = "";
-    if (chatSuggs) chatSuggs.style.display = "none";
-    addMessage("user", value);
-    const dots = typing();
+function initConsole() {
+  const log = $("#consoleLog");
+  const form = $("#consoleForm");
+  const input = $("#consoleInput");
+  const chips = $("#consoleChips");
+  if (!log || !form || !input) return;
+  const add = (role, text) => {
+    const d = document.createElement("div");
+    d.className = "msg " + role;
+    if (role === "user") d.textContent = text;
+    else d.innerHTML = text;
+    log.appendChild(d);
+    log.scrollTop = log.scrollHeight;
+    return d;
+  };
+  const answer = (q) => {
+    const hit = CONSOLE_RULES.find(([re]) => re.test(q.toLowerCase()));
+    return hit ? hit[1] : "Not sure I have that one. Try projects, skills, roles or co-op availability, or email dwijjoshi14@gmail.com.";
+  };
+  const ask = (text) => {
+    const q = String(text || "").trim();
+    if (!q) return;
+    add("user", q);
+    if (chips) chips.style.display = "none";
+    const dots = document.createElement("div");
+    dots.className = "typing";
+    dots.innerHTML = "<i></i><i></i><i></i>";
+    dots.setAttribute("aria-hidden", "true");
+    log.appendChild(dots);
+    log.scrollTop = log.scrollHeight;
     setTimeout(() => {
       dots.remove();
-      addMessage("bot", respond(value));
-    }, 620 + Math.random() * 420);
-  }
-
-  function toggleChat() {
-    chatOpen = !chatOpen;
-    chatPanel?.classList.toggle("is-open", chatOpen);
-    chatPanel?.setAttribute("aria-hidden", String(!chatOpen));
-    chatHint?.classList.remove("is-visible");
-    if (chatOpen && chatLog && !chatLog.children.length) {
-      setTimeout(
-        () =>
-          addMessage(
-            "bot",
-            "hey — I'm an AI that knows dwij's background pretty well. what do you want to know?"
-          ),
-        380
-      );
-    }
-  }
-
-  $("#chatBubble")?.addEventListener("click", toggleChat);
-  $("#chatClose")?.addEventListener("click", toggleChat);
-  chatHint?.addEventListener("click", toggleChat);
-  chatForm?.addEventListener("submit", (e) => {
+      add("bot", answer(q));
+    }, REDUCED ? 80 : 420 + Math.random() * 240);
+  };
+  add("bot", "Hi. I'm a small rule-based console, not an AI. Ask me about Dwij's projects, skills, roles or availability.");
+  form.addEventListener("submit", (e) => {
     e.preventDefault();
-    send();
+    ask(input.value);
+    input.value = "";
   });
-  $$(".chat-suggs button").forEach((b) =>
-    b.addEventListener("click", () => send(b.textContent || ""))
-  );
-  setTimeout(() => chatHint?.classList.add("is-visible"), 5200);
-  // the nudge is a one-off: it must not sit on the timeline or the plates forever
-  setTimeout(() => chatHint?.classList.remove("is-visible"), 14200);
+  chips?.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (b) ask(b.textContent || "");
+  });
+}
 
-  /* lightning reflex */
-  const gameModal = $("#gameModal");
-  const arena = $("#gameArena");
-  const arenaMsg = $("#arenaMsg");
-  const scoreEl = $("#gameScore");
-  const timerEl = $("#gameTimer");
-  const highEl = $("#gameHigh");
-  const startBtn = $("#gameStart");
-  let score = 0;
-  let high = 0;
-  let gameRunning = false;
-  let countdown = null;
-  let targetTimeout = null;
-
-  function spawnTarget() {
-    if (!arena) return;
-    arena.querySelector(".game-target")?.remove();
-    const pad = 34;
-    const x = pad + Math.random() * Math.max(1, arena.offsetWidth - pad * 2);
-    const y = pad + Math.random() * Math.max(1, arena.offsetHeight - pad * 2);
-    const target = document.createElement("button");
-    target.type = "button";
-    target.className = "game-target";
-    target.style.left = `${x}px`;
-    target.style.top = `${y}px`;
-    target.textContent = "⚡";
-    target.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!gameRunning) return;
-      score += 1;
-      if (scoreEl) scoreEl.textContent = String(score);
-      target.remove();
-      clearTimeout(targetTimeout);
-      targetTimeout = setTimeout(spawnTarget, 80 + Math.random() * 150);
-    });
-    arena.appendChild(target);
-    targetTimeout = setTimeout(() => {
-      target.remove();
-      if (gameRunning) setTimeout(spawnTarget, 150 + Math.random() * 250);
-    }, 1400);
-  }
-
-  function stopGame() {
-    gameRunning = false;
-    clearInterval(countdown);
-    clearTimeout(targetTimeout);
-    arena?.querySelector(".game-target")?.remove();
-  }
-
-  function startGame() {
-    if (!arena) return;
-    score = 0;
-    if (scoreEl) scoreEl.textContent = "0";
-    gameRunning = true;
-    if (arenaMsg) arenaMsg.style.display = "none";
-    if (startBtn) startBtn.textContent = "restart";
-    let left = 10;
-    if (timerEl) timerEl.textContent = String(left);
-    clearInterval(countdown);
-    clearTimeout(targetTimeout);
-    arena.querySelector(".game-target")?.remove();
-    spawnTarget();
-    countdown = setInterval(() => {
-      left -= 1;
-      if (timerEl) timerEl.textContent = String(left);
-      if (left > 0) return;
-      clearInterval(countdown);
-      stopGame();
-      if (score > high) {
-        high = score;
-        if (highEl) highEl.textContent = String(high);
-      }
-      if (arenaMsg) {
-        arenaMsg.style.display = "flex";
-        arenaMsg.innerHTML = `<div class="big">${score}</div><div class="small">${
-          score > 0 && score >= high ? "new best" : "bolts caught"
-        }</div><div class="small dim">best: ${high}</div>`;
-      }
-    }, 1000);
-  }
-
-  function openGame() {
-    gameModal?.classList.add("is-open");
-    gameModal?.setAttribute("aria-hidden", "false");
-    lenis?.stop();
-  }
-  function closeGame() {
-    gameModal?.classList.remove("is-open");
-    gameModal?.setAttribute("aria-hidden", "true");
-    stopGame();
-    lenis?.start();
-  }
-
-  $("#playBtn")?.addEventListener("click", openGame);
-  $("#gameClose")?.addEventListener("click", closeGame);
-  $("#gameCloseBtn")?.addEventListener("click", closeGame);
-  startBtn?.addEventListener("click", startGame);
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && gameModal?.classList.contains("is-open")) closeGame();
+/* ── chrome: menu, reveals, rail, scroll progress ──────────────── */
+function initChrome() {
+  const menuBtn = $("#menuBtn");
+  const sheet = $("#sheet");
+  const sheetClose = $("#sheetClose");
+  const setSheet = (open) => {
+    if (!sheet) return;
+    sheet.classList.toggle("is-open", open);
+    sheet.setAttribute("aria-hidden", String(!open));
+    menuBtn?.setAttribute("aria-expanded", String(open));
+    menuBtn?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    document.documentElement.style.overflow = open ? "hidden" : "";
+    if (open) setTimeout(() => $("a", sheet)?.focus({ preventScroll: true }), 40);
+  };
+  menuBtn?.addEventListener("click", () => setSheet(!sheet?.classList.contains("is-open")));
+  sheetClose?.addEventListener("click", () => { setSheet(false); menuBtn?.focus({ preventScroll: true }); });
+  sheet?.addEventListener("click", (e) => { if (e.target.closest("a")) setSheet(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sheet?.classList.contains("is-open")) { setSheet(false); menuBtn?.focus({ preventScroll: true }); }
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 900 && sheet?.classList.contains("is-open")) setSheet(false);
   });
 
-  /* field last, so the hero has its layout */
-  initField();
-  initMotes($("#capMotes"));
-  initMotes($("#expMotes"));
+  const els = $$(".reveal");
+  if (REDUCED || !("IntersectionObserver" in window)) {
+    els.forEach((el) => el.classList.add("in"));
+  } else {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add("in");
+        io.unobserve(en.target);
+      });
+    }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
+    els.forEach((el) => io.observe(el));
+  }
 
-  /* keep measurement honest after images settle */
-  window.addEventListener("load", measureDeck);
+  const secIds = ["hero", "work", "operator", "track", "contact"];
+  const secs = secIds.map((id) => document.getElementById(id)).filter(Boolean);
+  const railLinks = $$(".rail a[data-rail]");
+  const navLinks = $$(".top-nav a");
+  const fill = $("#scrollFill");
+  const rail = $("#rail");
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - window.innerHeight;
+    const p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
+    if (fill) fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    rail?.style.setProperty("--p", p.toFixed(4));
+    const mid = window.innerHeight * 0.38;
+    let active = secs[0]?.id || "hero";
+    for (const s of secs) {
+      if (s.getBoundingClientRect().top <= mid) active = s.id;
+    }
+    railLinks.forEach((a) => a.classList.toggle("is-on", a.dataset.rail === active));
+    navLinks.forEach((a) => a.classList.toggle("is-on", a.getAttribute("href") === "#" + active));
+  };
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(update);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  update();
 }
 
 /* ── boot ──────────────────────────────────────────────────────── */
-init();
-bootVeil();
+renderProjects();
+renderTimeline();
+initConsole();
+initChrome();
+initStory();
+route("init");
