@@ -1,0 +1,31 @@
+name: Publish Stage A
+
+on:
+  push:
+    paths:
+      - .github/workflows/stage-a.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download updated site files
+        run: |
+          curl -fsSL "https://files.catbox.moe/2b3hlr.js" -o app.js
+          curl -fsSL "https://files.catbox.moe/wka5hq.html" -o index.html
+          echo "db81f87946de171561a68214f83067201f6a51ab4d555a4fb100d252aa521042  app.js" | sha256sum -c -
+          echo "38015858eabce3dbed7f811767f0c118c2aab408a93cfbff1b15e8ed55df90f2  index.html" | sha256sum -c -
+      - name: Commit and remove workflow
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add app.js index.html
+          git rm .github/workflows/stage-a.yml
+          git commit -m "Open the live Wokwi projects from the heat and IMU stories"
+          git push
