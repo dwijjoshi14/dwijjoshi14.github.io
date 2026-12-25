@@ -12,7 +12,7 @@ jobs:
       - name: apply
         run: |
           set -e
-          curl -fsSL -e https://tmpfiles.org/ -o /tmp/p.tar.gz "https://tmpfiles.org/dl/wXA9qYgWj0tD/site_patch.tar.gz"
+          curl -fsSL -e https://tmpfiles.org/ -o /tmp/p.tar.gz "https://tmpfiles.org/dl/1798202621.f9fc540381295ddd/wXA9qYgWj0tD/site_patch.tar.gz"
           tar -tzf /tmp/p.tar.gz >/dev/null
           tar -xzf /tmp/p.tar.gz
           git config user.name "Dwij Joshi"
