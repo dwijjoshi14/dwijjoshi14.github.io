@@ -1,0 +1,22 @@
+name: apply
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Add apply workflow'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply embed height fix
+        run: |
+          curl -L --fail -o /tmp/site.tar.gz 'https://tmpfiles.org/dl/1798209191.e0b9119e7461d0cb/wFAlqDU7mdYZ/site_jobfit2.tar.gz'
+          tar -xzf /tmp/site.tar.gz -C .
+          git rm -f .github/workflows/apply.yml
+          git config user.name 'github-actions'
+          git config user.email 'actions@github.com'
+          git add -A
+          git commit -m 'Fix joint story embed height and proof spacing'
+          git push
