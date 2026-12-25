@@ -2165,7 +2165,7 @@ function showcaseHTML(activeSlug) {
           '<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + "</svg>" +
           groupLabels + stars +
         "</div>" +
-        '<p class="map-foot mono"><span>[ A handful of constellations admire this scenario. ]</span><span aria-hidden="true">✦ CONSTELLATIONS WATCHING</span></p>' +
+        '<p class="map-foot mono"><span>[ A handful of constellations admire this scenario. ]</span><span>[ \'Secretive Plotter\' is watching. ]</span></p>' +
       "</section>" +
       '<div class="showcase-picker">' +
         '<nav class="star-index" aria-label="Pick a project">' + index + "</nav>" +
@@ -2206,6 +2206,9 @@ function selectShowcase(slug) {
     win.innerHTML = showcaseWindowHTML(p);
   }
   mountShowcaseLive(p);
+  if (win && window.matchMedia("(max-width: 920px)").matches) {
+    win.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+  }
   const live = $("#showcaseLive", root);
   if (live) live.textContent = "Scenario window: " + p.title + ", " + p.subtitle + ".";
 }
