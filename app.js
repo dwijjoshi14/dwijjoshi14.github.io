@@ -252,7 +252,7 @@ PROJECTS.push({
   slug: "rtos-task-scheduler",
   title: "RTOS Task Scheduler",
   subtitle: "Three tasks on a thermal plant that pushes back",
-  kicker: "embedded systems · c11 · freertos · apr–may 2026",
+  kicker: "embedded systems · c11 · freertos · apr to may 2026",
   cats: ["firmware", "control"],
   year: "2026",
   short: "Three FreeRTOS tasks on a thermal plant that pushes back. 494 checks under three sanitizers.",
@@ -412,7 +412,7 @@ PROJECTS.push({
   slug: "dc-circuit-analyzer",
   title: "DC Circuit Analyzer",
   subtitle: "A solver that checks its own answers",
-  kicker: "tools · c++17 · 2025–2026",
+  kicker: "tools · c++17 · 2025 to 2026",
   cats: ["tools"],
   year: "2026",
   short: "A C++17 netlist solver that checks its own answer against KCL and a power balance. 153 checks.",
@@ -443,7 +443,7 @@ PROJECTS.push({
   slug: "parallax-research",
   title: "Parallax Research",
   subtitle: "The view depends on where you stand",
-  kicker: "founder · research publication · 2026 – present",
+  kicker: "founder · research publication · 2026 to present",
   cats: ["leadership", "web"],
   year: "2026",
   short: "Cofounded research group and daily brief. I run the technology desk and built the site.",
@@ -618,7 +618,7 @@ PROJECTS.push({
     "More than ten edge case scenarios; timing rewritten to take reliability from 65 to 88%.",
   ],
   limits: "First capstone, June 2024.",
-  facts: [["range", "5–100 cm"], ["accuracy", "95%"], ["loop", "under 50 ms"], ["reliability", "65 → 88%"]],
+  facts: [["range", "5 to 100 cm"], ["accuracy", "95%"], ["loop", "under 50 ms"], ["reliability", "65 → 88%"]],
   stack: ["C++", "Arduino", "ultrasonic", "PWM", "testing"],
   links: [],
   demoTag: "proximity feedback",
@@ -1705,7 +1705,7 @@ DEMOS["smart-parking-assistant"] = {
         screen(ctx, w, h);
         const fs = fz(w), pad = w * 0.06;
         const dist = api.mini ? clamp(52 + 44 * Math.sin(t * 0.8), 5, 100) : st.dist;
-        txt(ctx, "ULTRASONIC · 5–100 CM", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "ULTRASONIC · 5 TO 100 CM", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
         txt(ctx, Math.round(dist) + " cm", w - pad, 8 + fs * 1.4, { size: fs * 1.3, color: dist < 25 ? C.red : C.white, weight: 600, align: "right" });
         const period = 0.12 + (dist / 100) * 0.9;
         const ph = (t % period) / period;
@@ -2103,7 +2103,7 @@ let viewerModPromise = null;
 const viewerState = new WeakMap();
 function loadViewerModule() {
   if (!viewerModPromise) {
-    viewerModPromise = import("./viewers.js").catch((err) => {
+    viewerModPromise = import("./viewers.js?v=2").catch((err) => {
       viewerModPromise = null;
       throw err;
     });
@@ -2604,11 +2604,11 @@ const ROLES = [
   {
     role: "Webmaster and Full Stack Developer",
     org: "Mechatronics Course Union (MCU), Toronto Metropolitan University",
-    date: "Jun 2026 – Present",
+    date: "Jun 2026 to Present",
     link: { label: "tmutron.ca", href: "https://tmutron.ca" },
     bullets: [
       "Sole developer of tmutron.ca: six hand coded pages on GitHub Pages, cutting hosting from $240 to $20 a year (92%) against the agency quote.",
-      "Built a WebGL home page with four inverse kinematics robot arms and a frame rate monitor, plus a 37-course Academics section with search.",
+      "Built a WebGL home page with four inverse kinematics robot arms and a frame rate monitor, plus an Academics section with 37 courses and search.",
       "Hand coded the visual system: canvas particle and circuit backgrounds, a 3D coverflow carousel, RGB split glitch on load, a custom HUD cursor, scroll progress and per section effects.",
       "Integrated a live Square shop, Discord and social links, a light/dark toggle, page transitions and a fully responsive layout.",
     ],
@@ -2616,7 +2616,7 @@ const ROLES = [
   {
     role: "Cofounder, Technology",
     org: "Parallax Research Group · Toronto",
-    date: "2026 – Present",
+    date: "2026 to Present",
     link: { label: "parallaxresearchgroup.ca", href: "https://www.parallaxresearchgroup.ca" },
     bullets: [
       "Cofounded an independent research group publishing data driven analysis across markets, technology and company fundamentals.",
@@ -2648,7 +2648,7 @@ const ROLES = [
   {
     role: "Program Leader (Take the LEAD) and Senior Assistant",
     org: "LiftED Literacy and Leadership · Toronto",
-    date: "Jul 2023 – Present",
+    date: "Jul 2023 to Present",
     bullets: [
       "Teach about 15 students in grades 6 to 8 alone for the full year; they build a Community Action Plan and present it at City Hall.",
       "Flagged a 15% attendance drop in a 100+ student program; a schedule change recovered it in 6 weeks.",
@@ -2658,7 +2658,7 @@ const ROLES = [
   {
     role: "Web Designer",
     org: "Can Crops Inc. · North York",
-    date: "May – Jul 2026",
+    date: "May to Jul 2026",
     bullets: [
       "Designed and launched a responsive six-page website and 30+ branded assets for an early-stage startup.",
       "A reusable component library cut production time on later assets by roughly 40%.",
@@ -2668,7 +2668,7 @@ const ROLES = [
   {
     role: "Intake Worker",
     org: "Settlement Assistance & Family Support Services (SAFSS) · Toronto",
-    date: "May – Jul 2026",
+    date: "May to Jul 2026",
     bullets: [
       "Processed intake and registration for 30+ walk-in cases per week, with zero data integrity errors across the term.",
       "Designed an intake checklist that cut onboarding time by about 20% and made documentation consistent across staff.",
@@ -2678,7 +2678,7 @@ const ROLES = [
   {
     role: "Administrative Assistant",
     org: "Rosalie Hall Mental Health Institution · Toronto",
-    date: "Jul 2024 – Aug 2025",
+    date: "Jul 2024 to Aug 2025",
     bullets: [
       "Rebuilt the Excel tracking system for 50+ users, cutting reports from about 3 hours to under 45 minutes.",
       "The updated data-entry protocol was adopted across 3 program teams and improved audit readiness.",
@@ -2689,7 +2689,7 @@ const ROLES = [
   {
     role: "Senior Program Assistant",
     org: "Leacock Foundation · Toronto",
-    date: "Feb 2023 – Oct 2025",
+    date: "Feb 2023 to Oct 2025",
     bullets: [
       "Tracked 100+ students across 4 streams; spotted a 15% attendance drop and led a schedule change that recovered it within 6 weeks.",
       "Redesigned evaluation documentation, cutting report time by 30% and enabling same-week funder submissions.",
@@ -2699,7 +2699,7 @@ const ROLES = [
   {
     role: "League Ambassador",
     org: "JAM Sports · Toronto",
-    date: "Sep – Dec 2022",
+    date: "Sep to Dec 2022",
     bullets: ["Coordinated logistics for 30+ participants per session with zero incidents."],
   },
 ];
@@ -2764,8 +2764,8 @@ const CONSOLE_RULES = [
   [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms. Ten edge cases took reliability from 65 to 88%."],
   [/project|built|build|github|repo/, "Sixteen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live link, a browser demo or an interactive model on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
   [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
-  [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and a 37-course Academics section. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
-  [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 – present); Cofounder, Technology, Parallax Research Group (2026 – present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 – present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
+  [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
+  [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
   [/coop|intern|hire|available|recruit|summer/, "Looking for a Summer 2027 internship, May to August 2027: embedded systems, controls or test automation. Based in Scarborough, Ontario. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>"],
   [/education|school|tmu|degree|study|graduate/, "BEng Mechatronics (Cooperative) at Toronto Metropolitan University, Sep 2024 to Apr 2029. Ontario Scholar. Courses include Embedded Systems, Digital Logic and Circuit Analysis. Dwij transferred from Computer Engineering."],
   [/contact|email|reach|resume|cv/, "dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a> · <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github ↗</a> · technical and general résumés are linked on this page."],

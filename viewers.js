@@ -961,7 +961,7 @@ function makeHeat(api) {
     const x0 = pad + fs * 2.2, x1 = W * 0.6, y0 = top + fs * 1.3, y1 = H * 0.8;
     const tMin = 15, tMax = 95;
     const yOf = (v) => y1 - clamp((v - tMin) / (tMax - tMin), 0, 1) * (y1 - y0);
-    const bars = [[30, "≤30 OFF"], [60, "30–60 · 47%"], [85, "60–85 · 70%"]];
+    const bars = [[30, "≤30 OFF"], [60, "30 to 60 · 47%"], [85, "60 to 85 · 70%"]];
     bars.forEach(([b, label], i) => {
       dash(ctx, x0, yOf(b), x1, yOf(b), "rgba(245,242,234,.16)", 1, [4, 4]);
       txt(ctx, label, x0 + 4, yOf(b) - 3, { size: fs * 0.66, color: "rgba(245,242,234,.45)" });
