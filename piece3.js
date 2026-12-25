@@ -782,7 +782,7 @@ function initGuide() {
   const TIPS = {
     hero: {
       where: "SC 00 · PROLOGUE",
-      tip: "Sixteen builds wait in the Star Stream. Pick a star to open its scenario.",
+      tip: "Seventeen builds wait in the Star Stream. Pick a star to open its scenario.",
     },
     work: {
       where: "SC 01 · SELECTED WORK",

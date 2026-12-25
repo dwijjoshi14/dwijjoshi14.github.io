@@ -218,6 +218,43 @@ PROJECTS.push({
 });
 
 PROJECTS.push({
+  slug: "motor-test-rig",
+  title: "Motor Test Rig",
+  subtitle: "A bench fixture and a step test for a small BLDC motor",
+  kicker: "bench test rig · OpenSCAD · Python · 2026",
+  cats: ["hardware", "cad", "control"],
+  year: "2026",
+  short: "An OpenSCAD bench fixture, a Python step test and a mock bench readout. The fixture is not built yet and the mock backend produces synthetic data.",
+  summary: "A bench test rig for a small 42 mm BLDC motor: an OpenSCAD fixture with a torque arm against a load cell, a Python step test that writes a pass or fail report and CSV, and a browser readout that runs the same analysis on a synthetic capture. The fixture has not been built or printed yet, and the mock backend produces synthetic data.",
+  problem: "Tesla internship accounts show a rig, a capture or measured data. A motor project needs a bench fixture and a test script, not only a model.",
+  build: [
+    "The fixture is real OpenSCAD source with exported STL. A split clamp sleeve holds a 42 mm BLDC motor body between two bearing uprights, so the body pivots on the shaft axis. A torque arm bolted to the sleeve presses on an 80 mm bar load cell. The base also carries a mount for the driver board and a bracket for an optical tach sensor. It is designed to be printed or machined, but it has not been built or printed yet.",
+    "run_step_test.py ramps the duty cycle through six steps from 0 to 100 percent. Each step holds for 4 seconds at 10 samples per second. The script samples current, bus voltage, temperature, load cell force and tach pulses, then computes torque, speed, torque constant and efficiency from the last half of each step. It writes report.txt, samples.csv, steps.csv and report.json with a pass or fail verdict.",
+    "The mock backend produces synthetic data from a small motor model, so the script runs with no hardware attached. The browser panel runs the same analysis in JavaScript on the frozen mock capture. Press Run step test to sweep the 240 samples and watch current, temperature and torque draw live, then read the constants, checks and verdict. The page labels it as a mock bench run.",
+  ],
+  works: [
+    "OpenSCAD source with an exported STL for the assembly and separate STL files for the seven printed parts.",
+    "Python step test with five acceptance checks: step capture, temperature, current, torque constant and efficiency.",
+    "Mock backend runs with no hardware and writes report.txt, samples.csv, steps.csv and report.json.",
+    "Mock capture passes: mean Kt 0.0403 N m/A, peak efficiency 85.3 percent, max steady temperature 47.1 C and max current 3.84 A.",
+    "Browser readout runs the same analysis on the sample capture with a live plot of current, temperature and torque and a pass verdict.",
+    "Four unit tests cover the pass path, a hot fail, a lossy fail and the report and CSV output.",
+  ],
+  limits: "The fixture has not been built or printed. No physical rig exists, no hardware capture exists and no motor was run. The mock backend produces synthetic data and the hardware backend is not implemented.",
+  facts: [["rig", "42 mm BLDC"], ["torque arm", "80 mm"], ["steps", "6 duty steps"], ["sample capture", "240 samples"], ["checks", "5"], ["CAD", "OpenSCAD + STL"]],
+  stack: ["OpenSCAD", "Python 3", "CSV", "unittest", "JavaScript", "HTML canvas", "BLDC motor", "load cell", "torque arm"],
+  links: [
+    { label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/motor-test-rig/", live: true },
+    { label: "CAD render", href: "https://github.com/dwijjoshi14/motor-test-rig/blob/main/cad/motor_test_rig.png" },
+    { label: "view on github", href: "https://github.com/dwijjoshi14/motor-test-rig" },
+  ],
+  image: { src: "motor-test-rig.png", alt: "Isometric render of the Motor Test Rig: a base plate, blue bearing uprights, orange clamp cradle, gold torque arm on a grey load cell, green driver board mount and purple sensor bracket", cap: "OpenSCAD render of the bench fixture. Design only, not built or printed yet." },
+  demoTag: "duty step sweep",
+  demoAlt: "Animated sketch of the Motor Test Rig step test readout with current, temperature and torque steps and a pass verdict",
+  demoCaption: "<b>Mock bench sketch.</b> A mock sweep of the six duty steps. Real CAD: OpenSCAD source, STL and render. Real test: Python step analysis with a mock backend that produces synthetic data. Not built yet.",
+});
+
+PROJECTS.push({
   slug: "fpga-uart-spi",
   title: "FPGA UART/SPI Bridge",
   subtitle: "Two serial buses, one register bank",
@@ -1749,6 +1786,66 @@ DEMOS["smart-parking-assistant"] = {
     };
   },
 };
+DEMOS["motor-test-rig"] = {
+  create(api) {
+    const series = {
+      current: [0.006, 0.679, 1.074, 1.743, 2.649, 3.838],
+      temp: [25.0, 27.1, 29.3, 32.3, 37.5, 47.1],
+      torque: [0.0005, 0.0053, 0.0215, 0.0474, 0.0837, 0.1313],
+    };
+    let cycle = 0;
+    return {
+      draw(ctx, w, h, t, dt) {
+        cycle = (cycle + dt) % 9.6;
+        const p = Math.min(1, cycle / 7.2);
+        const step = Math.min(5, Math.floor(p * 6));
+        screen(ctx, w, h);
+        const pad = Math.max(16, w * 0.05);
+        const fs = clamp(w * 0.025, 9, 13);
+        txt(ctx, api.mini ? "MOTOR TEST RIG" : "MOTOR TEST RIG · STEP TEST · MOCK CAPTURE", pad, pad + fs, { size: fs, color: C.white, weight: 600 });
+        const top = pad + fs * 2.1, bottom = h - pad - fs * 1.7;
+        const lanes = [
+          { name: "CURRENT", key: "current", color: C.red, min: 0, max: 4.2 },
+          { name: "TEMP", key: "temp", color: C.blue, min: 20, max: 55 },
+          { name: "TORQUE", key: "torque", color: "#f0c56a", min: 0, max: 0.16 },
+        ];
+        const gap = Math.max(5, h * 0.018);
+        const laneH = (bottom - top - gap * 2) / 3;
+        const chartX = pad + fs * 4.6, chartW = w - chartX - pad;
+        for (let i = 0; i < lanes.length; i++) {
+          const ln = lanes[i];
+          const y0 = top + i * (laneH + gap);
+          ctx.fillStyle = "rgba(6,10,26,.72)";
+          ctx.fillRect(chartX, y0, chartW, laneH);
+          ctx.strokeStyle = "rgba(134,170,255,.18)";
+          ctx.lineWidth = 1;
+          ctx.strokeRect(chartX + 0.5, y0 + 0.5, chartW - 1, laneH - 1);
+          txt(ctx, ln.name, pad, y0 + laneH * 0.45, { size: fs * 0.68, color: ln.color, weight: 600 });
+          ctx.strokeStyle = ln.color;
+          ctx.lineWidth = Math.max(1.4, fs * 0.15);
+          ctx.beginPath();
+          const vals = series[ln.key];
+          const segW = chartW / 6;
+          for (let s = 0; s < 6; s++) {
+            if (p * 6 <= s) break;
+            const frac = (vals[s] - ln.min) / (ln.max - ln.min);
+            const y = y0 + laneH - 5 - clamp(frac, 0, 1) * (laneH - 10);
+            const xa = chartX + s * segW + 2;
+            const xb = chartX + (s + 1) * segW - 2;
+            if (s === 0) ctx.moveTo(xa, y);
+            else ctx.lineTo(xa, y);
+            if (p * 6 < s + 1) { ctx.lineTo(xa + (xb - xa) * (p * 6 - s), y); break; }
+            ctx.lineTo(xb, y);
+          }
+          ctx.stroke();
+        }
+        const footY = h - pad * 0.62;
+        txt(ctx, "MOCK RUN · " + (p >= 1 ? "PASS · 5 / 5 CHECKS" : "SWEEP · STEP " + (step + 1) + " / 6"), pad, footY, { size: fs * 0.7, color: p >= 1 ? C.white : C.dim, weight: 600 });
+        txt(ctx, "DUTY " + [0, 20, 40, 60, 80, 100][step] + "%", w - pad, footY, { size: fs * 0.7, color: C.dim, align: "right" });
+      },
+    };
+  },
+};
 /* ── demo mount ────────────────────────────────────────────────── */
 function mountDemo(slug, canvas, ctrlHost, mini) {
   const def = DEMOS[slug];
@@ -1973,6 +2070,29 @@ const LIVEDEMOS = {
     filesHref: "https://github.com/dwijjoshi14/fpga-uart-spi/tree/main/demo",
     filesLabel: "Demo files on GitHub",
   },
+  "motor-test-rig": {
+    head: "LIVE DEMO · MOCK BENCH RUN OF THE SAME ANALYSIS",
+    tag: "PYTHON ANALYSIS · SYNTHETIC CAPTURE",
+    title: "Run the step test readout",
+    embed: "demos/motor-test-rig/index.html?embed=1",
+    embedTitle: "Motor Test Rig mock bench step test readout",
+    img: "demos/motor-test-rig/screenshot.png",
+    alt: "Motor Test Rig mock bench readout with current, temperature and torque plots, mean Kt, peak efficiency, checks and a pass verdict",
+    figcap: "Mock bench run: 240 synthetic samples across six duty steps, mean Kt 0.0403 N m/A, peak efficiency 85.3 percent, verdict PASS.",
+    lede: "Press Run step test in the panel above and the sweep fills the current, temperature and torque plots across six duty steps. The page then shows the computed torque constant, peak efficiency, per step table, checks and a pass or fail verdict. This is a mock bench run of the same analysis the Python script uses, on a synthetic capture from the mock backend.",
+    points: [
+      "Press Run step test: the 240 samples sweep through duty steps 0, 20, 40, 60, 80 and 100 percent.",
+      "The analysis takes the last half of each step hold, computes torque from load cell force and the 80 mm arm, then works out speed, Kt and efficiency per step.",
+      "The sample mock capture passes: mean Kt 0.0403 N m/A, peak efficiency 85.3 percent, max steady temperature 47.1 C and max current 3.84 A. The Python script prints the same table, checks and verdict.",
+    ],
+    real: "The step analysis, checks and report format match motor_test/analysis.py and run_step_test.py. The browser runs the same formulas on the frozen sample capture in demo/sample-data.js.",
+    honest: "This is a mock bench run on synthetic data from the mock backend. No motor was run and no physical rig exists yet. The CAD fixture is a design only and has not been built or printed. The Python script writes the same analysis to report.txt, samples.csv, steps.csv and report.json.",
+    steps: "Press Run step test above, or open the hosted demo in a new tab. To run the Python side, run python3 run_step_test.py --backend mock --out reports.",
+    runLabel: "Open the demo in a new tab",
+    runHref: "https://dwijjoshi14.github.io/demos/motor-test-rig/",
+    filesHref: "https://github.com/dwijjoshi14/motor-test-rig/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
   "plc-can-motor-rig": {
     head: "LIVE DEMO · CAN REPLAY",
     tag: "SIMULATED REPLAY · CAN 2.0A",
@@ -2187,13 +2307,16 @@ function wokwiPanelHTML(slug) {
 function liveDemoPanelHTML(slug) {
   const d = LIVEDEMOS[slug];
   if (!d) return "";
+  const media = d.embed
+    ? '<div class="live-embed"><iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy"></iframe></div>'
+    : '<figure class="wokwi-figure">' +
+        '<img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" loading="lazy" decoding="async" />' +
+        '<figcaption>' + esc(d.figcap) + "</figcaption>" +
+      "</figure>";
   return (
     '<section class="demo-panel wokwi-panel live-panel" aria-label="Live demo">' +
       '<div class="demo-head mono"><span>' + esc(d.head || "LIVE DEMO") + "</span><span>" + esc(d.tag) + "</span></div>" +
-      '<figure class="wokwi-figure">' +
-        '<img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" loading="lazy" decoding="async" />' +
-        '<figcaption>' + esc(d.figcap) + "</figcaption>" +
-      "</figure>" +
+      media +
       '<div class="wokwi-copy">' +
         '<h3 class="wokwi-title">' + esc(d.title) + "</h3>" +
         "<p>" + esc(d.lede) + "</p>" +
@@ -2292,7 +2415,7 @@ function pauseCompacts(pause) {
 let activeFilter = "all";
 
 /* ── project showcase: the Star Stream map ───────────────────────
-   Sixteen projects are grouped into four constellations. The map
+   Seventeen projects are grouped into four constellations. The map
    picks one star; one blue scenario window shows its live look,
    short line, tech and a door into the story. On narrow screens the
    map folds into a compact grouped list.
@@ -2300,8 +2423,8 @@ let activeFilter = "all";
 const SHOWCASE_GROUPS = [
   {
     key: "motion", tag: "Main Scenario", label: "Motion & Control",
-    slugs: ["tandem-sim", "bldc-drive", "plc-can-motor-rig", "rtos-task-scheduler", "tandem-control-model", "imu-robotic-arm"],
-    line: ["tandem-sim", "bldc-drive", "rtos-task-scheduler", "imu-robotic-arm", "tandem-control-model"],
+    slugs: ["tandem-sim", "bldc-drive", "motor-test-rig", "plc-can-motor-rig", "rtos-task-scheduler", "tandem-control-model", "imu-robotic-arm"],
+    line: ["tandem-sim", "bldc-drive", "motor-test-rig", "rtos-task-scheduler", "imu-robotic-arm", "tandem-control-model"],
   },
   {
     key: "form", tag: "Main Scenario", label: "Hardware & Form",
@@ -2331,6 +2454,7 @@ const SHOWCASE_STARS = {
   "parallax-research": { x: 89, y: 31, short: "Parallax" },
   "tandem-sim": { x: 10, y: 67, short: "TANDEM-SIM" },
   "bldc-drive": { x: 24, y: 78, short: "BLDC Drive" },
+  "motor-test-rig": { x: 37, y: 58, short: "Motor Rig" },
   "plc-can-motor-rig": { x: 8, y: 89, short: "PLC/CAN Rig" },
   "rtos-task-scheduler": { x: 27, y: 90, short: "RTOS Tasks" },
   "tandem-control-model": { x: 40, y: 70, short: "Tandem Model" },
@@ -2421,7 +2545,7 @@ function showcaseHTML(activeSlug) {
   return (
     '<div class="showcase-grid">' +
       '<section class="constellation-map" aria-label="Star Stream project map">' +
-        '<div class="map-head mono"><span>[ STAR STREAM · CHANNEL #BI-7623 ]</span><span>16 STARS · 4 CONSTELLATIONS</span></div>' +
+        '<div class="map-head mono"><span>[ STAR STREAM · CHANNEL #BI-7623 ]</span><span>17 STARS · 4 CONSTELLATIONS</span></div>' +
         '<div class="map-sky">' +
           '<span class="map-watermark" aria-hidden="true">STAR<br />STREAM</span>' +
           '<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + "</svg>" +
@@ -2508,9 +2632,12 @@ function storyHTML(p, i) {
   const wokwiPanel = wokwiPanelHTML(p.slug);
   const livePanel = liveDemoPanelHTML(p.slug);
   const why = MODELWHY[p.slug];
+  const embeddedLive = LIVEDEMOS[p.slug] && LIVEDEMOS[p.slug].embed;
   const demoPanel = v
     ? viewerPanelHTML(p, v, catLabel)
-    : '<section class="demo-panel" aria-label="Interactive model">' +
+    : embeddedLive
+      ? ""
+      : '<section class="demo-panel" aria-label="Interactive model">' +
         '<div class="demo-head mono"><span>INTERACTIVE MODEL · ' + esc(p.demoTag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
         '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
         '<div class="demo-controls" id="storyControls"></div>' +
@@ -2794,6 +2921,7 @@ function renderTimeline() {
 /* ── quick answers console (rules, not AI) ─────────────────────── */
 const CONSOLE_RULES = [
   [/tandem|digital twin|haptic joint|passivity/, "TANDEM-SIM: a switching level twin of a haptic joint with unmodified C11 field oriented control firmware inside it. 8,271 of 16,384 bytes, a 20 kHz current loop inside a 1 MHz inverter, 46 test cases. Two joints over one UDP socket end 0.696 rad apart at 8 ms of delay; a passivity controller holds them to 0.111 rad. <a href='https://github.com/dwijjoshi14/Tandem-Sim' target='_blank' rel='noopener'>github ↗</a>"],
+  [/motor.test|test rig|step.test|torque.constant|load.cell/, "Motor Test Rig: an OpenSCAD bench fixture for a 42 mm BLDC motor with a torque arm against an 80 mm load cell, plus a Python step test. The mock backend produces synthetic data and the fixture has not been built or printed yet. The live demo runs the same analysis on a sample mock capture. <a href='https://dwijjoshi14.github.io/demos/motor-test-rig/' target='_blank' rel='noopener'>open the demo ↗</a>"],
   [/bldc|dead.time|field.oriented|space vector|\bfoc\b/, "BLDC Drive: a 20 kHz field oriented drive in C11 for a 24 V motor. Dead time compensation cuts simulated current error at 2 A from 0.0271 to 0.0049 A rms. Latched protection covers five faults; 44 tests, software in the loop. <a href='https://github.com/dwijjoshi14/bldc-drive' target='_blank' rel='noopener'>github ↗</a>"],
   [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching emergency stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
   [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four register bank. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. An async FIFO version adds two 16 byte queues between 12 MHz and 24 MHz clocks and passes 32 checks. Both run in a cycle accurate browser demo. Not yet on hardware. <a href='https://dwijjoshi14.github.io/demos/fpga-uart-spi/' target='_blank' rel='noopener'>open the demo ↗</a>"],
@@ -2809,7 +2937,7 @@ const CONSOLE_RULES = [
   [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
   [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
   [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms. Ten edge cases took reliability from 65 to 88%."],
-  [/project|built|build|github|repo/, "Sixteen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live link, a browser demo or an interactive model on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
+  [/project|built|build|github|repo/, "Seventeen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live link, a browser demo or an interactive model on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
   [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
   [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
   [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],

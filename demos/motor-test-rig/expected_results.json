@@ -1,0 +1,113 @@
+{
+  "verdict": "PASS",
+  "checks": [
+    {
+      "name": "step capture",
+      "ok": true,
+      "detail": "5 loaded steps captured (need 5)"
+    },
+    {
+      "name": "temperature",
+      "ok": true,
+      "detail": "max steady 47.1 C (limit 75 C)"
+    },
+    {
+      "name": "current",
+      "ok": true,
+      "detail": "max steady 3.84 A (limit 8.0 A)"
+    },
+    {
+      "name": "torque constant",
+      "ok": true,
+      "detail": "mean 0.0403 N m/A, all loaded steps inside 0.030 to 0.050"
+    },
+    {
+      "name": "efficiency",
+      "ok": true,
+      "detail": "peak 85.3% (need 55%)"
+    }
+  ],
+  "steps": [
+    {
+      "step": 0,
+      "duty_pct": 0.0,
+      "samples": 40,
+      "speed_rpm": 2.469,
+      "torque_nm": 0.0005136,
+      "current_a": 0.0059,
+      "bus_voltage_v": 24.0009,
+      "temp_c": 25.023,
+      "kt_nm_per_a": null,
+      "efficiency_pct": 0.09377675139479584
+    },
+    {
+      "step": 1,
+      "duty_pct": 20.0,
+      "samples": 40,
+      "speed_rpm": 1073.538,
+      "torque_nm": 0.0052816,
+      "current_a": 0.67915,
+      "bus_voltage_v": 23.76035,
+      "temp_c": 27.099849999999996,
+      "kt_nm_per_a": 0.040895083236546656,
+      "efficiency_pct": 3.679535590267794
+    },
+    {
+      "step": 2,
+      "duty_pct": 40.0,
+      "samples": 40,
+      "speed_rpm": 2154.945,
+      "torque_nm": 0.0214724,
+      "current_a": 1.0736,
+      "bus_voltage_v": 23.6191,
+      "temp_c": 29.349700000000002,
+      "kt_nm_per_a": 0.041009167303284945,
+      "efficiency_pct": 19.109069913383912
+    },
+    {
+      "step": 3,
+      "duty_pct": 60.0,
+      "samples": 40,
+      "speed_rpm": 3233.2019999999998,
+      "torque_nm": 0.047442000000000005,
+      "current_a": 1.7429999999999999,
+      "bus_voltage_v": 23.38935,
+      "temp_c": 32.33285,
+      "kt_nm_per_a": 0.039766974015088025,
+      "efficiency_pct": 39.40115075502166
+    },
+    {
+      "step": 4,
+      "duty_pct": 80.0,
+      "samples": 40,
+      "speed_rpm": 4311.738,
+      "torque_nm": 0.0837172,
+      "current_a": 2.64895,
+      "bus_voltage_v": 23.0748,
+      "temp_c": 37.46965,
+      "kt_nm_per_a": 0.03988527597131899,
+      "efficiency_pct": 61.842063088819785
+    },
+    {
+      "step": 5,
+      "duty_pct": 100.0,
+      "samples": 40,
+      "speed_rpm": 5394.042,
+      "torque_nm": 0.131286,
+      "current_a": 3.8379,
+      "bus_voltage_v": 22.65115,
+      "temp_c": 47.056349999999995,
+      "kt_nm_per_a": 0.039930046534262,
+      "efficiency_pct": 85.30558145498581
+    }
+  ],
+  "summary": {
+    "mean_kt_nm_per_a": 0.04029730941210012,
+    "peak_efficiency_pct": 85.30558145498581,
+    "max_temp_c": 47.056349999999995,
+    "max_current_a": 3.8379,
+    "loaded_steps": 5,
+    "arm_length_m": 0.08,
+    "no_load_current_a": 0.55
+  }
+}

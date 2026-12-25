@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Motor Test Rig: mock bench step test readout</title>
+<meta name="description" content="Mock bench run of the Motor Test Rig step analysis. Press Run step test to sweep a synthetic capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --panel-2: #0d1533;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.22), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.26), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1200px, 100% - 32px); margin: 0 auto; padding: 20px 0 40px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 26px 0 6px; }
+  .eyebrow { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(40px, 7.5vw, 86px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 86ch; margin: 14px 0 0; color: var(--muted); font-size: 12.5px; }
+  .lede b { color: var(--ink); }
+  .honest {
+    margin: 12px 0 0; padding: 9px 12px; border-left: 3px solid var(--gold);
+    background: rgba(10, 16, 38, 0.72); color: var(--muted); max-width: 94ch; font-size: 11.5px;
+  }
+  .honest b { color: var(--gold); }
+  .window {
+    margin-top: 18px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-head #status.is-pass { color: var(--green); }
+  .win-head #status.is-fail { color: var(--red); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.9fr); }
+  .stage { min-width: 0; padding: 12px; border-right: 1px solid var(--line); }
+  canvas {
+    display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; min-height: 260px;
+    background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18);
+  }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 9px; font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
+  .controls { min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .ctl-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    font-size: 9.5px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+  }
+  .ctl-head b { color: var(--gold); font-weight: 500; letter-spacing: 0.04em; font-size: 11.5px; }
+  .buttons { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 7px; }
+  button {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 10px 12px; text-align: left; text-transform: uppercase; letter-spacing: 0.09em;
+    font-size: 10.5px; cursor: pointer;
+  }
+  button:hover { background: rgba(240, 197, 106, 0.12); }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; text-align: center; }
+  button.primary:hover { background: #f04f60; }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .live-grid, .const-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 7px; }
+  .readout { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.62); padding: 7px 9px; min-width: 0; }
+  .readout span { display: block; font-size: 8.5px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--dim); }
+  .readout b { display: block; margin-top: 2px; font-size: 14px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; }
+  .result { border: 1px solid rgba(240, 197, 106, 0.22); background: rgba(5, 8, 23, 0.55); padding: 10px; }
+  .result-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--dim); }
+  .result-head b { font-size: 20px; letter-spacing: 0.05em; color: var(--gold); }
+  .result.is-pass .result-head b { color: var(--green); }
+  .result.is-fail .result-head b { color: var(--red); }
+  .check-list { list-style: none; margin: 9px 0 0; padding: 0; display: grid; gap: 4px; font-size: 9.5px; color: var(--muted); }
+  .check-list li { display: grid; grid-template-columns: 36px 1fr; gap: 6px; }
+  .check-list li span { color: var(--green); font-weight: 600; }
+  .check-list li.bad span { color: var(--red); }
+  .note { border-top: 1px dashed rgba(240, 197, 106, 0.24); padding-top: 10px; font-size: 10.5px; color: var(--muted); line-height: 1.5; margin: 0; }
+  .note b { color: var(--gold); }
+  .table-wrap { border-top: 1px solid var(--line); overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; min-width: 680px; }
+  caption { text-align: left; padding: 10px 14px 6px; font-size: 9.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold); }
+  th, td { padding: 7px 12px; text-align: right; border-bottom: 1px solid rgba(240, 197, 106, 0.12); white-space: nowrap; }
+  th { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); font-weight: 500; }
+  th:first-child, td:first-child { text-align: left; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.is-pass { color: var(--green); }
+  .note-repo { margin-top: 14px; font-size: 10.5px; color: var(--dim); }
+  .note-repo a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 1px; }
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 20px, 1200px); padding-top: 14px; }
+    .hero { padding-top: 18px; }
+    .stage { padding: 9px; }
+    .controls { padding: 11px; }
+    .readout b { font-size: 13px; }
+  }
+  /* compact mode when the story page embeds this page in a panel */
+  html.is-embed .top { display: none; }
+  html.is-embed main { width: 100%; padding: 10px 12px 12px; }
+  html.is-embed .hero { padding: 0 0 6px; }
+  html.is-embed .hero .eyebrow { margin-bottom: 6px; }
+  html.is-embed h1 { font-size: clamp(26px, 4vw, 38px); }
+  html.is-embed .lede { display: none; }
+  html.is-embed .honest { margin-top: 6px; padding: 7px 10px; font-size: 10.5px; }
+  html.is-embed .window { margin-top: 8px; }
+  html.is-embed .table-wrap, html.is-embed .note-repo { display: none; }
+  html.is-embed .check-list { display: none; }
+  html.is-embed canvas { min-height: 230px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span>[ MOTOR TEST RIG · MOCK BENCH RUN ]</span>
+    <span><a href="https://github.com/dwijjoshi14/motor-test-rig">repo on GitHub</a> · <a href="../../#/work/motor-test-rig">back to the story</a></span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>STEP TEST</span> 42 MM BLDC · 80 MM TORQUE ARM · LOAD CELL</p>
+    <h1>Bench <span>readout</span></h1>
+    <p class="lede">Press Run step test to sweep the sample capture and watch the analysis fill the plot, the constants and the verdict. <b>Mock bench run:</b> this page runs the same analysis the Python script uses on a synthetic capture from the mock backend. No motor was run.</p>
+    <p class="honest"><b>Mock bench run.</b> This page runs the same analysis the Python script uses on a synthetic capture from the mock backend. No motor was run and no physical rig exists yet. The CAD fixture is a design only and has not been built or printed.</p>
+  </header>
+
+  <section class="window" aria-label="Motor step test readout">
+    <div class="win-head mono"><span>STEP TEST · DUTY 0 TO 100%</span><span id="status">READY</span></div>
+    <div class="layout">
+      <div class="stage">
+        <canvas id="plot" role="img" aria-label="Step test plots of current, temperature and torque over 24 seconds of synthetic motor samples"></canvas>
+        <div class="legend">
+          <span><i style="background:#ff5c6c"></i>Current</span>
+          <span><i style="background:#8fb2ff"></i>Temperature</span>
+          <span><i style="background:#f0c56a"></i>Torque</span>
+          <span>Dashed lines mark duty steps</span>
+        </div>
+      </div>
+      <aside class="controls">
+        <div>
+          <div class="ctl-head"><span>RUN</span><b id="progress">idle</b></div>
+          <div class="buttons">
+            <button id="runBtn" class="primary" type="button">Run step test</button>
+            <button id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+        <div>
+          <div class="ctl-head"><span>LIVE SAMPLE</span><b id="sampleLabel">0 / 240</b></div>
+          <div class="live-grid">
+            <div class="readout"><span>Current</span><b id="liveCurrent">—</b></div>
+            <div class="readout"><span>Temperature</span><b id="liveTemp">—</b></div>
+            <div class="readout"><span>Torque</span><b id="liveTorque">—</b></div>
+            <div class="readout"><span>Speed</span><b id="liveSpeed">—</b></div>
+          </div>
+        </div>
+        <div class="result" id="resultBox">
+          <div class="result-head"><span>VERDICT</span><b id="verdict">WAIT</b></div>
+          <div class="const-grid">
+            <div class="readout"><span>Mean Kt</span><b id="ktVal">—</b></div>
+            <div class="readout"><span>Peak eff</span><b id="effVal">—</b></div>
+            <div class="readout"><span>Max temp</span><b id="tempVal">—</b></div>
+            <div class="readout"><span>Max current</span><b id="curVal">—</b></div>
+          </div>
+          <ul class="check-list" id="checkList"></ul>
+        </div>
+        <p class="note"><b>Mock capture.</b> Synthetic samples from seed 7. The same analysis runs in <code>run_step_test.py --backend mock</code>.</p>
+      </aside>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <caption>Per step steady values</caption>
+        <thead>
+          <tr><th>Step</th><th>Duty %</th><th>Speed rpm</th><th>Torque N m</th><th>Current A</th><th>Temp C</th><th>Kt N m/A</th><th>Eff %</th></tr>
+        </thead>
+        <tbody id="stepBody"></tbody>
+      </table>
+    </div>
+    <div class="win-foot"><span>Torque arm 80 mm · no load current 0.55 A · one tach pulse per rev</span><span>MOCK BACKEND · SYNTHETIC CAPTURE</span></div>
+  </section>
+  <p class="note-repo">The OpenSCAD source, STL files, Python script and this demo live at <a href="https://github.com/dwijjoshi14/motor-test-rig">github.com/dwijjoshi14/motor-test-rig</a>. The fixture has not been built or printed yet.</p>
+</main>
+<script src="analysis.js"></script>
+<script src="sample-data.js"></script>
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(location.search).has("embed")) {
+    document.documentElement.classList.add("is-embed");
+  }
+  const A = window.MotorTestAnalysis;
+  const CAPTURE = window.MOCK_CAPTURE;
+  const rows = CAPTURE.rows;
+  const N = rows.length;
+  const T_MAX = rows[N - 1].t_s + 0.1;
+  const DURATION_MS = 4600;
+  const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("plot");
+  const ctx = canvas.getContext("2d");
+  let W = 900, H = 540, DPR = 1;
+
+  const stepBands = [];
+  for (const row of rows) {
+    const s = Number(row.step);
+    if (!stepBands[s]) stepBands[s] = { duty: Number(row.duty_pct), start: Number(row.t_s), end: Number(row.t_s) };
+    stepBands[s].end = Number(row.t_s);
+  }
+  stepBands[stepBands.length - 1].end = T_MAX;
+
+  const state = {
+    running: false, finished: false, progress: 0, revealed: 0,
+    analysis: null, raf: 0, start: 0, lastStepFilled: -1,
+  };
+
+  const COLORS = {
+    current: "#ff5c6c",
+    temp: "#8fb2ff",
+    torque: "#f0c56a",
+    dim: "#8491b4",
+    ink: "#f4efe2",
+    grid: "rgba(134, 170, 255, 0.13)",
+    band: "rgba(134, 170, 255, 0.045)",
+    bandAlt: "rgba(134, 170, 255, 0.075)",
+  };
+  const MONO = 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 10) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.round(r.width);
+    H = Math.round(r.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function fmt(v, digits) {
+    return Number(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function placeholderRows() {
+    const body = $("stepBody");
+    body.innerHTML = "";
+    for (const band of stepBands) {
+      const tr = document.createElement("tr");
+      tr.dataset.step = String(stepBands.indexOf(band));
+      tr.innerHTML =
+        "<td>" + (stepBands.indexOf(band) + 1) + "</td>" +
+        "<td>" + fmt(band.duty, 1) + "</td>" +
+        "<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>";
+      body.appendChild(tr);
+    }
+  }
+
+  function fillStepRows(result, upTo) {
+    const body = $("stepBody");
+    const limit = upTo === undefined ? result.steps.length - 1 : upTo;
+    for (const step of result.steps) {
+      if (step.step > limit) continue;
+      let tr = body.querySelector('tr[data-step="' + step.step + '"]');
+      if (!tr) {
+        tr = document.createElement("tr");
+        tr.dataset.step = String(step.step);
+        body.appendChild(tr);
+      }
+      const kt = step.kt_nm_per_a === null ? "n/a" : fmt(step.kt_nm_per_a, 4);
+      tr.innerHTML =
+        "<td>" + (step.step + 1) + "</td>" +
+        "<td>" + fmt(step.duty_pct, 1) + "</td>" +
+        "<td>" + fmt(step.speed_rpm, 1) + "</td>" +
+        "<td>" + fmt(step.torque_nm, 4) + "</td>" +
+        "<td>" + fmt(step.current_a, 3) + "</td>" +
+        "<td>" + fmt(step.temp_c, 1) + "</td>" +
+        "<td>" + kt + "</td>" +
+        "<td>" + fmt(step.efficiency_pct, 1) + "</td>";
+    }
+    const pass = result.verdict === "PASS";
+    body.querySelectorAll("tr").forEach((tr) => {
+      const td = tr.lastElementChild;
+      td.classList.toggle("is-pass", pass && td.textContent !== "—");
+    });
+  }
+
+  function drawChart() {
+    const revealed = state.revealed;
+    const p = ctx.createLinearGradient(0, 0, 0, H);
+    p.addColorStop(0, "#0a0f22");
+    p.addColorStop(1, "#060a18");
+    ctx.fillStyle = p;
+    ctx.fillRect(0, 0, W, H);
+
+    const padL = 46, padR = 12, padT = 22, padB = 25, gap = 12;
+    const plotW = W - padL - padR;
+    const trackH = (H - padT - padB - gap * 2) / 3;
+    const xOf = (t) => padL + (t / T_MAX) * plotW;
+
+    const tracks = [
+      { key: "current_a", label: "CURRENT (A)", color: COLORS.current, min: 0, max: 5.0, ticks: [0, 2.5, 5.0], digits: 1 },
+      { key: "temp_c", label: "TEMPERATURE (C)", color: COLORS.temp, min: 20, max: 55, ticks: [20, 37.5, 55], digits: 0 },
+      { key: "torque_nm", label: "TORQUE (N m)", color: COLORS.torque, min: 0, max: 0.16, ticks: [0, 0.08, 0.16], digits: 3 },
+    ];
+
+    // step bands and boundary lines across all tracks
+    for (let s = 0; s < stepBands.length; s++) {
+      const b = stepBands[s];
+      const x0 = xOf(b.start), x1 = xOf(b.end);
+      ctx.fillStyle = s % 2 === 0 ? COLORS.band : COLORS.bandAlt;
+      ctx.fillRect(x0, padT, x1 - x0, H - padT - padB);
+      if (s > 0) {
+        ctx.strokeStyle = "rgba(134, 170, 255, 0.26)";
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(Math.round(x0) + 0.5, padT);
+        ctx.lineTo(Math.round(x0) + 0.5, H - padB);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    }
+
+    for (let i = 0; i < tracks.length; i++) {
+      const tr = tracks[i];
+      const top = padT + i * (trackH + gap);
+      ctx.fillStyle = "rgba(6, 10, 26, 0.5)";
+      ctx.fillRect(padL, top, plotW, trackH);
+      ctx.strokeStyle = "rgba(134, 170, 255, 0.16)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(padL + 0.5, top + 0.5, plotW - 1, trackH - 1);
+
+      ctx.font = "500 9px " + MONO;
+      ctx.textBaseline = "middle";
+      for (const tick of tr.ticks) {
+        const y = top + trackH - ((tick - tr.min) / (tr.max - tr.min)) * trackH;
+        ctx.strokeStyle = COLORS.grid;
+        ctx.beginPath();
+        ctx.moveTo(padL, Math.round(y) + 0.5);
+        ctx.lineTo(padL + plotW, Math.round(y) + 0.5);
+        ctx.stroke();
+        ctx.fillStyle = COLORS.dim;
+        ctx.textAlign = "right";
+        ctx.fillText(tick.toFixed(tr.digits === 3 ? 2 : tr.digits), padL - 6, y);
+      }
+      ctx.fillStyle = tr.color;
+      ctx.textAlign = "left";
+      ctx.font = "600 9.5px " + MONO;
+      ctx.fillText(tr.label, padL + 7, top + 11);
+    }
+
+    // duty labels at the top of the first track
+    ctx.font = "600 8.5px " + MONO;
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+    for (let s = 0; s < stepBands.length; s++) {
+      const b = stepBands[s];
+      const x = xOf((b.start + b.end) / 2);
+      ctx.fillStyle = "rgba(244, 239, 226, 0.7)";
+      ctx.fillText(b.duty.toFixed(0) + "%", x, padT - 11);
+    }
+
+    // time axis
+    ctx.font = "500 9px " + MONO;
+    ctx.fillStyle = COLORS.dim;
+    ctx.textAlign = "center";
+    for (let t = 0; t <= T_MAX; t += 6) {
+      ctx.fillText(t.toFixed(0) + " s", xOf(t), H - 9);
+    }
+
+    if (revealed > 0) {
+      const shown = rows.slice(0, revealed);
+      const last = shown[shown.length - 1];
+      for (let i = 0; i < tracks.length; i++) {
+        const tr = tracks[i];
+        const top = padT + i * (trackH + gap);
+        const yOf = (v) => top + trackH - ((Math.min(tr.max, Math.max(tr.min, v)) - tr.min) / (tr.max - tr.min)) * trackH;
+        ctx.strokeStyle = tr.color;
+        ctx.lineWidth = 1.8;
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        for (let j = 0; j < shown.length; j++) {
+          const v = tr.key === "torque_nm" ? A.torqueFromForce(Number(shown[j].force_n)) : Number(shown[j][tr.key]);
+          const x = xOf(Number(shown[j].t_s));
+          const y = yOf(v);
+          if (j === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // live dot at the sweep point
+        const lv = tr.key === "torque_nm" ? A.torqueFromForce(Number(last.force_n)) : Number(last[tr.key]);
+        const lx = xOf(Number(last.t_s)), ly = yOf(lv);
+        const px = xOf(Number(last.t_s));
+        ctx.strokeStyle = "rgba(244, 239, 226, 0.65)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, H - padB);
+        ctx.stroke();
+        ctx.fillStyle = tr.color;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 2.6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      void last;
+    }
+  }
+
+  function draw() {
+    drawChart();
+  }
+
+  function setProgressText() {
+    if (state.finished) {
+      $("progress").textContent = "done";
+      return;
+    }
+    if (!state.running) {
+      $("progress").textContent = "idle";
+      return;
+    }
+    const idx = Math.min(N - 1, state.revealed - 1);
+    const row = rows[idx];
+    $("progress").textContent = "step " + (Number(row.step) + 1) + " / " + stepBands.length + " · " + Number(row.duty_pct).toFixed(0) + "%";
+  }
+
+  function showLive(row) {
+    $("sampleLabel").textContent = state.revealed + " / " + N;
+    $("liveCurrent").textContent = Number(row.current_a).toFixed(3) + " A";
+    $("liveTemp").textContent = Number(row.temp_c).toFixed(1) + " C";
+    $("liveTorque").textContent = A.torqueFromForce(Number(row.force_n)).toFixed(4) + " N m";
+    $("liveSpeed").textContent = A.speedFromTach(Number(row.tach_hz)).toFixed(0) + " rpm";
+  }
+
+  function applyResult(result) {
+    const pass = result.verdict === "PASS";
+    const status = $("status");
+    status.textContent = "DONE · " + result.verdict;
+    status.classList.toggle("is-pass", pass);
+    status.classList.toggle("is-fail", !pass);
+    const box = $("resultBox");
+    box.classList.toggle("is-pass", pass);
+    box.classList.toggle("is-fail", !pass);
+    $("verdict").textContent = result.verdict;
+    $("ktVal").textContent = result.summary.mean_kt_nm_per_a.toFixed(4);
+    $("effVal").textContent = result.summary.peak_efficiency_pct.toFixed(1) + "%";
+    $("tempVal").textContent = result.summary.max_temp_c.toFixed(1) + " C";
+    $("curVal").textContent = result.summary.max_current_a.toFixed(2) + " A";
+    const list = $("checkList");
+    list.innerHTML = "";
+    for (const check of result.checks) {
+      const li = document.createElement("li");
+      if (!check.ok) li.className = "bad";
+      const mark = document.createElement("span");
+      mark.textContent = check.ok ? "PASS" : "FAIL";
+      const txt = document.createElement("em");
+      txt.style.fontStyle = "normal";
+      txt.textContent = check.name + ": " + check.detail;
+      li.appendChild(mark);
+      li.appendChild(txt);
+      list.appendChild(li);
+    }
+    fillStepRows(result);
+  }
+
+  function reset() {
+    cancelAnimationFrame(state.raf);
+    Object.assign(state, { running: false, finished: false, progress: 0, revealed: 0, analysis: null, raf: 0, start: 0, lastStepFilled: -1 });
+    document.body.classList.remove("is-running");
+    $("runBtn").disabled = false;
+    $("runBtn").textContent = "Run step test";
+    const status = $("status");
+    status.textContent = "READY";
+    status.classList.remove("is-pass", "is-fail");
+    const box = $("resultBox");
+    box.classList.remove("is-pass", "is-fail");
+    $("verdict").textContent = "WAIT";
+    $("ktVal").textContent = "—";
+    $("effVal").textContent = "—";
+    $("tempVal").textContent = "—";
+    $("curVal").textContent = "—";
+    $("checkList").innerHTML = "";
+    $("sampleLabel").textContent = "0 / " + N;
+    $("liveCurrent").textContent = "—";
+    $("liveTemp").textContent = "—";
+    $("liveTorque").textContent = "—";
+    $("liveSpeed").textContent = "—";
+    placeholderRows();
+    setProgressText();
+    draw();
+  }
+
+  function finish() {
+    state.running = false;
+    state.finished = true;
+    state.revealed = N;
+    state.progress = 1;
+    const result = A.analyseCapture(rows);
+    state.analysis = result;
+    showLive(rows[N - 1]);
+    applyResult(result);
+    setProgressText();
+    $("runBtn").disabled = false;
+    $("runBtn").textContent = "Run again";
+    draw();
+  }
+
+  function tick(now) {
+    if (!state.running) return;
+    const p = Math.min(1, (now - state.start) / DURATION_MS);
+    state.progress = p;
+    const idx = Math.min(N - 1, Math.floor(p * (N - 1)));
+    state.revealed = idx + 1;
+    const row = rows[idx];
+    showLive(row);
+    setProgressText();
+    // fill the step rows once each step has enough samples for its steady half
+    const step = Number(row.step);
+    if (step > state.lastStepFilled) {
+      const stepRows = rows.filter((r) => Number(r.step) <= step);
+      const partial = A.analyseCapture(stepRows);
+      const prev = step - 1;
+      if (prev >= 0) fillStepRows(partial, prev);
+      state.lastStepFilled = step;
+    }
+    draw();
+    if (p >= 1) finish();
+    else state.raf = requestAnimationFrame(tick);
+  }
+
+  function run() {
+    if (state.running) return;
+    if (state.finished) reset();
+    state.running = true;
+    state.finished = false;
+    $("runBtn").disabled = true;
+    $("runBtn").textContent = "Running...";
+    $("status").textContent = "RUNNING";
+    const status = $("status");
+    status.classList.remove("is-pass", "is-fail");
+    state.start = performance.now();
+    if (REDUCED) {
+      finish();
+      return;
+    }
+    state.raf = requestAnimationFrame(tick);
+  }
+
+  $("runBtn").addEventListener("click", run);
+  $("resetBtn").addEventListener("click", reset);
+  window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+  reset();
+})();
+</script>
+</body>
+</html>
