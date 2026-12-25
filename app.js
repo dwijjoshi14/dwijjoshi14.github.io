@@ -621,10 +621,10 @@ PROJECTS.push({
     "More than ten edge case scenarios; timing rewritten to take reliability from 65 to 88%.",
     "Two bay Wokwi circuit with per bay sensing, LEDs, gate servo, LCD and serial output.",
   ],
-  limits: "First capstone, June 2024. Wokwi circuit is a reference layout; public Wokwi link pending.",
+  limits: "First capstone, June 2024. Wokwi circuit is a reference layout; public Wokwi project is live.",
   facts: [["range", "5 to 100 cm"], ["accuracy", "95%"], ["loop", "under 50 ms"], ["reliability", "65 → 88%"]],
   stack: ["C++", "Arduino", "ultrasonic", "PWM", "Wokwi", "HC-SR04", "servo", "LCD"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/smart-parking-assistant" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/smart-parking-assistant/tree/main/wokwi/smart-parking" }],
+  links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484367128289681409", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/smart-parking-assistant" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/smart-parking-assistant/tree/main/wokwi/smart-parking" }],
   demoTag: "proximity feedback",
   demoAlt: "Interactive parking sensor sketch: a distance slider changes the proximity bar and the feedback pulse rate",
   demoCaption: "<b>Interactive sketch.</b> Move the distance slider from 5 to 100 cm: the bar fills and the feedback pulses faster as the car closes in. Real build: 95% detection accuracy, loop under 50 ms, reliability 65 to 88%.",
@@ -1865,8 +1865,8 @@ const WOKWI = {
     img: "https://raw.githubusercontent.com/dwijjoshi14/smart-parking-assistant/main/wokwi/smart-parking/screenshot.png",
     imgW: 1400, imgH: 900,
     alt: "Real Wokwi run of the two bay parking circuit: Arduino Uno, LCD reading FREE 2 / 2 and B1 FREE B2 FREE, two HC-SR04 sensors at 60 cm, four bay LEDs with green lit, a servo gate and serial monitor lines showing free=2/2 gate=OPEN",
-    figcap: "Real Wokwi editor run of the committed files: both sensors at 60 cm, LCD reads FREE 2 / 2 and B1 FREE B2 FREE, serial prints free=2/2 gate=OPEN.",
-    lede: "This is a two bay Arduino Uno parking assistant built as a Wokwi circuit. One HC-SR04 per bay, green and red LEDs, a gate servo on D10, a 16x2 LCD on A0 to A5 and a serial readout every 500 ms. The wiring is my reference layout, since the original pin map was not available.",
+    figcap: "Actual Wokwi run: both sensors at 60 cm. LCD reads FREE 2 / 2 and B1 FREE B2 FREE, serial prints free=2/2 gate=OPEN.",
+    lede: "This is a real Wokwi circuit you can press play on. It is a two bay Arduino Uno parking assistant with one HC-SR04 per bay, green and red LEDs, a gate servo on D10, a 16x2 LCD on A0 to A5 and a serial readout every 500 ms. The wiring is my reference layout, since the original pin map was not available.",
     what: "At the default 60 cm both bays are free: the LCD reads FREE 2 / 2 and B1 FREE B2 FREE, both green LEDs are on, the gate servo sits at 90 degrees, and the serial monitor prints bay1=60cm bay2=60cm free=2/2 gate=OPEN. Drop a bay below 30 cm and its red LED turns on, the free count falls by one and the gate stays open. Drop both and the LCD reads FREE 0 / 2 and the gate closes to 0 degrees.",
     points: [
       "Press Start, click a bay HC-SR04 and move its distance slider. Below 30 cm that bay is occupied: red LED on, green LED off, free count down by one.",
@@ -1874,11 +1874,11 @@ const WOKWI = {
       "The repo holds sketch.ino, diagram.json, libraries.txt and wokwi.toml under wokwi/smart-parking/, plus screenshots of the free and full runs.",
     ],
     honest: "The wiring is my reference layout, since the original pin map was not available. This is a Wokwi rebuild of the capstone idea, not the original 2024 hardware, so the 95 percent accuracy and under 50 ms figures are from the original project notes, not from this circuit.",
-    steps: "Press Run it in Wokwi after the public project is published. Until then, copy the three files from wokwi/smart-parking/ into a new Arduino Uno project in Wokwi, add LiquidCrystal and Servo in Library Manager, press Start, then click a bay HC-SR04 and move its slider.",
+    steps: "Open the public Wokwi project and press Start. Click a bay HC-SR04 and move its distance slider. The files are also in wokwi/ if you want to copy them into your own Wokwi editor.",
     runLabel: "Run it in Wokwi",
-    runHref: "https://wokwi.com/projects/REPLACE_WITH_PARKING_PROJECT_ID", // one line to fill with the public Wokwi project URL
+    runHref: "https://wokwi.com/projects/484367128289681409",
     filesHref: "https://github.com/dwijjoshi14/smart-parking-assistant/tree/main/wokwi/smart-parking",
-    publicNote: "The public Wokwi project link is not published yet. The Run it in Wokwi button points to one placeholder URL in app.js; the circuit files and both screenshots are already in the repo.",
+    publicNote: "The public Wokwi project is saved and ready to run. Press Start, then click a bay HC-SR04 and move its distance slider.",
   },
 };
 
@@ -2089,7 +2089,7 @@ const MODELWHY = {
   "sentinel": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
   "tandem-sim": "The repo twin is C11 and C++20 with a switching solver, and it needs a desktop toolchain. This viewer stays because it runs a simplified lumped model of the same coupled pair with the repo's constants, so you can drag the load, gain and link delay right here.",
   "joint-cad-fea": "The real CAD and FEA need FreeCAD and CalculiX on a desktop. This 3D viewer stays because it uses the repo's measured interface dimensions and masses to show the 0.200 mm foot gap and the M3 screw clash; the repo has no STEP or GLB file.",
-  "smart-parking-assistant": "The Wokwi circuit in the panel above is the runnable build; the wiring is my reference layout because the original pin map was not available, and the public Wokwi link is pending. This sketch stays because it shows the 5 to 100 cm proximity feedback loop from the original capstone, with the reported 95 percent accuracy and under 50 ms loop.",
+  "smart-parking-assistant": "The Wokwi circuit in the panel above is the runnable build; the wiring is my reference layout because the original pin map was not available. This sketch stays because it shows the 5 to 100 cm proximity feedback loop from the original capstone, with the reported 95 percent accuracy and under 50 ms loop.",
 };
 
 const VIEWERS = {
