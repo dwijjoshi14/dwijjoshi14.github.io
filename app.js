@@ -2036,7 +2036,7 @@ const LIVEDEMOS = {
     head: "LIVE PANEL · DESIGN VIEWER AND LOSS CALCULATION",
     tag: "KICAD BOARD · LOSS MODEL · NOT TESTED",
     title: "Explore the driver board",
-    embed: "demos/bldc-driver-board/index.html?embed=1&v=1",
+    embed: "demos/bldc-driver-board/index.html?embed=1&v=2",
     embedTitle: "BLDC Driver Board design viewer and loss calculation",
     embedHeight: 1240,
     embedHeightMobile: 1820,
