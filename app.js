@@ -2041,8 +2041,10 @@ const MODELWHY = {
   "clause-check": "The live tool is linked in the Live demo panel above. This sketch stays as a small illustration of the zero upload promise, enforced by the live page's Content Security Policy.",
   "fpga-uart-spi": "The real bridge is Verilog verified in Icarus Verilog and synthesised for iCE40 UP5K, which needs a desktop toolchain rather than a browser. This hand drawn sketch shows why one shared register bank matters; the 438 checks and synthesis numbers come from the repo.",
   "tandem-control-model": "The real model is Python and Xcos, which need a desktop install. This block diagram sketch is a hand drawn map of the same cascade; the committed step response above and the 68 tests come from the repo.",
-  "sentinel-orbit-agent": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
+  "sentinel": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
   "smart-parking-assistant": "No public repo, pin map or parts list exists for this first year capstone, so there is no circuit to build honestly. This sketch uses only the reported numbers: 95 percent accuracy from 5 to 100 cm and a loop under 50 ms.",
+  "tandem-sim": "The repo twin is C11 and C++20 with a switching solver, and it needs a desktop toolchain. This viewer stays because it runs a simplified lumped model of the same coupled pair with the constants from the repo, so you can drag the load, gain and link delay right here.",
+  "joint-cad-fea": "The real CAD and FEA need FreeCAD and CalculiX on a desktop. This 3D viewer stays because it uses the measured interface dimensions and masses from the repo to show the 0.200 mm foot gap and the M3 screw clash; the repo has no STEP or GLB file yet.",
 };
 
 const VIEWERS = {
