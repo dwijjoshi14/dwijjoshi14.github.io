@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
-<title>BLDC Driver Board: design viewer and loss calculation</title>
-<meta name="description" content="KiCad BLDC driver board viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus a conduction loss and junction temperature calculation from BOM datasheet values. Design only, not built or tested." />
+<title>BLDC Driver Board rev B: board viewer, copper width and loss calculation</title>
+<meta name="description" content="KiCad BLDC driver board rev B viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus an IPC 2221 copper width table, conduction loss and junction temperature calculation. Design only, not built or tested." />
 <style>
   :root {
     --bg: #050817; --panel: #0a1026; --panel2: #0d1533; --ink: #f4efe2;
@@ -124,10 +124,11 @@
   <header class="hero">
     <p class="eyebrow"><span>Design file viewer</span><span>Power calculation</span><span>Not tested</span></p>
     <h1>BLDC <span>Driver</span> Board</h1>
-    <p class="lede"><b>A 24 V three phase motor driver board in KiCad.</b> Hover or tap a marker on the board render to read what each block does. Move the sliders to see the loss and junction temperature estimate change. This is a design file set and a calculation, not a built or tested board.</p>
+    <p class="lede"><b>Rev B of a 24 V three phase motor driver board in KiCad.</b> Hover or tap a marker on the board render to read each block. Move the sliders to see the copper width need, loss and junction temperature estimate. Rev B adds 4.6 mm power buses, two solid GND planes and one solid +24V plane on a 6 layer board. This is a design file set and a calculation, not a built or tested board.</p>
     <div class="flags">
+      <span class="flag">Rev B · 6 layer · 2 oz</span>
       <span class="flag">98 parts · 65 named nets</span>
-      <span class="flag">4 layer · 110 x 90 mm</span>
+      <span class="flag">110 x 90 mm</span>
       <span class="flag">ERC 0 · DRC 0</span>
       <span class="flag red">Not fabricated · not tested</span>
     </div>
@@ -137,7 +138,7 @@
     <section class="card" aria-label="Board viewer">
       <div class="card-head"><span>Board render · hover or tap a marker</span><span id="viewName">Top side</span></div>
       <div class="board-wrap" id="boardWrap">
-        <img id="boardImg" src="board_top.png" alt="Top render of the BLDC driver board: XT60 input at left, three half bridges across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
+        <img id="boardImg" src="board_top.png" alt="Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
         <button class="hot" style="left:21.2%;top:31.9%" data-side="left" aria-label="Input: XT60 connector and reverse protection">
           <span class="tip"><b>Input · 24 V</b>XT60 connector J1, P channel reverse polarity FET Q7, diode D1 and bulk capacitors C1 and C2.<i>Design only, not tested.</i></span>
         </button>
@@ -173,25 +174,29 @@
       <p class="board-cap" id="boardCap">Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details.</p>
     </section>
 
-    <section class="card" aria-label="Loss and temperature calculation">
-      <div class="card-head"><span>Loss and temperature calculation</span><span>Reads BOM datasheet values</span></div>
+    <section class="card" aria-label="Copper width, loss and temperature calculation">
+      <div class="card-head"><span>Copper width and loss check</span><span>IPC 2221 and BOM values</span></div>
       <div class="readout-top">
-        <div class="big" id="tjCard"><div class="k">Junction temperature estimate</div><div class="v"><span id="tjVal">77.1</span><small>&deg;C</small></div><div class="s" id="tjSub">Against 175 &deg;C limit · 40 &deg;C ambient</div></div>
-        <div class="big"><div class="k">Hottest FET loss</div><div class="v"><span id="fetVal">0.93</span><small>W</small></div><div class="s" id="fetSub">One high or low side device</div></div>
+        <div class="big" id="tjCard"><div class="k">Junction temperature estimate</div><div class="v"><span id="tjVal">64.4</span><small>&deg;C</small></div><div class="s" id="tjSub">Against 175 &deg;C limit · 40 &deg;C ambient</div></div>
+        <div class="big"><div class="k">Hottest FET loss</div><div class="v"><span id="fetVal">0.61</span><small>W</small></div><div class="s" id="fetSub">One high or low side device</div></div>
       </div>
       <div class="rows">
-        <div class="row"><span>Conduction, high side FET</span><b id="hsVal">0.41 W</b></div>
-        <div class="row"><span>Conduction, low side FET</span><b id="lsVal">0.41 W</b></div>
-        <div class="row"><span>Switching per FET</span><b id="swVal">0.11 W</b></div>
-        <div class="row"><span>Shunt loss, each / total</span><b id="shVal">0.20 / 0.40 W</b></div>
-        <div class="row"><span>Whole bridge total</span><b id="totVal">3.36 W</b></div>
+        <div class="row"><span>Copper needed, 2 oz outer</span><b id="cuExt">4.52 mm</b></div>
+        <div class="row"><span>Copper needed, 2 oz inner</span><b id="cuInt">11.75 mm</b></div>
+        <div class="row"><span>Copper set on power buses</span><b>4.6 mm</b></div>
+        <div class="row"><span>Copper fit</span><b id="cuFit">Fits 4.6 mm bus and 16 A terminal</b></div>
+        <div class="row"><span>Conduction, high side FET</span><b id="hsVal">0.52 W</b></div>
+        <div class="row"><span>Conduction, low side FET</span><b id="lsVal">0.52 W</b></div>
+        <div class="row"><span>Switching per FET</span><b id="swVal">0.08 W</b></div>
+        <div class="row"><span>Shunt loss, each / total</span><b id="shVal">0.26 / 0.51 W</b></div>
+        <div class="row"><span>Whole bridge total</span><b id="totVal">4.17 W</b></div>
       </div>
       <div class="controls">
-        <div class="ctl"><label for="cur">Phase current</label><input id="cur" type="range" min="0" max="40" step="1" value="20" /><output id="curOut" for="cur">20 A</output></div>
+        <div class="ctl"><label for="cur">Phase current</label><input id="cur" type="range" min="0" max="40" step="1" value="16" /><output id="curOut" for="cur">16 A</output></div>
         <div class="ctl"><label for="fsw">PWM frequency</label><input id="fsw" type="range" min="5" max="40" step="1" value="20" /><output id="fswOut" for="fsw">20 kHz</output></div>
         <div class="ctl"><label for="duty">High side duty</label><input id="duty" type="range" min="0.05" max="0.95" step="0.05" value="0.5" /><output id="dutyOut" for="duty">0.50</output></div>
       </div>
-      <p class="readnote"><b>Datasheet values from docs/bom.csv:</b> Rds(on) max 4.1 mOhm at Vgs 10 V, tr 11 ns, tf 11 ns, RthJC 2.1 K/W, Tj max 175 C, shunt 2 mOhm x2. <b>Assumptions:</b> 24 V bus, 40 C ambient, 38 K/W case to ambient, flat phase current, switching loss 0.5 x V x I x (tr + tf) x fsw. This is a calculation only, not a measurement.</p>
+      <p class="readnote"><b>Copper check:</b> IPC 2221, 2 oz outer and 2 oz inner copper, 20 C rise above 40 C ambient. The buses are set to 4.6 mm. <b>Datasheet values from docs/bom.csv:</b> Rds(on) max 4.1 mOhm at Vgs 10 V, tr 11 ns, tf 11 ns, RthJC 2.1 K/W, Tj max 175 C, shunt 2 mOhm x2. <b>Assumptions:</b> 24 V bus, 40 C ambient, 38 K/W case to ambient, flat phase current, switching loss 0.5 x V x I x (tr + tf) x fsw. This is a calculation only, not a measurement.</p>
     </section>
   </div>
 
@@ -200,9 +205,25 @@
     <div class="plotbox"><img src="power_thermal.png" alt="Two plots: hottest FET loss and junction temperature estimate against phase current at duties 0.1, 0.5 and 0.9, with the 175 C limit line" loading="lazy" /></div>
   </section>
 
+  <section class="card wide" aria-label="Copper width against current">
+    <div class="card-head"><span>Copper width against current</span><span>IPC 2221 · 20 C rise · 2 oz set</span></div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:10.5px;text-align:right">
+        <thead><tr style="color:var(--gold);text-transform:uppercase;letter-spacing:.08em;font-size:9.5px"><th style="text-align:left;padding:6px;border-bottom:1px solid var(--line)">Copper</th><th style="padding:6px;border-bottom:1px solid var(--line)">5 A</th><th style="padding:6px;border-bottom:1px solid var(--line)">10 A</th><th style="padding:6px;border-bottom:1px solid var(--line)">16 A</th><th style="padding:6px;border-bottom:1px solid var(--line)">20 A</th><th style="padding:6px;border-bottom:1px solid var(--line)">30 A</th></tr></thead>
+        <tbody>
+          <tr><td style="text-align:left;padding:6px;color:var(--muted)">1 oz outer</td><td>1.82</td><td>4.72</td><td>9.03</td><td>12.29</td><td>21.50</td></tr>
+          <tr><td style="text-align:left;padding:6px;color:var(--muted)">1 oz inner</td><td>4.72</td><td>12.29</td><td>23.50</td><td>31.97</td><td>55.92</td></tr>
+          <tr style="color:var(--green)"><td style="text-align:left;padding:6px">2 oz outer</td><td>0.91</td><td>2.36</td><td>4.52</td><td>6.14</td><td>10.75</td></tr>
+          <tr style="color:var(--green)"><td style="text-align:left;padding:6px">2 oz inner</td><td>2.36</td><td>6.14</td><td>11.75</td><td>15.98</td><td>27.96</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="readnote"><b>Width in mm.</b> Rev B uses 2 oz outer and 2 oz inner copper and sets the power buses to 4.6 mm. The 16 A design point needs 4.52 mm outer, so the buses fit. Inner copper needs 11.75 mm at 16 A, so the +24V plane and both GND planes are solid and far wider. At 20 A the outer need is 6.14 mm and at 30 A it is 10.75 mm, above the 4.6 mm bus. Rev B does not claim 30 A continuous. The logic rails +5V and +3V3 stay at 0.2 mm for assumed loads of 0.5 A and 0.3 A. Source: tools/trace_width.py and reports/trace_width.md. Calculation only, not a measurement.</p>
+  </section>
+
   <section class="honest" aria-label="Real and simulated">
-    <p><span class="tag">Real</span>The KiCad schematic, 4 layer PCB, symbol and footprint libraries, Gerber and drill files, BOM and pick and place files in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The board render above comes from the real board file.</p>
-    <p class="sim"><span class="tag">Simulated</span>The board is not fabricated, assembled or tested, so no measurement exists. The hover labels describe the design. The loss and temperature numbers are a calculation from BOM datasheet values and stated assumptions. Check the board and its power copper before ordering or running high current.</p>
+    <p><span class="tag">Real</span>The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, symbol and footprint libraries, Gerber and drill files, BOM, pick and place files, trace width script and table in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The board render above comes from the real rev B board file.</p>
+    <p class="sim"><span class="tag">Simulated</span>The board is not fabricated, assembled or tested, so no measurement exists. The hover labels describe the design. The copper width table and the loss and temperature numbers are calculations from IPC 2221, BOM datasheet values and stated assumptions. Check the board and its power copper before ordering or running high current.</p>
   </section>
 
   <div class="foot">
@@ -214,11 +235,24 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var RDS = 0.0041, TR = 11e-9, TF = 11e-9, RTHJC = 2.1, RTHCA = 38, TA = 40, VBUS = 24, RSH = 0.002, SHN = 2;
+  var CU_OZ = 2, RISE = 20, SET_W = 4.6;
   var cur = $("cur"), fsw = $("fsw"), duty = $("duty");
   function fmt(x, n) { return Number(x).toFixed(n); }
+  function widthMM(I, external) {
+    var k = external ? 0.048 : 0.024;
+    var area = Math.pow(I / (k * Math.pow(RISE, 0.44)), 1 / 0.725);
+    return area / (CU_OZ * 1.378) * 0.0254;
+  }
   function update() {
     var I = Number(cur.value), F = Number(fsw.value) * 1000, D = Number(duty.value);
     $("curOut").textContent = I + " A";
+    var ext = widthMM(I, true), inner = widthMM(I, false);
+    $("cuExt").textContent = fmt(ext, 2) + " mm";
+    $("cuInt").textContent = fmt(inner, 2) + " mm";
+    var fit = $("cuFit");
+    if (I > 16) { fit.textContent = "Above 16 A terminal rating"; fit.style.color = "#ffb5bd"; }
+    else if (ext > SET_W) { fit.textContent = "Needs " + fmt(ext, 2) + " mm, bus is 4.6 mm"; fit.style.color = "#ffb5bd"; }
+    else { fit.textContent = "Fits 4.6 mm bus and 16 A terminal"; fit.style.color = ""; }
     $("fswOut").textContent = Number(fsw.value) + " kHz";
     $("dutyOut").textContent = fmt(D, 2);
     var condHs = I * I * RDS * D;
@@ -251,7 +285,7 @@
     btnBottom.setAttribute("aria-pressed", String(bottom));
     document.body.classList.toggle("view-bottom", bottom);
     img.src = bottom ? "board_bottom.png" : "board_top.png";
-    img.alt = bottom ? "Bottom render of the BLDC driver board: copper routing and planes on the underside" : "Top render of the BLDC driver board: XT60 input at left, three half bridges across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom";
+    img.alt = bottom ? "Rev B bottom render of the BLDC driver board: wide 4.6 mm phase and input buses on B.Cu, stitching vias and signal routing" : "Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom";
     $("viewName").textContent = bottom ? "Bottom side" : "Top side";
     $("boardCap").textContent = bottom ? "Bottom side. Copper routing, vias and pours. Markers describe the top side parts, so switch back to Top render to use them." : "Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details.";
   }
