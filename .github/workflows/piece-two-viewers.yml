@@ -29,13 +29,13 @@ jobs:
       - name: Verify hashes
         run: |
           sha256sum -c <<'SUMS'
-6572e2636ac2da04439f6a93c10dbf0e90903c923a2aba1d1983024fcc214478  index.html
-7440386b6a952f8ef870e067848ca47f9895edf752601598e2c1aa1c8d58f9d6  style.css
-bff153e1eb482037587fefdd352892c76f2de810e7b34eeabdc77c6181568913  app.js
-27324ac81ebfb942a070650e083e98d7250dc5171cf5bb8004115deb10800989  viewers.js
-15c4043bd728127f67b8a591dbab88b3e79583dc90affb1436fb30db0f98f5c0  README.md
-e54611d159cc1343f2290ba821fc0d3b04f6d08b88f746ee8c198cb60d9b4fc6  assets/models/index.json
-f874b08a00b4716220ea602d4d4c207c32c91dcb8561219abb26eed1a033243c  assets/models/README.md
+          6572e2636ac2da04439f6a93c10dbf0e90903c923a2aba1d1983024fcc214478  index.html
+          7440386b6a952f8ef870e067848ca47f9895edf752601598e2c1aa1c8d58f9d6  style.css
+          bff153e1eb482037587fefdd352892c76f2de810e7b34eeabdc77c6181568913  app.js
+          27324ac81ebfb942a070650e083e98d7250dc5171cf5bb8004115deb10800989  viewers.js
+          15c4043bd728127f67b8a591dbab88b3e79583dc90affb1436fb30db0f98f5c0  README.md
+          e54611d159cc1343f2290ba821fc0d3b04f6d08b88f746ee8c198cb60d9b4fc6  assets/models/index.json
+          f874b08a00b4716220ea602d4d4c207c32c91dcb8561219abb26eed1a033243c  assets/models/README.md
           SUMS
       - name: Commit and push to main
         env:
@@ -51,7 +51,7 @@ f874b08a00b4716220ea602d4d4c207c32c91dcb8561219abb26eed1a033243c  assets/models/
 
           TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Haptic Joint, IMU Arm and Heat Management System now open with a lazy-loaded viewer and a compact version on each work card. Added viewers.js, the Three.js import map, viewer styles and assets/models manifest.
 
-          🤖 Generated with Freebuff
+          Generated with Freebuff
 
           Co-Authored-By: Freebuff <noreply@freebuff.com>
           MSG
