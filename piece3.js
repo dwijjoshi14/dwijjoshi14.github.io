@@ -18,6 +18,7 @@ function initBackdrop() {
   let W = 0;
   let H = 0;
   let nodes = [];
+  let edges = [];
   let px = -1;
   let py = -1;
   let running = false;
@@ -37,15 +38,15 @@ function initBackdrop() {
     const b = base.getContext("2d");
     b.setTransform(dpr, 0, 0, dpr, 0, 0);
     const g = b.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, "#0b1020");
-    g.addColorStop(0.5, "#080b14");
-    g.addColorStop(1, "#0b0f22");
+    g.addColorStop(0, "#0a1130");
+    g.addColorStop(0.48, "#070b1e");
+    g.addColorStop(1, "#050817");
     b.fillStyle = g;
     b.fillRect(0, 0, W, H);
 
     // halftone dot grid
-    b.fillStyle = "rgba(244,239,226,0.065)";
-    const step = 28;
+    b.fillStyle = "rgba(245,240,226,0.04)";
+    const step = 30;
     let row = 0;
     for (let y = step / 2; y < H + step; y += step, row++) {
       for (let x = row % 2 ? step : step / 2; x < W + step; x += step) {
@@ -54,29 +55,60 @@ function initBackdrop() {
         b.fill();
       }
     }
-    // warm red wash top right, cool blue wash bottom left
-    const warm = b.createRadialGradient(W * 0.84, H * 0.08, 0, W * 0.84, H * 0.08, Math.max(W, H) * 0.6);
-    warm.addColorStop(0, "rgba(225,29,51,0.18)");
-    warm.addColorStop(1, "rgba(225,29,51,0)");
+    // Star Stream washes: midnight blue below, a little red above, pale gold at the top
+    const warm = b.createRadialGradient(W * 0.84, H * 0.06, 0, W * 0.84, H * 0.06, Math.max(W, H) * 0.58);
+    warm.addColorStop(0, "rgba(217,20,44,0.12)");
+    warm.addColorStop(1, "rgba(217,20,44,0)");
     b.fillStyle = warm;
     b.fillRect(0, 0, W, H);
-    const cool = b.createRadialGradient(W * 0.1, H * 0.88, 0, W * 0.1, H * 0.88, Math.max(W, H) * 0.55);
-    cool.addColorStop(0, "rgba(39,72,216,0.22)");
-    cool.addColorStop(1, "rgba(39,72,216,0)");
+    const cool = b.createRadialGradient(W * 0.08, H * 0.9, 0, W * 0.08, H * 0.9, Math.max(W, H) * 0.58);
+    cool.addColorStop(0, "rgba(42,84,224,0.2)");
+    cool.addColorStop(1, "rgba(42,84,224,0)");
     b.fillStyle = cool;
     b.fillRect(0, 0, W, H);
+    const pale = b.createRadialGradient(W * 0.5, -H * 0.08, 0, W * 0.5, -H * 0.08, Math.max(W, H) * 0.62);
+    pale.addColorStop(0, "rgba(255,231,173,0.08)");
+    pale.addColorStop(1, "rgba(255,231,173,0)");
+    b.fillStyle = pale;
+    b.fillRect(0, 0, W, H);
 
-    const count = Math.round(clamp((W * H) / 28000, 22, 64));
+    /* three quiet constellations (the watching audience) plus dust */
     nodes = [];
-    for (let i = 0; i < count; i++) {
+    edges = [];
+    const palette = ["#ffe7ad", "#fff3d0", "#93b4ff", "#ffe7ad", "#fff3d0", "#ff5a70"];
+    const clusters = [
+      [[0, 0], [0.055, -0.055], [0.105, -0.005], [0.085, 0.07], [0.0, 0.085], [-0.055, 0.045]],
+      [[0, 0], [-0.06, -0.05], [-0.115, 0.005], [-0.07, 0.07], [0.015, 0.075], [0.075, 0.11]],
+      [[0, 0], [0.07, -0.045], [0.125, 0.005], [0.095, 0.075], [0.01, 0.085], [-0.07, 0.055], [-0.11, -0.015]],
+    ];
+    const centers = [[0.16, 0.28], [0.82, 0.22], [0.62, 0.8]];
+    clusters.forEach((pts, gi) => {
+      const ids = pts.map((pt, k) => {
+        const idx = nodes.length;
+        nodes.push({
+          x: clamp((centers[gi][0] + pt[0]) * W, 18, W - 18),
+          y: clamp((centers[gi][1] + pt[1]) * H, 18, H - 18),
+          vx: (Math.random() - 0.5) * 0.04,
+          vy: (Math.random() - 0.5) * 0.04,
+          r: 1.05 + Math.random() * 0.75,
+          c: palette[(idx + gi) % palette.length],
+          ph: Math.random() * Math.PI * 2,
+        });
+        return idx;
+      });
+      for (let k = 0; k < ids.length; k++) edges.push([ids[k], ids[(k + 1) % ids.length]]);
+    });
+    const dustCount = Math.round(clamp((W * H) / 42000, 16, 40));
+    for (let i = 0; i < dustCount; i++) {
       nodes.push({
         x: Math.random() * W,
         y: Math.random() * H,
-        vx: (Math.random() - 0.5) * 0.9,
-        vy: (Math.random() - 0.5) * 0.9,
-        r: 0.9 + Math.random() * 1.6,
-        c: i % 6 === 0 ? "#ff3b52" : i % 4 === 0 ? "#f4efe2" : "#8fb0ff",
+        vx: (Math.random() - 0.5) * 0.16,
+        vy: (Math.random() - 0.5) * 0.16,
+        r: 0.55 + Math.random() * 0.95,
+        c: i % 5 === 0 ? "#93b4ff" : i % 7 === 0 ? "#ff9aa8" : "#ffe7ad",
         ph: Math.random() * Math.PI * 2,
+        dust: true,
       });
     }
     draw(performance.now());
@@ -90,8 +122,8 @@ function initBackdrop() {
 
     if (px >= 0) {
       const aura = ctx.createRadialGradient(px, py, 0, px, py, 230);
-      aura.addColorStop(0, "rgba(143,176,255,0.17)");
-      aura.addColorStop(0.45, "rgba(255,59,82,0.06)");
+      aura.addColorStop(0, "rgba(255,231,173,0.09)");
+      aura.addColorStop(0.45, "rgba(147,180,255,0.05)");
       aura.addColorStop(1, "rgba(0,0,0,0)");
       ctx.fillStyle = aura;
       ctx.fillRect(px - 230, py - 230, 460, 460);
@@ -108,23 +140,18 @@ function initBackdrop() {
       }
     }
 
-    // constellation lines between drifting nodes
+    // constellation lines: only inside the three watching clusters
     ctx.lineWidth = 1;
-    for (let i = 0; i < nodes.length; i++) {
+    for (const [i, j] of edges) {
       const a = nodes[i];
-      for (let j = i + 1; j < nodes.length; j++) {
-        const b = nodes[j];
-        const dx = a.x - b.x;
-        const dy = a.y - b.y;
-        const d2 = dx * dx + dy * dy;
-        if (d2 > 128 * 128) continue;
-        const al = (1 - Math.sqrt(d2) / 128) * 0.24;
-        ctx.strokeStyle = "rgba(143,176,255," + al.toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.stroke();
-      }
+      const b = nodes[j];
+      if (!a || !b) continue;
+      const al = 0.1 + 0.05 * Math.sin(ts * 0.0007 + a.ph);
+      ctx.strokeStyle = "rgba(255,231,173," + al.toFixed(3) + ")";
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
     }
 
     // pointer constellation: red threads to the pointer
@@ -134,8 +161,8 @@ function initBackdrop() {
         const dy = n.y - py;
         const d = Math.hypot(dx, dy);
         if (d > 190) continue;
-        const al = (1 - d / 190) * 0.42;
-        ctx.strokeStyle = "rgba(255,59,82," + al.toFixed(3) + ")";
+        const al = (1 - d / 190) * 0.32;
+        ctx.strokeStyle = "rgba(255,64,88," + al.toFixed(3) + ")";
         ctx.beginPath();
         ctx.moveTo(px, py);
         ctx.lineTo(n.x, n.y);
@@ -144,8 +171,8 @@ function initBackdrop() {
     }
 
     for (const n of nodes) {
-      const tw = REDUCED ? 1 : 0.62 + 0.38 * Math.sin(ts * 0.0013 + n.ph);
-      ctx.globalAlpha = 0.28 + 0.62 * tw;
+      const tw = REDUCED ? 1 : 0.62 + 0.38 * Math.sin(ts * 0.0011 + n.ph);
+      ctx.globalAlpha = (n.dust ? 0.18 : 0.34) + (n.dust ? 0.3 : 0.58) * tw;
       ctx.fillStyle = n.c;
       ctx.beginPath();
       ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
@@ -401,9 +428,9 @@ function initHolo() {
   }
   // orbit rings around the figure
   const ORBITS = [
-    { r: 0.84, tx: 0.42, tz: 0.0, kind: "orbit", speed: 0.7, off: 0, sat: "#8fb0ff" },
+    { r: 0.84, tx: 0.42, tz: 0.0, kind: "orbit", speed: 0.7, off: 0, sat: "#ffe7ad" },
     { r: 0.74, tx: -0.6, tz: 0.34, kind: "orbit2", speed: 0.55, off: 2.1, sat: "#ff3b52" },
-    { r: 0.92, tx: 0.16, tz: -0.42, kind: "orbit", speed: 0.48, off: 4.2, sat: "#f4efe2" },
+    { r: 0.92, tx: 0.16, tz: -0.42, kind: "orbit", speed: 0.48, off: 4.2, sat: "#f5f0e2" },
   ];
   function orbitPoint(o, a, phase) {
     const x0 = Math.cos(a + phase) * o.r;
@@ -755,22 +782,22 @@ function initGuide() {
   const TIPS = {
     hero: {
       where: "SC 00 · PROLOGUE",
-      tip: "Sixteen builds here. Each card opens a demo you can run.",
+      tip: "Sixteen builds wait in the Star Stream. Pick a star to open its scenario.",
     },
     work: {
       where: "SC 01 · SELECTED WORK",
-      tip: "Filter by type, or open a card for its demo and story.",
+      tip: "Pick any star. The window shows the build; open the story for its live demo.",
     },
     operator: {
       where: "SC 02 · OPERATOR",
-      tip: "Quick facts sit in the blue panel. Toolkit below.",
+      tip: "Quick facts sit in the panel. The toolkit opens on click.",
     },
     track: {
       where: "SC 03 · TRACK RECORD",
       tip: "Open any row for detail. Eleven roles, four awards.",
     },
     contact: {
-      where: "SC 04 · CONTACT",
+      where: "SC 04 · EPILOGUE",
       tip: "Email is fastest. The console answers common questions.",
     },
   };
@@ -786,10 +813,10 @@ function initGuide() {
   let pointTimer = 0;
 
   // elements the guide must never sit on: headings, buttons, fields, card titles
-  const BOT_SEL = "h1,h2,h3,h4,h5,button,input,select,textarea,summary,[role=button],.card-title,.card-open,.role-title,.sys-title,.sys-grid b,.sys-head span,.sys-rows span,.sys-watch span";
+  const BOT_SEL = "h1,h2,h3,h4,h5,button,input,select,textarea,summary,[role=button],.sw-title,.sw-actions,.role-title,.sys-grid b,.sys-head span,.sys-rows span,.sys-watch span,.star-btn";
   const BUBBLE_SEL = BOT_SEL;
   // fallback for the bubble only: headings, buttons, fields and titles stay protected
-  const BUBBLE_MIN = "h1,h2,h3,h4,h5,button,input,select,textarea,summary,[role=button],.card-title,.role-title,.sys-title";
+  const BUBBLE_MIN = "h1,h2,h3,h4,h5,button,input,select,textarea,summary,[role=button],.sw-title,.role-title";
   const secs = $$("section[data-sec]");
   const isStoryOpen = () => document.documentElement.classList.contains("story-open");
 
@@ -977,11 +1004,11 @@ function initGuide() {
     const cur = activeSection();
     if (cur !== active) {
       active = cur;
+      if (bubbleOpen) closeBubble();
       if (!off && !isStoryOpen()) {
         guide.classList.add("is-point");
         clearTimeout(pointTimer);
         pointTimer = setTimeout(() => guide.classList.remove("is-point"), 2400);
-        if (!REDUCED) showTip(cur, false);
       }
     }
     scheduleCheck();
@@ -1007,11 +1034,6 @@ function initGuide() {
   guide.classList.toggle("is-off", off);
   active = activeSection();
   scheduleCheck();
-  if (!off && !REDUCED && !isStoryOpen()) {
-    setTimeout(() => {
-      if (!off && active === "hero" && !isStoryOpen()) showTip("hero", false);
-    }, 1400);
-  }
 }
 
 /* ── boot ─────────────────────────────────────────────────────── */

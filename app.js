@@ -2015,7 +2015,7 @@ function destroyViewers(root) {
   });
 }
 function pauseCompacts(pause) {
-  $$(".card [data-viewer]").forEach((el) => {
+  $$("[data-viewer][data-mode='compact']").forEach((el) => {
     const st = viewerState.get(el);
     if (!st || !st.api) return;
     if (pause) {
@@ -2029,55 +2029,201 @@ function pauseCompacts(pause) {
 
 let activeFilter = "all";
 
-function cardHTML(p, i) {
-  const catLabel = p.cats.map((c) => CATS[c].label).slice(0, 3).join(" · ");
-  const fact = p.facts[0] ? p.facts[0][0] + ": " + p.facts[0][1] : "";
-  const v = VIEWERS[p.slug];
-  const flag = p.status ? '<span class="card-flag mono">' + esc(p.status) + "</span>" : "";
-  const media = v
-    ? '<div class="card-canvas viewer-canvas" data-viewer="' + v.key + '" data-mode="compact"><canvas aria-hidden="true"></canvas><p class="viewer-fallback viewer-fallback-sm" aria-hidden="true">' + esc(v.fallbackShort) + "</p>" + flag + "</div>"
-    : '<div class="card-canvas"><canvas data-mini="' + p.slug + '" aria-hidden="true"></canvas>' + flag + "</div>";
+/* ── project showcase: the Star Stream map ───────────────────────
+   Sixteen projects are grouped into four constellations. The map
+   picks one star; one blue scenario window shows its live look,
+   short line, tech and a door into the story. On narrow screens the
+   map folds into a compact grouped list.
+──────────────────────────────────────────────────────────────── */
+const SHOWCASE_GROUPS = [
+  {
+    key: "motion", tag: "Main Scenario", label: "Motion & Control",
+    slugs: ["tandem-sim", "bldc-drive", "plc-can-motor-rig", "rtos-task-scheduler", "tandem-control-model", "imu-robotic-arm"],
+    line: ["tandem-sim", "bldc-drive", "rtos-task-scheduler", "imu-robotic-arm", "tandem-control-model"],
+  },
+  {
+    key: "form", tag: "Main Scenario", label: "Hardware & Form",
+    slugs: ["fpga-uart-spi", "joint-cad-fea", "heat-management-system", "smart-parking-assistant"],
+    line: ["joint-cad-fea", "fpga-uart-spi", "heat-management-system", "smart-parking-assistant"],
+  },
+  {
+    key: "code", tag: "Main Scenario", label: "Software & Research",
+    slugs: ["predictive-maintenance-ml", "clearshift", "sentinel", "parallax-research"],
+    line: ["clearshift", "predictive-maintenance-ml", "sentinel", "parallax-research"],
+  },
+  {
+    key: "tools", tag: "Sub Scenario", label: "Tools & Craft",
+    slugs: ["dc-circuit-analyzer", "clause-check"],
+    line: ["dc-circuit-analyzer", "clause-check"],
+  },
+];
+
+const SHOWCASE_STARS = {
+  "fpga-uart-spi": { x: 13, y: 23, short: "FPGA Bridge" },
+  "joint-cad-fea": { x: 32, y: 15, short: "Haptic Joint" },
+  "heat-management-system": { x: 19, y: 40, short: "Heat System" },
+  "smart-parking-assistant": { x: 41, y: 33, short: "Smart Parking" },
+  "predictive-maintenance-ml": { x: 60, y: 24, short: "Predictive ML" },
+  "clearshift": { x: 78, y: 14, short: "ClearShift" },
+  "sentinel": { x: 69, y: 39, short: "Sentinel" },
+  "parallax-research": { x: 89, y: 31, short: "Parallax" },
+  "tandem-sim": { x: 10, y: 67, short: "TANDEM-SIM" },
+  "bldc-drive": { x: 24, y: 78, short: "BLDC Drive" },
+  "plc-can-motor-rig": { x: 8, y: 89, short: "PLC/CAN Rig" },
+  "rtos-task-scheduler": { x: 27, y: 90, short: "RTOS Tasks" },
+  "tandem-control-model": { x: 40, y: 70, short: "Tandem Model" },
+  "imu-robotic-arm": { x: 44, y: 86, short: "IMU Arm" },
+  "dc-circuit-analyzer": { x: 66, y: 63, short: "DC Solver" },
+  "clause-check": { x: 85, y: 76, short: "Clause Check" },
+};
+
+const SHOWCASE_GROUP_LABELS = {
+  form: { x: 6.5, y: 6, text: "Main Scenario · Hardware & Form" },
+  code: { x: 55.5, y: 6, text: "Main Scenario · Software & Research" },
+  motion: { x: 5, y: 55.5, text: "Main Scenario · Motion & Control" },
+  tools: { x: 62, y: 54.5, text: "Sub Scenario · Tools & Craft" },
+};
+
+let showcaseActive = "tandem-sim";
+let showcaseDemo = null;
+
+function groupForSlug(slug) {
+  return SHOWCASE_GROUPS.find((g) => g.slugs.includes(slug)) || SHOWCASE_GROUPS[0];
+}
+
+function showcaseStar(p, active) {
+  const m = SHOWCASE_STARS[p.slug];
+  if (!m) return "";
   return (
-    '<a class="card reveal" href="#/work/' + p.slug + '" data-slug="' + p.slug + '" data-cats="' + p.cats.join(" ") + '" style="--d:' + ((i % 3) * 70) + 'ms" aria-label="' + esc(p.title) + '. Open the full story and live demo.">' +
-      '<div class="card-top mono"><span class="card-idx">' + pad2(i + 1) + " / " + PROJECTS.length + '</span><span>' + esc(catLabel) + "</span></div>" +
-      media +
-      '<h3 class="card-title">' + esc(p.title) + "</h3>" +
-      '<p class="card-sub">' + esc(p.subtitle) + "</p>" +
-      '<p class="card-tagline">' + esc(p.short) + "</p>" +
-      '<div class="card-foot"><span class="card-fact">' + esc(fact) + '</span><span class="card-open">open story <i aria-hidden="true">→</i></span></div>' +
-    "</a>"
+    '<button type="button" class="star-btn" data-pick="' + p.slug + '" style="left:' + m.x + '%;top:' + m.y + '%" aria-pressed="' + (active ? "true" : "false") + '" aria-label="' + esc(p.title + ", " + p.subtitle) + '">' +
+      '<span class="star-glyph" aria-hidden="true"></span>' +
+      '<span class="star-name">' + esc(m.short) + "</span>" +
+    "</button>"
   );
 }
 
-function renderProjects() {
-  const grid = $("#projectGrid");
-  if (!grid) return;
-  grid.innerHTML = PROJECTS.map(cardHTML).join("");
-  $$("canvas[data-mini]", grid).forEach((c) => mountDemo(c.dataset.mini, c, null, true));
-  initViewers(grid);
-  const filtersEl = $("#filters");
-  const filterCount = $("#filterCount");
-  if (!filtersEl) return;
-  filtersEl.innerHTML = FILTER_ORDER.map((key) => {
-    const n = key === "all" ? PROJECTS.length : PROJECTS.filter((p) => p.cats.includes(key)).length;
-    const label = key === "all" ? "All" : CATS[key].label;
-    return '<button type="button" class="chip" data-filter="' + key + '" aria-pressed="' + (key === "all") + '">' + esc(label) + "<b>" + n + "</b></button>";
+function showcaseWindowHTML(p) {
+  const g = groupForSlug(p.slug);
+  const i = PROJECTS.findIndex((x) => x.slug === p.slug);
+  const v = VIEWERS[p.slug];
+  const w = WOKWI[p.slug];
+  const ext = p.links.find((l) => l.live);
+  const kind = v ? "INTERACTIVE MODEL" : "LIVE SKETCH";
+  const tech = p.stack.slice(0, 5).map((s) => "<li>" + esc(s) + "</li>").join("");
+  const fact = p.facts[0] ? p.facts[0][0].toUpperCase() + " · " + p.facts[0][1] : "";
+  return (
+    '<article class="scenario-window" aria-labelledby="showcaseTitle">' +
+      '<div class="sw-head mono"><span>[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</span><span class="sw-ctrl" aria-hidden="true">— ❐ ✖</span></div>' +
+      '<div class="sw-meta mono"><span>' + esc(kind) + "</span>" + (w ? '<span class="sw-wokwi">REAL WOKWI CIRCUIT IN STORY</span>' : "<span>" + esc(p.year) + "</span>") + "</div>" +
+      '<div class="sw-stage" id="showcaseStage"></div>' +
+      '<div class="sw-body">' +
+        '<p class="sw-overline mono">RECORD ' + pad2(i + 1) + " / " + pad2(PROJECTS.length) + " · " + esc(p.kicker) + "</p>" +
+        '<h3 class="sw-title" id="showcaseTitle">' + esc(p.title) + "</h3>" +
+        '<p class="sw-sub">' + esc(p.subtitle) + "</p>" +
+        '<p class="sw-short">' + esc(p.short) + "</p>" +
+        '<ul class="sw-tech" aria-label="Tech">' + tech + "</ul>" +
+        '<div class="sw-actions">' +
+          '<a class="story-link is-live" href="#/work/' + p.slug + '">Open the story <span aria-hidden="true">→</span></a>' +
+          (ext ? '<a class="story-link" href="' + esc(ext.href) + '" target="_blank" rel="noopener">' + esc(ext.label) + ' <span aria-hidden="true">↗</span></a>' : "") +
+        "</div>" +
+      "</div>" +
+      '<div class="sw-foot mono"><span>' + esc(fact) + "</span><span>Constellations are watching</span></div>" +
+    "</article>"
+  );
+}
+
+function showcaseHTML(activeSlug) {
+  const active = PROJECTS.find((p) => p.slug === activeSlug) || PROJECTS[0];
+  const lines = SHOWCASE_GROUPS.map((g) =>
+    '<polyline data-line="' + g.key + '" points="' + g.line.map((s) => { const m = SHOWCASE_STARS[s]; return m.x + "," + m.y; }).join(" ") + '" />'
+  ).join("");
+  const groupLabels = SHOWCASE_GROUPS.map((g) => {
+    const l = SHOWCASE_GROUP_LABELS[g.key];
+    return '<span class="map-group" style="left:' + l.x + '%;top:' + l.y + '%">' + esc(l.text) + "</span>";
   }).join("");
-  filtersEl.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-filter]");
-    if (!btn || !grid) return;
-    activeFilter = btn.dataset.filter;
-    $$(".chip", filtersEl).forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    let shown = 0;
-    $$(".card", grid).forEach((card) => {
-      const on = activeFilter === "all" || card.dataset.cats.split(" ").includes(activeFilter);
-      card.hidden = !on;
-      if (on) { card.classList.add("in"); shown += 1; }
-    });
-    if (filterCount) {
-      filterCount.textContent = "Showing " + shown + " of " + PROJECTS.length + " builds" + (activeFilter === "all" ? "" : " · " + CATS[activeFilter].label);
-    }
+  const stars = SHOWCASE_GROUPS.reduce((html, g) => {
+    return html + g.slugs.map((slug) => {
+      const p = PROJECTS.find((x) => x.slug === slug);
+      return p ? showcaseStar(p, p.slug === active.slug) : "";
+    }).join("");
+  }, "");
+  const index = SHOWCASE_GROUPS.map((g) => {
+    const btns = g.slugs.map((slug) => {
+      const p = PROJECTS.find((x) => x.slug === slug);
+      if (!p) return "";
+      const n = PROJECTS.findIndex((x) => x.slug === slug);
+      return '<button type="button" class="index-star" data-pick="' + p.slug + '" aria-pressed="' + (p.slug === active.slug) + '"><span class="index-num mono">' + pad2(n + 1) + "</span><span>" + esc(p.title) + "</span></button>";
+    }).join("");
+    return '<div class="index-group"><p class="index-group-head mono">[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</p><div class="index-grid">' + btns + "</div></div>";
+  }).join("");
+  return (
+    '<div class="showcase-grid">' +
+      '<section class="constellation-map" aria-label="Star Stream project map">' +
+        '<div class="map-head mono"><span>[ STAR STREAM · CHANNEL #BI-7623 ]</span><span>16 STARS · 4 CONSTELLATIONS</span></div>' +
+        '<div class="map-sky">' +
+          '<span class="map-watermark" aria-hidden="true">STAR<br />STREAM</span>' +
+          '<svg class="map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + "</svg>" +
+          groupLabels + stars +
+        "</div>" +
+        '<p class="map-foot mono"><span>[ A handful of constellations admire this scenario. ]</span><span aria-hidden="true">✦ CONSTELLATIONS WATCHING</span></p>' +
+      "</section>" +
+      '<div class="showcase-picker">' +
+        '<nav class="star-index" aria-label="Pick a project">' + index + "</nav>" +
+        '<div id="scenarioWindow">' + showcaseWindowHTML(active) + "</div>" +
+      "</div>" +
+    "</div>" +
+    '<p class="sr-only" id="showcaseLive" role="status" aria-live="polite"></p>'
+  );
+}
+
+function mountShowcaseLive(p) {
+  const root = $("#projectShowcase");
+  const stage = root ? $("#showcaseStage", root) : null;
+  if (!stage) return;
+  if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
+  const v = VIEWERS[p.slug];
+  if (v) {
+    stage.innerHTML = '<div class="showcase-live" data-viewer="' + v.key + '" data-mode="compact"><canvas role="img" aria-label="' + esc(v.alt) + '"></canvas><p class="viewer-fallback viewer-fallback-sm"><b>' + esc(v.title) + "</b> " + esc(v.fallbackShort) + ' <span class="vf-status">Loading the interactive model…</span></p></div>';
+    initViewers(stage);
+  } else {
+    stage.innerHTML = '<div class="showcase-live showcase-sketch"><canvas data-showcase-canvas aria-hidden="true"></canvas></div>';
+    showcaseDemo = mountDemo(p.slug, $("canvas", stage), null, true);
+  }
+}
+
+function selectShowcase(slug) {
+  const root = $("#projectShowcase");
+  const p = PROJECTS.find((x) => x.slug === slug);
+  if (!root || !p || slug === showcaseActive) return;
+  showcaseActive = slug;
+  $$("[data-pick]", root).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pick === slug)));
+  const g = groupForSlug(slug);
+  $$(".map-lines polyline", root).forEach((line) => line.classList.toggle("is-on", line.dataset.line === g.key));
+  const win = $("#scenarioWindow", root);
+  if (win) {
+    destroyViewers(win);
+    if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
+    win.innerHTML = showcaseWindowHTML(p);
+  }
+  mountShowcaseLive(p);
+  const live = $("#showcaseLive", root);
+  if (live) live.textContent = "Scenario window: " + p.title + ", " + p.subtitle + ".";
+}
+
+function renderProjects() {
+  const root = $("#projectShowcase");
+  if (!root) return;
+  const active = PROJECTS.find((p) => p.slug === showcaseActive) || PROJECTS[0];
+  showcaseActive = active.slug;
+  root.innerHTML = showcaseHTML(showcaseActive);
+  root.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-pick]");
+    if (!btn || !root.contains(btn)) return;
+    selectShowcase(btn.dataset.pick);
   });
+  const g = groupForSlug(active.slug);
+  $$(".map-lines polyline", root).forEach((line) => line.classList.toggle("is-on", line.dataset.line === g.key));
+  mountShowcaseLive(active);
 }
 
 /* ── project story ─────────────────────────────────────────────── */
