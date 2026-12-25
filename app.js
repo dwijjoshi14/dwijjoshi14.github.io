@@ -2074,7 +2074,7 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · MOCK BENCH RUN OF THE SAME ANALYSIS",
     tag: "PYTHON ANALYSIS · SYNTHETIC CAPTURE",
     title: "Run the step test readout",
-    embed: "demos/motor-test-rig/index.html?embed=1",
+    embed: "demos/motor-test-rig/index.html?embed=1&v=2",
     embedTitle: "Motor Test Rig mock bench step test readout",
     img: "demos/motor-test-rig/screenshot.png",
     alt: "Motor Test Rig mock bench readout with current, temperature and torque plots, mean Kt, peak efficiency, checks and a pass verdict",
