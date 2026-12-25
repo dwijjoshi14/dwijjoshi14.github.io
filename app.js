@@ -1803,15 +1803,165 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
 }
 
 /* ── project grid + filters ────────────────────────────────────── */
+/* ── piece-two viewers ─────────────────────────────────────────
+   Six stories swap their old 2D sketch for an interactive viewer
+   from viewers.js (one lazy-loaded module). Each of the six also
+   runs a compact version on its work card. Every entry carries a
+   text fallback and an honest note on what it runs on.
+──────────────────────────────────────────────────────────────── */
+const VIEWERS = {
+  "tandem-sim": {
+    key: "tandem", tag: "TANDEM-SIM", title: "TANDEM-SIM:",
+    alt: "Live coupled joint pair with sliders for coupling gain, load, disturbance and link delay. Joint A and joint B angles are plotted over time with the gap in radians.",
+    fallback: "Two joints are coupled over a delayed link, each with a passivity controller. Sliders set gain, load, disturbance and link delay; the pair resets every 3.2 s. At 40 N m/rad and 8 ms the repo's twin ends 0.696 rad apart without passivity and 0.111 rad with it; this viewer runs a simplified lumped model of the same pair.",
+    fallbackShort: "Coupled joints, delayed link: 0.696 rad apart without passivity, 0.111 rad with it.",
+    noteTag: "Documented model",
+    note: "Runs on a documented lumped model using the repo's constants (J 0.000586 kg m², hand spring 0.45 N m/rad, hand damping 0.02, stall torque 1.03 N m, 0.34 N m joint), not the C11/C++20 switching twin. Repo twin result at 8 ms, 40 N m/rad: 0.696 rad apart, 0.111 rad with passivity.",
+  },
+  "bldc-drive": {
+    key: "bldc", tag: "BLDC FOC", title: "BLDC Drive:",
+    alt: "Field-oriented control viewer: speed step response, d and q currents and three-phase current waveforms for a 20 kHz drive, with sliders for speed setpoint and load torque.",
+    fallback: "A 20 kHz dq field-oriented drive runs on the repo's motor constants: R 0.35 Ω, L 0.35 mH, Kt = Ke 0.043, J 1.2e-5 kg m², 4 pole pairs, 19.5 V bus, 5 A limit. Sliders set speed setpoint and load torque. Dead-time compensation cuts the ripple in this model.",
+    fallbackShort: "20 kHz FOC on repo motor constants: R 0.35 Ω, L 0.35 mH, 4 pole pairs, 19.5 V bus.",
+    noteTag: "Documented model",
+    note: "Runs on a documented dq motor model with the repo's motor.json constants. The repo has software-in-the-loop results only (dead-time error at 2 A: 0.0271 to 0.0049 A rms, 1000 rpm step, 0.02 N m load step, 44 tests). No bench data.",
+  },
+  "plc-can-motor-rig": {
+    key: "plc", tag: "PLC · CAN", title: "PLC/CAN Motor Rig:",
+    alt: "PLC scan cycle with two ladder rungs and three CAN nodes: PLC, drive and I/O. CAN frames travel on a 250 kbit/s bus, and a fault injection button cuts the bus to show the safe state.",
+    fallback: "A PLC drives a motor over CAN at 250 kbit/s with the seven DBC messages: speed command 0x100 every 100 ms, drive status 0x180, E-stop 0x020, fault reset 0x101, heartbeat 0x010. Cut the bus and the drive latches fault 3 after a 1.0 s command timeout. E-stop latches fault 4, and releasing it does not restart the motor: hold Reset for 0.5 s, then Start.",
+    fallbackShort: "Seven CAN frames at 250 kbit/s, E-stop latch, 1.0 s timeout, 0.5 s reset hold.",
+    noteTag: "Documented model",
+    note: "Runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo yet.",
+  },
+  "joint-cad-fea": {
+    key: "haptic", tag: "3D · CAD", title: "Haptic Joint, 3D:",
+    alt: "Interactive 3D model of a five-part haptic joint: mount plate, bearing housing, shaft, handle with a round knob and an encoder bracket. Drag across the model to separate or assemble the parts.",
+    fallback: "Five parts: mount plate 0.204 kg, bearing housing 0.109 kg, shaft 0.005 kg, handle 0.189 kg, encoder bracket 0.014 kg; 0.194 kg moves with the handle. Ø6 h6 shaft, 40 mm clamp span, 6.4 mm foot hole, Ø30 knob at 60 mm radius, top at 114 mm from the motor flange. Foot gap: as drawn 0.200 mm, 2× M3 screws −0.100 mm (fails), 2 dowels + 6.6 mm hole 0.266 mm (holds). First mode 73.37 Hz.",
+    fallbackShort: "Five-part joint: Ø6 shaft, 6.4 mm foot hole, Ø30 knob at 60 mm. Drag to explode.",
+    noteTag: "Code geometry + measured dims",
+    note: "Geometry is built in code from the repo's measured interface dimensions and masses; outer envelopes are simplified. The repo has no STEP or GLB file yet, so these are not the machined CAD faces. Drop haptic-joint.glb in assets/models/ to swap it in.",
+  },
+  "imu-robotic-arm": {
+    key: "imu", tag: "3D · IMU", title: "IMU Arm, 3D:",
+    alt: "Interactive 3D arm with base, shoulder and elbow joints driven by a simulated MPU-6050 stream through a complementary filter. Move the pointer over the canvas to tilt it.",
+    fallback: "A simulated MPU-6050 stream at 200 Hz with accelerometer noise and a 3 °/s gyro bias feeds a complementary filter that drives three servos: base, shoulder and elbow. Smoothing is the filter time constant, 10 to 300 ms. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, 200 Hz IMU task, 50 Hz servo PWM.",
+    fallbackShort: "Simulated MPU-6050 at 200 Hz, complementary filter, three-servo arm.",
+    noteTag: "Documented model",
+    note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is procedural. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown.",
+  },
+  "heat-management-system": {
+    key: "heat", tag: "THERMAL", title: "Heat Management System:",
+    alt: "Thermal model with sliders for ambient temperature, heat load and fan speed, a live temperature curve with the repo's fan threshold bands and a time to steady state readout.",
+    fallback: "A first-order thermal plant with sliders for ambient, load and fan. Fan thresholds from the repo: at or below 30 °C off, 30 to 60 °C 47%, 60 to 85 °C 70%, above 85 °C 100%. Turn on the inverted PMOS bug and the duty falls as temperature rises. Time to steady state is the 95% settling time of the curve.",
+    fallbackShort: "Thermal model with repo fan bands at 30, 60 and 85 °C, and the inverted PMOS bug.",
+    noteTag: "Documented model + repo thresholds",
+    note: "Runs on a first-order thermal model with the repo's fan threshold bands and the inverted PMOS PWM bug (255 − duty). The thermal constants are illustrative: the repo gives no plant constants, and the ±2 °C result belongs to the MTE301 group build and is not re-measured here.",
+  },
+};
+
+let viewerModPromise = null;
+const viewerState = new WeakMap();
+function loadViewerModule() {
+  if (!viewerModPromise) {
+    viewerModPromise = import("./viewers.js").catch((err) => {
+      viewerModPromise = null;
+      throw err;
+    });
+  }
+  return viewerModPromise;
+}
+function viewerPanelHTML(p, v, catLabel) {
+  return (
+    '<section class="demo-panel viewer-panel" data-viewer="' + v.key + '" data-mode="full" aria-label="Interactive viewer">' +
+      '<div class="demo-head mono"><span>LIVE VIEWER · ' + esc(v.tag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
+      '<div class="demo-canvas viewer-stage">' +
+        '<canvas role="img" aria-label="' + esc(v.alt) + '"></canvas>' +
+        '<p class="viewer-fallback"><b>' + esc(v.title) + "</b> " + esc(v.fallback) + ' <span class="vf-status">Loading the interactive viewer…</span></p>' +
+      "</div>" +
+      '<div class="viewer-readout" data-viewer-readout></div>' +
+      '<div class="demo-controls viewer-controls" data-viewer-controls></div>' +
+      '<p class="viewer-note"><span class="vn-tag">' + esc(v.noteTag) + "</span>" + esc(v.note) + "</p>" +
+    "</section>"
+  );
+}
+function failViewer(el, msg) {
+  el.classList.add("is-failed");
+  const s = el.querySelector(".vf-status");
+  if (s) s.textContent = msg;
+}
+async function mountViewerEl(el) {
+  const st = viewerState.get(el);
+  if (!st || st.loading || st.api) return;
+  st.loading = true;
+  let mod = null;
+  try { mod = await loadViewerModule(); } catch (err) { console.warn("Viewer module failed to load.", err); }
+  if (!mod) { st.loading = false; failViewer(el, "The interactive viewer could not load. The text above still describes it."); return; }
+  if (!document.contains(el) || viewerState.get(el) !== st) { st.loading = false; return; }
+  const api = await mod.mountViewer(el, { reduced: REDUCED });
+  st.loading = false;
+  if (!api) { failViewer(el, "The interactive viewer is not available in this browser. The text above still describes it."); return; }
+  if (!document.contains(el) || viewerState.get(el) !== st) { api.destroy(); return; }
+  st.api = api;
+  el.classList.add("is-live");
+  if (st.visible && !st.paused && !(storyOpen && el.dataset.mode === "compact")) api.start();
+}
+function initViewers(root) {
+  if (!root || !("IntersectionObserver" in window)) return;
+  const els = $$("[data-viewer]", root).filter((el) => !viewerState.has(el));
+  els.forEach((el) => {
+    const st = { api: null, loading: false, visible: false, paused: false, io: null };
+    viewerState.set(el, st);
+    st.io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.target !== el) return;
+        st.visible = en.isIntersecting;
+        if (en.isIntersecting) {
+          if (!st.api && !st.loading) mountViewerEl(el);
+          else if (st.api && !st.paused && !(storyOpen && el.dataset.mode === "compact")) st.api.start();
+        } else if (st.api) st.api.stop();
+      });
+    }, { rootMargin: "120px 0px" });
+    st.io.observe(el);
+  });
+}
+function destroyViewers(root) {
+  if (!root) return;
+  $$("[data-viewer]", root).forEach((el) => {
+    const st = viewerState.get(el);
+    if (!st) return;
+    if (st.io) st.io.disconnect();
+    if (st.api) st.api.destroy();
+    viewerState.delete(el);
+  });
+}
+function pauseCompacts(pause) {
+  $$(".card [data-viewer]").forEach((el) => {
+    const st = viewerState.get(el);
+    if (!st || !st.api) return;
+    if (pause) {
+      if (!st.paused) { st.paused = true; st.api.stop(); }
+    } else if (st.paused) {
+      st.paused = false;
+      if (st.visible) st.api.start();
+    }
+  });
+}
+
 let activeFilter = "all";
 
 function cardHTML(p, i) {
   const catLabel = p.cats.map((c) => CATS[c].label).slice(0, 3).join(" · ");
   const fact = p.facts[0] ? p.facts[0][0] + ": " + p.facts[0][1] : "";
+  const v = VIEWERS[p.slug];
+  const flag = p.status ? '<span class="card-flag mono">' + esc(p.status) + "</span>" : "";
+  const media = v
+    ? '<div class="card-canvas viewer-canvas" data-viewer="' + v.key + '" data-mode="compact"><canvas aria-hidden="true"></canvas><p class="viewer-fallback viewer-fallback-sm" aria-hidden="true">' + esc(v.fallbackShort) + "</p>" + flag + "</div>"
+    : '<div class="card-canvas"><canvas data-mini="' + p.slug + '" aria-hidden="true"></canvas>' + flag + "</div>";
   return (
     '<a class="card reveal" href="#/work/' + p.slug + '" data-slug="' + p.slug + '" data-cats="' + p.cats.join(" ") + '" style="--d:' + ((i % 3) * 70) + 'ms" aria-label="' + esc(p.title) + '. Open the full story and live demo.">' +
       '<div class="card-top mono"><span class="card-idx">' + pad2(i + 1) + " / " + PROJECTS.length + '</span><span>' + esc(catLabel) + "</span></div>" +
-      '<div class="card-canvas"><canvas data-mini="' + p.slug + '" aria-hidden="true"></canvas>' + (p.status ? '<span class="card-flag mono">' + esc(p.status) + "</span>" : "") + "</div>" +
+      media +
       '<h3 class="card-title">' + esc(p.title) + "</h3>" +
       '<p class="card-sub">' + esc(p.subtitle) + "</p>" +
       '<p class="card-tagline">' + esc(p.short) + "</p>" +
@@ -1825,6 +1975,7 @@ function renderProjects() {
   if (!grid) return;
   grid.innerHTML = PROJECTS.map(cardHTML).join("");
   $$("canvas[data-mini]", grid).forEach((c) => mountDemo(c.dataset.mini, c, null, true));
+  initViewers(grid);
   const filtersEl = $("#filters");
   const filterCount = $("#filterCount");
   if (!filtersEl) return;
@@ -1863,6 +2014,15 @@ function storyHTML(p, i) {
   const prev = PROJECTS[prevIdx];
   const next = PROJECTS[nextIdx];
   const catLabel = p.cats.map((c) => CATS[c].label).join(" · ");
+  const v = VIEWERS[p.slug];
+  const demoPanel = v
+    ? viewerPanelHTML(p, v, catLabel)
+    : '<section class="demo-panel" aria-label="Interactive demo">' +
+        '<div class="demo-head mono"><span>LIVE DEMO · ' + esc(p.demoTag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
+        '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
+        '<div class="demo-controls" id="storyControls"></div>' +
+        '<p class="demo-caption">' + p.demoCaption + "</p>" +
+      "</section>";
   return (
     '<header class="story-head">' +
       '<p class="eyebrow"><span class="sec-num mono">' + pad2(i + 1) + "</span>" + esc(p.kicker) + "</p>" +
@@ -1871,12 +2031,7 @@ function storyHTML(p, i) {
     "</header>" +
     '<div class="story-layout">' +
       '<div class="story-main">' +
-        '<section class="demo-panel" aria-label="Interactive demo">' +
-          '<div class="demo-head mono"><span>LIVE DEMO · ' + esc(p.demoTag) + "</span><span>" + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
-          '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
-          '<div class="demo-controls" id="storyControls"></div>' +
-          '<p class="demo-caption">' + p.demoCaption + "</p>" +
-        "</section>" +
+        demoPanel +
         (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
         '<section class="story-sec"><h3>Problem</h3><p>' + esc(p.problem) + "</p></section>" +
         '<section class="story-sec"><h3>What I built</h3>' + p.build.map((x) => "<p>" + esc(x) + "</p>").join("") + "</section>" +
@@ -1887,9 +2042,6 @@ function storyHTML(p, i) {
         '<div class="side-card"><h3>Numbers</h3><dl class="facts">' + p.facts.map(([k, v]) => '<div class="fact"><dt>' + esc(k) + "</dt><dd>" + esc(v) + "</dd></div>").join("") + "</dl></div>" +
         '<div class="side-card"><h3>Stack</h3><ul class="chips">' + p.stack.map((s) => "<li>" + esc(s) + "</li>").join("") + "</ul></div>" +
         '<div class="side-card"><h3>Links</h3><div class="story-link-list">' + p.links.map((l) => '<a class="story-link' + (l.live ? " is-live" : "") + '" href="' + esc(l.href) + '" target="_blank" rel="noopener">' + esc(l.label) + ' <span aria-hidden="true">↗</span></a>').join("") + (p.note ? '<span class="story-note">' + esc(p.note) + "</span>" : "") + "</div></div>" +
-        (p.viewer
-          ? '<div class="viewer-slot" data-viewer-slot="' + p.slug + '"><div class="viewer-head"><span>3D VIEWER SLOT</span><span>PIECE 02</span></div><div class="viewer-frame"><svg viewBox="0 0 160 100" fill="none" stroke="#1b47c8" stroke-width="1.5" aria-hidden="true"><path d="M30 70l50-28 50 28-50 28z" /><path d="M30 70V40l50-28 50 28v30" /><path d="M80 98V70l50-28M80 70L30 42" stroke-opacity=".5" /><circle cx="80" cy="70" r="8" stroke="#c9142b" /></svg></div><p><b>' + esc(p.viewer) + "</b>Reserved for piece two: a loadable 3D model wired into this page.</p></div>"
-          : "") +
       "</aside>" +
     "</div>" +
     '<nav class="story-pager" aria-label="More projects">' +
@@ -1908,15 +2060,18 @@ function openStory(slug, push) {
   if (i < 0 || !story || !storyBody) return;
   const p = PROJECTS[i];
   if (currentDemo) currentDemo.destroy();
+  destroyViewers(storyBody);
   storyBody.innerHTML = storyHTML(p, i);
   story.hidden = false;
   story.setAttribute("aria-hidden", "false");
   document.documentElement.classList.add("story-open");
   storyOpen = true;
   currentSlug = slug;
+  pauseCompacts(true);
   if (storyCount) storyCount.textContent = pad2(i + 1) + " / " + PROJECTS.length;
   if (storyScroll) storyScroll.scrollTop = 0;
   currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false);
+  initViewers(storyBody);
   if (push && location.hash !== "#/work/" + slug) history.replaceState(null, "", "#/work/" + slug);
   const title = $("#storyTitle", storyBody);
   if (title) title.focus({ preventScroll: true });
@@ -1933,9 +2088,11 @@ function closeStoryNow() {
   story.setAttribute("aria-hidden", "true");
   document.documentElement.classList.remove("story-open");
   storyOpen = false;
+  pauseCompacts(false);
   if (currentDemo) currentDemo.destroy();
   currentDemo = null;
   currentSlug = null;
+  destroyViewers(storyBody);
   if (storyBody) storyBody.innerHTML = "";
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
   else document.getElementById("work")?.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
