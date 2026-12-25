@@ -2041,7 +2041,7 @@ const MODELWHY = {
   "clause-check": "The live tool is linked in the Live demo panel above. This sketch stays as a small illustration of the zero upload promise, enforced by the live page's Content Security Policy.",
   "fpga-uart-spi": "The real bridge is Verilog verified in Icarus Verilog and synthesised for iCE40 UP5K, which needs a desktop toolchain rather than a browser. This hand drawn sketch shows why one shared register bank matters; the 438 checks and synthesis numbers come from the repo.",
   "tandem-control-model": "The real model is Python and Xcos, which need a desktop install. This block diagram sketch is a hand drawn map of the same cascade; the committed step response above and the 68 tests come from the repo.",
-  "sentinel": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
+  "sentinel-orbit-agent": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
   "smart-parking-assistant": "No public repo, pin map or parts list exists for this first year capstone, so there is no circuit to build honestly. This sketch uses only the reported numbers: 95 percent accuracy from 5 to 100 cm and a loop under 50 ms.",
 };
 
@@ -2174,6 +2174,7 @@ function viewerPanelHTML(p, v, catLabel) {
       '<div class="viewer-readout" data-viewer-readout></div>' +
       '<div class="demo-controls viewer-controls" data-viewer-controls></div>' +
       '<p class="viewer-note"><span class="vn-tag">' + esc(v.noteTag) + "</span>" + esc(v.note) + "</p>" +
+      (MODELWHY[p.slug] ? '<p class="viewer-note demo-why"><span class="vn-tag">Why this model</span>' + esc(MODELWHY[p.slug]) + "</p>" : "") +
     "</section>"
   );
 }
