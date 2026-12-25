@@ -401,7 +401,7 @@ PROJECTS.push({
   limits: "Still in progress. The next step is the hardware build and tuning the filter against real motion instead of simulated data.",
   facts: [["axes", "3"], ["sensor", "MPU-6050"], ["latency", "under 10 ms"], ["board", "STM32F103 Blue Pill"], ["servos", "SG90"], ["rtos", "FreeRTOS"]],
   stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "SG90 servos", "complementary filter", "PlatformIO"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi" }],
   demoTag: "3-axis servo arm",
   demoAlt: "Interactive three-axis arm sketch driven by base, shoulder and elbow sliders",
   demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO. In progress.",
@@ -591,7 +591,7 @@ PROJECTS.push({
   limits: "MTE301 group project, fall 2025. The code is on GitHub.",
   facts: [["course", "MTE301"], ["sensor", "TMP36"], ["output", "PWM fan via PMOS"], ["display", "16×2 LCD + 80 NeoPixel"], ["accuracy", "±2 °C"]],
   stack: ["C++", "Arduino", "TMP36", "PWM", "PMOS", "NeoPixel", "LCD"],
-  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }],
+  links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi" }],
   demoTag: "thermal loop + PWM bug",
   demoAlt: "Interactive thermal loop sketch with a heat load slider and a toggle for the inverted PWM bug",
   demoCaption: "<b>Interactive sketch.</b> Turn on the inverted PWM fault and watch the fan duty shrink as the temperature rises. Real build: TMP36, PWM fan through a PMOS high-side driver, held within ±2 °C, fault caught in Tinkercad first.",
@@ -1809,6 +1809,56 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
    runs a compact version on its work card. Every entry carries a
    text fallback and an honest note on what it runs on.
 ──────────────────────────────────────────────────────────────── */
+/* ── real Wokwi circuits ─────────────────────────────────────────
+   Two stories run a real circuit and firmware in Wokwi. The image
+   is an actual Wokwi run stored in each repo's wokwi/ folder, and
+   the buttons point to the editor plus the files to copy in. No
+   public Wokwi link is claimed until a project is saved to an account.
+──────────────────────────────────────────────────────────────── */
+const WOKWI = {
+  "heat-management-system": {
+    tag: "ARDUINO UNO · TMP36 · LCD · NEOPIXEL",
+    title: "Run the heat rig in Wokwi",
+    img: "https://raw.githubusercontent.com/dwijjoshi14/heat-management-system/main/wokwi/simulation.png",
+    imgW: 519, imgH: 693,
+    alt: "Wokwi run of the heat management system at 70 C with the LCD showing Temp 69.7C and Fan 70 percent and the NeoPixel strip yellow",
+    figcap: "Actual Wokwi run: TMP36 slider at 70 C. LCD reads Temp: 69.7C and Fan: 70%.",
+    lede: "This is a real Wokwi circuit, not a drawing. It runs the same sketch as arduino/heat_management_system.ino on an Arduino Uno with a TMP36 on A0, the 16x2 LCD, the 80 pixel NeoPixel strip and the fan PWM on D6.",
+    points: [
+      "Press Start, click the TMP36 breakout and move the temperature slider.",
+      "At the default 25 C the LCD reads Temp: 24.8C and Fan: 0% and the strip is blue. At 70 C the LCD reads Temp: 69.7C and Fan: 70% and the strip turns yellow.",
+      "Open the Logic Analyzer to see the PWM duty on D6. Wokwi has no DC fan part, so the fan is measured there instead of spinning.",
+    ],
+    honest: "Wokwi has no built in TMP36, so wokwi/tmp36.chip.c adds one with the real transfer function (0.5 V at 0 C, 10 mV per C). Wokwi has no DC fan part either. The sketch is unchanged from the repo.",
+    steps: "Copy wokwi/sketch.ino into the Wokwi Uno sketch tab, copy wokwi/diagram.json into the diagram tab, and upload wokwi/libraries.txt, wokwi/tmp36.chip.c and wokwi/tmp36.chip.json from the file menu. Then press Start. Full steps are in wokwi/README.md.",
+    runLabel: "Open the Wokwi Uno editor",
+    runHref: "https://wokwi.com/projects/new/arduino-uno",
+    filesHref: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi",
+    pending: "Wokwi saves a project to a signed in account, so there is no public Wokwi link yet. The saved link will go here once it is published.",
+  },
+  "imu-robotic-arm": {
+    tag: "STM32 BLUE PILL · MPU6050 · 3 SERVOS",
+    title: "Run the IMU arm in Wokwi",
+    img: "https://raw.githubusercontent.com/dwijjoshi14/imu-robotic-arm/main/wokwi/simulation.png",
+    imgW: 884, imgH: 693,
+    alt: "Wokwi run of the IMU robotic arm with the Blue Pill, MPU6050 and three servos, and the serial monitor showing roll 56.3, pitch 0.0, base 146, shoulder 90, elbow 118",
+    figcap: "Actual Wokwi run: accelY 1.5 g. Serial monitor reads roll 56.3, pitch 0.0, base 146, shoulder 90, elbow 118.",
+    lede: "This is a real Wokwi circuit, not a drawing. It runs on an STM32F103 Blue Pill with an MPU6050 on PB6 and PB7 and three SG90 servos on PA6, PA7 and PB0. The reference firmware reads the sensor at 200 Hz, runs the complementary filter and updates the servos at 50 Hz.",
+    points: [
+      "Press Start, click the MPU6050 and change accelX, accelY, rotationX or rotationY. The servos move and the serial monitor prints roll, pitch and the three servo angles.",
+      "accelX 2 g gives pitch -63.4 and servos at base 90, shoulder 30, elbow 60. accelY 1.5 g gives roll 56.3 and servos at base 146, shoulder 90, elbow 118.",
+      "The repo source was a blink sketch and had no pin map, so wokwi/sketch.ino is the first working reference firmware with the pins chosen for this build. The servo angle map is a demo choice until the arm geometry is built.",
+      "Wokwi's STM32F103 model does not run the standard STM32duino FreeRTOS task switch. This Wokwi build runs the same three steps from loop() with a millisecond timer. The hardware target stays FreeRTOS.",
+    ],
+    honest: "This is a Wokwi reference build, not a physical arm test. The repo still has no FreeRTOS firmware in src/, no servo calibration and no end stops. The real circuit is the Wokwi panel above.",
+    steps: "Open the Blue Pill sample, copy wokwi/sketch.ino into the .ino tab, copy wokwi/diagram.json into the diagram tab, and upload wokwi/libraries.txt from the file menu. Then press Start. Full steps are in wokwi/README.md.",
+    runLabel: "Open the Blue Pill project in Wokwi",
+    runHref: "https://wokwi.com/projects/442320084347961345",
+    filesHref: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi",
+    pending: "Wokwi saves a project to a signed in account, so there is no public Wokwi link yet. The saved link will go here once it is published.",
+  },
+};
+
 const VIEWERS = {
   "tandem-sim": {
     key: "tandem", tag: "TANDEM-SIM", title: "TANDEM-SIM:",
@@ -1845,18 +1895,20 @@ const VIEWERS = {
   "imu-robotic-arm": {
     key: "imu", tag: "3D · IMU", title: "IMU Arm, 3D:",
     alt: "Interactive 3D arm with base, shoulder and elbow joints driven by a simulated MPU-6050 stream through a complementary filter. Move the pointer over the canvas to tilt it.",
+    panelLabel: "INTERACTIVE MODEL",
     fallback: "A simulated MPU-6050 stream at 200 Hz with accelerometer noise and a 3 °/s gyro bias feeds a complementary filter that drives three servos: base, shoulder and elbow. Smoothing is the filter time constant, 10 to 300 ms. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, 200 Hz IMU task, 50 Hz servo PWM.",
     fallbackShort: "Simulated MPU-6050 at 200 Hz, complementary filter, three-servo arm.",
     noteTag: "Documented model",
-    note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is procedural. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown.",
+    note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is procedural. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown. The real Wokwi circuit sits in the panel above; this viewer is only the angle model.",
   },
   "heat-management-system": {
     key: "heat", tag: "THERMAL", title: "Heat Management System:",
     alt: "Thermal model with sliders for ambient temperature, heat load and fan speed, a live temperature curve with the repo's fan threshold bands and a time to steady state readout.",
+    panelLabel: "INTERACTIVE MODEL",
     fallback: "A first-order thermal plant with sliders for ambient, load and fan. Fan thresholds from the repo: at or below 30 °C off, 30 to 60 °C 47%, 60 to 85 °C 70%, above 85 °C 100%. Turn on the inverted PMOS bug and the duty falls as temperature rises. Time to steady state is the 95% settling time of the curve.",
     fallbackShort: "Thermal model with repo fan bands at 30, 60 and 85 °C, and the inverted PMOS bug.",
     noteTag: "Documented model + repo thresholds",
-    note: "Runs on a first-order thermal model with the repo's fan threshold bands and the inverted PMOS PWM bug (255 − duty). The thermal constants are illustrative: the repo gives no plant constants, and the ±2 °C result belongs to the MTE301 group build and is not re-measured here.",
+    note: "Runs on a first-order thermal model with the repo's fan threshold bands and the inverted PMOS PWM bug (255 − duty). The thermal constants are illustrative: the repo gives no plant constants, and the ±2 °C result belongs to the MTE301 group build and is not re-measured here. The real Wokwi circuit sits in the panel above.",
   },
 };
 
@@ -1871,10 +1923,37 @@ function loadViewerModule() {
   }
   return viewerModPromise;
 }
+function wokwiPanelHTML(slug) {
+  const w = WOKWI[slug];
+  if (!w) return "";
+  return (
+    '<section class="demo-panel wokwi-panel" aria-label="Real Wokwi circuit">' +
+      '<div class="demo-head mono"><span>REAL CIRCUIT · WOKWI</span><span>' + esc(w.tag) + "</span></div>" +
+      '<figure class="wokwi-figure">' +
+        '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" decoding="async" width="' + w.imgW + '" height="' + w.imgH + '" />' +
+        '<figcaption>' + esc(w.figcap) + "</figcaption>" +
+      "</figure>" +
+      '<div class="wokwi-copy">' +
+        '<h3 class="wokwi-title">' + esc(w.title) + "</h3>" +
+        "<p>" + esc(w.lede) + "</p>" +
+        '<ul class="wokwi-points">' + w.points.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
+        '<div class="wokwi-actions">' +
+          '<a class="story-link is-live" href="' + esc(w.runHref) + '" target="_blank" rel="noopener">' + esc(w.runLabel) + ' <span aria-hidden="true">↗</span></a>' +
+          '<a class="story-link" href="' + esc(w.filesHref) + '" target="_blank" rel="noopener">Wokwi files on GitHub <span aria-hidden="true">↗</span></a>' +
+        "</div>" +
+      "</div>" +
+      '<div class="wokwi-notes">' +
+        '<p><span class="vn-tag">How to run</span>' + esc(w.steps) + "</p>" +
+        '<p><span class="vn-tag">Honest note</span>' + esc(w.honest) + "</p>" +
+        '<p><b>Public link pending.</b> ' + esc(w.pending) + "</p>" +
+      "</div>" +
+    "</section>"
+  );
+}
 function viewerPanelHTML(p, v, catLabel) {
   return (
     '<section class="demo-panel viewer-panel" data-viewer="' + v.key + '" data-mode="full" aria-label="Interactive viewer">' +
-      '<div class="demo-head mono"><span>LIVE VIEWER · ' + esc(v.tag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
+      '<div class="demo-head mono"><span>' + (v.panelLabel || "LIVE VIEWER") + " · " + esc(v.tag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
       '<div class="demo-canvas viewer-stage">' +
         '<canvas role="img" aria-label="' + esc(v.alt) + '"></canvas>' +
         '<p class="viewer-fallback"><b>' + esc(v.title) + "</b> " + esc(v.fallback) + ' <span class="vf-status">Loading the interactive viewer…</span></p>' +
@@ -2015,6 +2094,7 @@ function storyHTML(p, i) {
   const next = PROJECTS[nextIdx];
   const catLabel = p.cats.map((c) => CATS[c].label).join(" · ");
   const v = VIEWERS[p.slug];
+  const wokwiPanel = wokwiPanelHTML(p.slug);
   const demoPanel = v
     ? viewerPanelHTML(p, v, catLabel)
     : '<section class="demo-panel" aria-label="Interactive demo">' +
@@ -2031,6 +2111,7 @@ function storyHTML(p, i) {
     "</header>" +
     '<div class="story-layout">' +
       '<div class="story-main">' +
+        wokwiPanel +
         demoPanel +
         (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
         '<section class="story-sec"><h3>Problem</h3><p>' + esc(p.problem) + "</p></section>" +

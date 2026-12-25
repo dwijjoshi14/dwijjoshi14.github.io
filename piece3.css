@@ -546,6 +546,28 @@ main { position: relative; z-index: 1; }
 .viewer-panel .vf-status { color: var(--blue-bright); }
 .viewer-panel.is-failed .vf-status { color: var(--red-bright); }
 
+/* real Wokwi circuit panel */
+.demo-panel.wokwi-panel { margin-bottom: 30px; }
+.wokwi-figure { margin: 0; background: #070a12; border-bottom: 1px solid rgba(244, 239, 226, 0.12); }
+.wokwi-figure img { display: block; width: 100%; height: auto; max-height: 560px; object-fit: contain; }
+.wokwi-figure figcaption { padding: 9px 14px 10px; background: #070a12; border-top: 1px solid rgba(244, 239, 226, 0.08); font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(244, 239, 226, 0.62); }
+.wokwi-copy { padding: 16px 16px 15px; }
+.wokwi-title { margin: 0 0 9px; font-family: var(--font-display); font-weight: 800; font-size: clamp(24px, 2.5vw, 32px); line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; color: var(--paper); }
+.wokwi-copy > p { max-width: 76ch; font-size: 14px; line-height: 1.65; color: rgba(244, 239, 226, 0.82); }
+.wokwi-points { display: grid; gap: 7px; margin: 12px 0 0; }
+.wokwi-points li { position: relative; max-width: 76ch; padding-left: 17px; font-size: 13px; line-height: 1.58; color: rgba(244, 239, 226, 0.8); }
+.wokwi-points li::before { content: "■"; position: absolute; left: 0; top: 0; color: var(--red-bright); font-size: 9px; line-height: 2.2; }
+.wokwi-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+.wokwi-actions .story-link { flex: 1 1 220px; background: var(--paper); border-color: var(--paper); color: var(--ink); }
+.wokwi-actions .story-link.is-live { background: var(--red); border-color: var(--paper); color: #fff; }
+.wokwi-actions .story-link:hover { background: var(--blue-bright); border-color: #000; color: var(--ink); }
+.wokwi-actions .story-link.is-live:hover { background: var(--red-bright); border-color: #000; color: var(--ink); }
+.wokwi-notes { border-top: 2px solid #000; background: var(--paper); }
+.wokwi-notes p { padding: 11px 16px 12px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+.wokwi-notes p + p { border-top: 1px dashed rgba(16, 19, 28, 0.25); }
+.wokwi-notes b { color: var(--ink); font-weight: 600; }
+.wokwi-notes .vn-tag { border-color: var(--red-deep); color: var(--red-deep); }
+
 /* story sidebar on paper */
 .side-card { background: var(--paper); border: 2px solid #000; border-radius: 2px; box-shadow: 5px 5px 0 var(--blue); }
 .side-card h3 { color: var(--muted); }
@@ -629,6 +651,9 @@ html.story-open .guide { opacity: 0 !important; visibility: hidden !important; p
   .sys-rows { grid-template-columns: minmax(0, 1fr); }
   .sys-rows i { min-width: 86px; }
   .story-wrap { box-shadow: 6px 6px 0 var(--red); padding: 18px 14px 20px; }
+  .wokwi-figure img { max-height: 420px; }
+  .wokwi-copy { padding: 14px 13px 13px; }
+  .wokwi-notes p { padding: 10px 13px 11px; }
   .sys-strip { font-size: 9px; gap: 4px 12px; }
   .guide { right: 10px; bottom: 10px; }
   .guide-bot { width: 50px; height: 58px; }
