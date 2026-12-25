@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Tandem Control Model: live cascade loop</title>
+<meta name="description" content="Live browser run of the Tandem Control Model cascade: current, speed and position loops over the dq plant from tandem-control-model, with gain sliders and live step response, settling time and overshoot." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --panel-2: #0d1533;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.22), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.26), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1200px, 100% - 32px); margin: 0 auto; padding: 20px 0 40px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 26px 0 6px; }
+  .eyebrow { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(40px, 7.5vw, 86px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 88ch; margin: 14px 0 0; color: var(--muted); font-size: 12.5px; }
+  .lede b { color: var(--ink); }
+  .honest {
+    margin: 12px 0 0; padding: 9px 12px; border-left: 3px solid var(--gold);
+    background: rgba(10, 16, 38, 0.72); color: var(--muted); max-width: 98ch; font-size: 11.5px;
+  }
+  .honest b { color: var(--gold); }
+  .window {
+    margin-top: 18px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-head #status.is-ok { color: var(--green); }
+  .win-head #status.is-bad { color: var(--red); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(270px, 0.98fr); }
+  .stage { min-width: 0; padding: 12px; border-right: 1px solid var(--line); }
+  canvas#plot {
+    display: block; width: 100%; height: 300px;
+    background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18);
+  }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+  .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
+  .stage-note { margin-top: 8px; font-size: 10px; line-height: 1.5; color: var(--dim); }
+  .stage-note b { color: var(--gold); font-weight: 500; }
+  .controls { min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .ctl-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+  }
+  .ctl-head b { color: var(--gold); font-weight: 500; letter-spacing: 0.04em; font-size: 10.5px; }
+  .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  button {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 8px 9px; text-align: center; text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 9.5px; cursor: pointer;
+  }
+  button:hover { background: rgba(240, 197, 106, 0.12); }
+  button.is-active { background: var(--gold); border-color: var(--gold); color: #050817; font-weight: 600; }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  button.primary:hover { background: #f04f60; }
+  .sliders { display: grid; gap: 7px; }
+  .slider-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+  .slider-row label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+  .slider-row output { font-size: 10.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slider-row input[type="range"] {
+    grid-column: 1 / -1; width: 100%; height: 18px; margin: 0; accent-color: var(--red);
+    background: transparent; cursor: pointer;
+  }
+  input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: rgba(134, 170, 255, 0.28); }
+  input[type="range"]::-moz-range-track { height: 3px; background: rgba(134, 170, 255, 0.28); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin-top: -5px;
+    border-radius: 50%; background: var(--gold); border: 2px solid #050817;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 2px solid #050817;
+  }
+  .toggles { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .check { display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); cursor: pointer; }
+  .check input { width: 14px; height: 14px; accent-color: var(--gold); margin: 0; }
+  .capture-btn { padding: 7px 9px; font-size: 9px; border-color: rgba(134, 170, 255, 0.55); color: var(--blue); }
+  .capture-btn:hover { background: rgba(134, 170, 255, 0.14); }
+  .readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .readout { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.62); padding: 6px 8px; min-width: 0; }
+  .readout span { display: block; font-size: 8px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--dim); }
+  .readout b { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .readout.is-key b { color: var(--gold); }
+  .readout.is-bad b { color: var(--red); }
+  .note { margin: 0; border-top: 1px dashed rgba(240, 197, 106, 0.24); padding-top: 8px; font-size: 9.5px; color: var(--muted); line-height: 1.5; }
+  .note b { color: var(--gold); font-weight: 500; }
+  .note.is-live { color: var(--ink); }
+  .note-repo { margin-top: 14px; font-size: 10.5px; color: var(--dim); line-height: 1.55; }
+  .note-repo a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 1px; }
+  @media (max-width: 640px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 20px, 1200px); padding-top: 14px; }
+    .hero { padding-top: 18px; }
+    .stage { padding: 9px; }
+    .controls { padding: 11px; }
+    canvas#plot { height: 250px; }
+    .slider-row input[type="range"] { height: 24px; }
+  }
+  html.is-embed .top { display: none; }
+  html.is-embed main { width: 100%; padding: 10px 12px 12px; }
+  html.is-embed .hero { padding: 0 0 6px; }
+  html.is-embed .hero .eyebrow { margin-bottom: 6px; }
+  html.is-embed h1 { font-size: clamp(26px, 4vw, 38px); }
+  html.is-embed .lede { display: none; }
+  html.is-embed .honest { margin-top: 6px; padding: 7px 10px; font-size: 10.5px; }
+  html.is-embed .window { margin-top: 8px; }
+  html.is-embed .note-repo { display: none; }
+  html.is-embed canvas#plot { height: 286px; }
+  html.is-embed .layout { grid-template-columns: minmax(0, 1.05fr) minmax(260px, 1fr); }
+  @media (max-width: 640px) {
+    html.is-embed .layout { grid-template-columns: minmax(0, 1fr); }
+    html.is-embed canvas#plot { height: 236px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span>[ TANDEM CONTROL MODEL · DESIGN SIDE LOOP ]</span>
+    <span><a href="https://github.com/dwijjoshi14/tandem-control-model">repo on GitHub</a> · <a href="../../#/work/tandem-control-model">back to the story</a></span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>CASCADE LOOP</span> POSITION 1 KHZ · SPEED 2 KHZ · CURRENT 20 KHZ</p>
+    <h1>Design <span>loop</span></h1>
+    <p class="lede">The design side of the tandem pair. This page runs a browser port of <b>model/control.py</b> and the dq average plant from the repo, at the same loop rates and the same 50 us transport delay. Move a gain and the step response, settling time and overshoot recompute live. <b>Twin gains</b> are the gains the firmware uses; <b>Design gains</b> are calculated from the plant values.</p>
+    <p class="honest"><b>Simulation of a model, not hardware.</b> This page runs the cascade model and dq plant from <b>tandem-control-model</b> in the browser, ported from the Python. The plant values and both gain sets are the repo's. No motor was run. Settling time, overshoot, peak current and peak voltage are computed live from the trace. The machine side is TANDEM-SIM; the same shared capture loads in both panels.</p>
+  </header>
+
+  <section class="window" aria-label="Tandem control model live cascade loop">
+    <div class="win-head"><span>TANDEM CONTROL MODEL · 0.2 RAD STEP</span><span id="status">TWIN GAINS · READY</span></div>
+    <div class="layout">
+      <div class="stage">
+        <canvas id="plot" role="img" aria-label="Step response of joint angle and q axis current for the cascade loop, updating when gains change"></canvas>
+        <div class="legend">
+          <span><i style="background:#86aaff"></i>Angle theta (rad)</span>
+          <span><i style="background:#ff5c6c"></i>Iq current (A)</span>
+          <span><i style="background:rgba(121,214,164,.45)"></i>2% band</span>
+          <span><i style="background:#f0c56a"></i>Reference</span>
+        </div>
+        <p class="stage-note"><b>Loop timing:</b> plant step 1 us, current loop 20 kHz, speed loop 2 kHz, position loop 1 kHz, 50 us transport delay. Trace runs 0.6 s; the plot shows the first 0.12 s or the full settling window when it is longer.</p>
+      </div>
+      <aside class="controls">
+        <div>
+          <div class="ctl-head"><span>Gain set</span><b id="gainLabel">Twin gains</b></div>
+          <div class="presets" role="group" aria-label="Gain presets">
+            <button id="designBtn" type="button">Design gains</button>
+            <button id="twinBtn" type="button" class="is-active">Twin gains</button>
+          </div>
+        </div>
+        <div class="sliders">
+          <div class="slider-row">
+            <label for="kvp">Current Kp · V/A</label><output id="kvpOut" for="kvp">1.610</output>
+            <input id="kvp" type="range" min="0.5" max="3" step="0.01" value="1.61" />
+          </div>
+          <div class="slider-row">
+            <label for="kvi">Current Ki · V/(A s)</label><output id="kviOut" for="kvi">1830</output>
+            <input id="kvi" type="range" min="200" max="3200" step="10" value="1830" />
+          </div>
+          <div class="slider-row">
+            <label for="vvp">Speed Kp · A/(rad/s)</label><output id="vvpOut" for="vvp">0.0313</output>
+            <input id="vvp" type="range" min="0.005" max="0.06" step="0.0001" value="0.0313" />
+          </div>
+          <div class="slider-row">
+            <label for="vvi">Speed Ki · A/rad</label><output id="vviOut" for="vvi">2.95</output>
+            <input id="vvi" type="range" min="0" max="4" step="0.05" value="2.95" />
+          </div>
+          <div class="slider-row">
+            <label for="pkp">Position Kp · 1/s</label><output id="pkpOut" for="pkp">157</output>
+            <input id="pkp" type="range" min="20" max="220" step="1" value="157" />
+          </div>
+        </div>
+        <div class="toggles">
+          <label class="check"><input id="ffCheck" type="checkbox" checked /> Feed forward</label>
+          <button id="captureBtn" class="capture-btn" type="button">Load shared capture</button>
+        </div>
+        <div class="readouts">
+          <div class="readout is-key"><span>Settling time · 2%</span><b id="settleVal">—</b></div>
+          <div class="readout is-key"><span>Overshoot</span><b id="overVal">—</b></div>
+          <div class="readout"><span>Peak Iq</span><b id="iqVal">—</b></div>
+          <div class="readout"><span>Peak voltage</span><b id="vVal">—</b></div>
+          <div class="readout"><span>Final theta</span><b id="finalVal">—</b></div>
+          <div class="readout"><span>Peak Id</span><b id="idVal">—</b></div>
+        </div>
+        <p class="note" id="captureNote"><b>Shared capture:</b> not loaded. Press <b>Load shared capture</b> to run the TANDEM-SIM 8 ms, 40 N m/rad scenario on the twin gains.</p>
+      </aside>
+    </div>
+    <div class="win-foot"><span>dq average plant · pole pairs 7 · bus 36 V · Kt 0.046095 N m/A · J 2.3e-6 kg m²</span><span id="footStatus">BROWSER PORT OF model/control.py</span></div>
+  </section>
+  <p class="note-repo">The Python model, Xcos diagram and 68 tests live at <a href="https://github.com/dwijjoshi14/tandem-control-model">github.com/dwijjoshi14/tandem-control-model</a>. Nothing here has been run on a motor. The whole machine side lives in the TANDEM-SIM story and shares this capture.</p>
+</main>
+<script src="../shared/tandem-capture.js"></script>
+<script src="analysis.js"></script>
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(location.search).has("embed")) {
+    document.documentElement.classList.add("is-embed");
+  }
+  var M = window.TandemControlModel;
+  var CAPTURE = window.TANDEM_CAPTURE;
+  var $ = function (id) { return document.getElementById(id); };
+  var canvas = $("plot");
+  var ctx = canvas.getContext("2d");
+  var W = 420, H = 300, DPR = 1;
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var COLORS = {
+    angle: "#86aaff",
+    current: "#ff5c6c",
+    gold: "#f0c56a",
+    dim: "#8491b4",
+    ink: "#f4efe2",
+    grid: "rgba(134, 170, 255, 0.13)",
+    band: "rgba(121, 214, 164, 0.15)",
+    panel: "rgba(6, 10, 26, 0.5)"
+  };
+  var MONO = 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+
+  var state = {
+    gainSet: "twin",
+    stepRad: CAPTURE.control.step_rad,
+    feedForward: CAPTURE.control.feed_forward,
+    gains: M.presetGains("twin"),
+    result: null,
+    reveal: 1,
+    raf: 0,
+    revealStart: 0
+  };
+
+  function fmt(v, digits) {
+    return Number(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  }
+
+  function resize() {
+    var r = canvas.getBoundingClientRect();
+    if (r.width < 10) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.round(r.width);
+    H = Math.round(r.height);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    draw();
+  }
+
+  function syncSliders() {
+    var g = state.gains;
+    $("kvp").value = g.current_kp;
+    $("kvi").value = g.current_ki;
+    $("vvp").value = g.velocity_kp;
+    $("vvi").value = g.velocity_ki;
+    $("pkp").value = g.position_kp;
+    $("kvpOut").textContent = Number(g.current_kp).toFixed(3);
+    $("kviOut").textContent = String(Math.round(g.current_ki));
+    $("vvpOut").textContent = Number(g.velocity_kp).toFixed(4);
+    $("vviOut").textContent = Number(g.velocity_ki).toFixed(2);
+    $("pkpOut").textContent = String(Math.round(g.position_kp));
+    $("ffCheck").checked = state.feedForward;
+    var isDesign = state.gainSet === "design";
+    var isTwin = state.gainSet === "twin";
+    $("designBtn").classList.toggle("is-active", isDesign);
+    $("twinBtn").classList.toggle("is-active", isTwin);
+    $("designBtn").setAttribute("aria-pressed", isDesign ? "true" : "false");
+    $("twinBtn").setAttribute("aria-pressed", isTwin ? "true" : "false");
+    $("gainLabel").textContent = state.gainSet === "design" ? "Design gains" : (state.gainSet === "twin" ? "Twin gains" : "Edited gains");
+  }
+
+  function readSliders() {
+    state.gains = {
+      current_kp: Number($("kvp").value),
+      current_ki: Number($("kvi").value),
+      velocity_kp: Number($("vvp").value),
+      velocity_ki: Number($("vvi").value),
+      position_kp: Number($("pkp").value)
+    };
+    $("kvpOut").textContent = state.gains.current_kp.toFixed(3);
+    $("kviOut").textContent = String(Math.round(state.gains.current_ki));
+    $("vvpOut").textContent = state.gains.velocity_kp.toFixed(4);
+    $("vviOut").textContent = state.gains.velocity_ki.toFixed(2);
+    $("pkpOut").textContent = String(Math.round(state.gains.position_kp));
+  }
+
+  function compute(animate) {
+    var g = state.gains;
+    var res = M.runStep({
+      gainSet: state.gainSet,
+      stepRad: state.stepRad,
+      duration: CAPTURE.control.duration_ms / 1000,
+      dt: 1e-6,
+      logEvery: 2e-4,
+      feedForward: state.feedForward,
+      currentKp: g.current_kp,
+      currentKi: g.current_ki,
+      velocityKp: g.velocity_kp,
+      velocityKi: g.velocity_ki,
+      positionKp: g.position_kp
+    });
+    state.result = res;
+    var m = res.metrics;
+    var status = $("status");
+    status.classList.remove("is-ok", "is-bad");
+    if (!m.stable) {
+      status.textContent = "UNSTABLE";
+      status.classList.add("is-bad");
+      $("settleVal").textContent = "unstable";
+      $("overVal").textContent = "—";
+      $("footStatus").textContent = "TRACE STOPPED AT LIMIT";
+    } else {
+      status.textContent = res.gains.label.toUpperCase() + " · " + (m.settlingMs <= 600 ? "SETTLED " + fmt(m.settlingMs, 1) + " MS" : "NOT SETTLED IN 600 MS");
+      status.classList.add("is-ok");
+      $("settleVal").textContent = fmt(m.settlingMs, 1) + " ms";
+      $("overVal").textContent = fmt(m.overshootPct, 2) + " %";
+      $("footStatus").textContent = state.feedForward ? "FEED FORWARD ON" : "FEED FORWARD OFF";
+    }
+    $("iqVal").textContent = m.stable ? fmt(m.peakIqA, 3) + " A" : "—";
+    $("vVal").textContent = m.stable ? fmt(m.peakV, 3) + " V" : "—";
+    $("finalVal").textContent = m.stable ? fmt(m.finalRad, 6) + " rad" : "—";
+    $("idVal").textContent = m.stable ? Number(m.peakIdA).toFixed(5) + " A" : "—";
+    $("overVal").parentElement.classList.toggle("is-bad", !m.stable);
+    $("settleVal").parentElement.classList.toggle("is-bad", !m.stable);
+    state.reveal = animate && !REDUCED ? 0 : 1;
+    if (state.raf) cancelAnimationFrame(state.raf);
+    if (animate && !REDUCED) {
+      state.revealStart = performance.now();
+      var tick = function (now) {
+        var p = Math.max(0, Math.min(1, (now - state.revealStart) / 900));
+        state.reveal = 1 - Math.pow(1 - p, 3);
+        draw();
+        if (p < 1) state.raf = requestAnimationFrame(tick);
+        else { state.raf = 0; state.reveal = 1; draw(); }
+      };
+      state.raf = requestAnimationFrame(tick);
+    } else {
+      draw();
+    }
+  }
+
+  var pending = 0;
+  function scheduleCompute() {
+    if (pending) cancelAnimationFrame(pending);
+    pending = requestAnimationFrame(function () {
+      pending = 0;
+      readSliders();
+      state.gainSet = "custom";
+      $("gainLabel").textContent = "Edited gains";
+      $("designBtn").classList.remove("is-active");
+      $("twinBtn").classList.remove("is-active");
+      compute(false);
+    });
+  }
+
+  function draw() {
+    var res = state.result;
+    if (!res) return;
+    var trace = res.trace;
+    var m = res.metrics;
+    var grad = ctx.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, "#0a0f22");
+    grad.addColorStop(1, "#060a18");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    var padL = 46, padR = 14, padT = 22, padB = 25, gap = 18;
+    var plotW = W - padL - padR;
+    var trackH = (H - padT - padB - gap) / 2;
+    var xMax = 0.12;
+    if (m.stable && m.settlingMs / 1000 + 0.02 > xMax) xMax = Math.min(0.6, m.settlingMs / 1000 + 0.02);
+    var xOf = function (t) { return padL + (Math.min(t, xMax) / xMax) * plotW; };
+    var thetaMax = Math.max(0.22, m.stable ? m.peakRad * 1.06 : 0.22);
+    var currentMax = Math.max(1.2, m.stable ? Math.min(6.2, m.peakIqA * 1.12) : 6.2);
+    var currentMin = Math.min(-0.08, m.stable ? Math.min(0, -m.peakIqA * 0.05) : -0.08);
+
+    var shown = state.reveal >= 1 ? trace.length : Math.max(1, Math.floor(state.reveal * (trace.length - 1)) + 1);
+    var last = trace[Math.min(shown - 1, trace.length - 1)];
+
+    // theta track
+    var top1 = padT;
+    ctx.fillStyle = COLORS.panel;
+    ctx.fillRect(padL, top1, plotW, trackH);
+    // 2 percent band around the reference
+    var bandLo = state.stepRad * 0.98, bandHi = state.stepRad * 1.02;
+    var yOfTheta = function (v) { return top1 + trackH - (Math.max(0, Math.min(thetaMax, v)) / thetaMax) * trackH; };
+    ctx.fillStyle = COLORS.band;
+    ctx.fillRect(padL, yOfTheta(bandHi), plotW, Math.max(1, yOfTheta(bandLo) - yOfTheta(bandHi)));
+    // grid and ticks
+    ctx.font = "500 8.5px " + MONO;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    var thetaTicks = [0, state.stepRad / 2, state.stepRad];
+    for (var ti = 0; ti < thetaTicks.length; ti++) {
+      var tv = thetaTicks[ti];
+      var ty = yOfTheta(tv);
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, Math.round(ty) + 0.5); ctx.lineTo(padL + plotW, Math.round(ty) + 0.5); ctx.stroke();
+      ctx.fillStyle = COLORS.dim;
+      ctx.fillText(tv.toFixed(2), padL - 6, ty);
+    }
+    ctx.strokeStyle = "rgba(134, 170, 255, 0.2)";
+    ctx.strokeRect(padL + 0.5, top1 + 0.5, plotW - 1, trackH - 1);
+    // reference line
+    ctx.strokeStyle = COLORS.gold;
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(padL, yOfTheta(state.stepRad) + 0.5); ctx.lineTo(padL + plotW, yOfTheta(state.stepRad) + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    // angle trace
+    ctx.strokeStyle = COLORS.angle;
+    ctx.lineWidth = 1.8;
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    var drawn = 0;
+    for (var i = 0; i < shown; i++) {
+      var s = trace[i];
+      if (s.t > xMax + 1e-9) break;
+      var x = xOf(s.t), y = yOfTheta(s.theta);
+      if (drawn === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      drawn++;
+    }
+    ctx.stroke();
+    if (drawn > 0) {
+      ctx.fillStyle = COLORS.angle;
+      ctx.beginPath(); ctx.arc(xOf(last.t), yOfTheta(last.theta), 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = COLORS.angle;
+    ctx.font = "600 9px " + MONO;
+    ctx.textAlign = "left";
+    ctx.fillText("THETA (RAD)", padL + 7, top1 + 11);
+
+    // current track
+    var top2 = top1 + trackH + gap;
+    ctx.fillStyle = COLORS.panel;
+    ctx.fillRect(padL, top2, plotW, trackH);
+    var yOfCur = function (v) { return top2 + trackH - ((Math.min(currentMax, Math.max(currentMin, v)) - currentMin) / (currentMax - currentMin)) * trackH; };
+    var curTicks = [0, currentMax / 2, currentMax];
+    for (var ci = 0; ci < curTicks.length; ci++) {
+      var cv = curTicks[ci];
+      var cy = yOfCur(cv);
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, Math.round(cy) + 0.5); ctx.lineTo(padL + plotW, Math.round(cy) + 0.5); ctx.stroke();
+      ctx.fillStyle = COLORS.dim;
+      ctx.textAlign = "right";
+      ctx.fillText(cv.toFixed(cv < 0.1 ? 2 : 1), padL - 6, cy);
+    }
+    ctx.strokeStyle = "rgba(134, 170, 255, 0.2)";
+    ctx.strokeRect(padL + 0.5, top2 + 0.5, plotW - 1, trackH - 1);
+    ctx.strokeStyle = COLORS.current;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    drawn = 0;
+    for (var j = 0; j < shown; j++) {
+      var q = trace[j];
+      if (q.t > xMax + 1e-9) break;
+      var qx = xOf(q.t), qy = yOfCur(q.iq);
+      if (drawn === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+      drawn++;
+    }
+    ctx.stroke();
+    if (drawn > 0) {
+      ctx.fillStyle = COLORS.current;
+      ctx.beginPath(); ctx.arc(xOf(last.t), yOfCur(last.iq), 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = COLORS.current;
+    ctx.font = "600 9px " + MONO;
+    ctx.textAlign = "left";
+    ctx.fillText("IQ CURRENT (A)", padL + 7, top2 + 11);
+
+    // x axis
+    ctx.font = "500 8.5px " + MONO;
+    ctx.fillStyle = COLORS.dim;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var xTicks = 4;
+    for (var k = 0; k <= xTicks; k++) {
+      var xt = (xMax * k) / xTicks;
+      var xx = xOf(xt);
+      ctx.strokeStyle = "rgba(134, 170, 255, 0.12)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(Math.round(xx) + 0.5, padT); ctx.lineTo(Math.round(xx) + 0.5, top2 + trackH); ctx.stroke();
+      ctx.fillStyle = COLORS.dim;
+      ctx.fillText((xt * 1000).toFixed(0) + " ms", xx, H - 9);
+    }
+
+    // settling marker when the full trace is shown
+    if (state.reveal >= 1 && m.stable && m.settlingMs <= 600) {
+      var sx = xOf(m.settlingMs / 1000);
+      if (sx >= padL && sx <= padL + plotW) {
+        ctx.strokeStyle = "rgba(240, 197, 106, 0.75)";
+        ctx.setLineDash([3, 4]);
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(Math.round(sx) + 0.5, padT); ctx.lineTo(Math.round(sx) + 0.5, H - padB); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = COLORS.gold;
+        ctx.textAlign = sx > padL + plotW - 90 ? "right" : "left";
+        ctx.fillText("SETTLED " + fmt(m.settlingMs, 1) + " MS", sx + (ctx.textAlign === "left" ? 5 : -5), padT - 11);
+      }
+    }
+  }
+
+  function setPreset(name, animate) {
+    state.gainSet = name;
+    state.gains = M.presetGains(name);
+    state.feedForward = true;
+    syncSliders();
+    compute(animate);
+  }
+
+  $("designBtn").addEventListener("click", function () { setPreset("design", true); });
+  $("twinBtn").addEventListener("click", function () { setPreset("twin", true); });
+  ["kvp", "kvi", "vvp", "vvi", "pkp"].forEach(function (id) {
+    $(id).addEventListener("input", scheduleCompute);
+  });
+  $("ffCheck").addEventListener("change", function () {
+    state.feedForward = $("ffCheck").checked;
+    compute(false);
+  });
+  $("captureBtn").addEventListener("click", function () {
+    state.gainSet = CAPTURE.control.gain_set;
+    state.gains = M.presetGains(CAPTURE.control.gain_set);
+    state.stepRad = CAPTURE.control.step_rad;
+    state.feedForward = CAPTURE.control.feed_forward;
+    syncSliders();
+    $("captureNote").classList.add("is-live");
+    $("captureNote").innerHTML = "<b>Shared capture loaded:</b> " + CAPTURE.label + " · control step " + CAPTURE.control.step_rad.toFixed(1) + " rad on the twin gains. Machine side published gap: " + CAPTURE.published.gap_without_passivity_rad.toFixed(3) + " rad off, " + CAPTURE.published.gap_one_port_passivity_rad.toFixed(3) + " rad on.";
+    compute(true);
+  });
+
+  if (window.ResizeObserver) {
+    new ResizeObserver(resize).observe(canvas);
+  } else {
+    window.addEventListener("resize", resize);
+  }
+  syncSliders();
+  readSliders();
+  compute(true);
+  resize();
+})();
+</script>
+</body>
+</html>

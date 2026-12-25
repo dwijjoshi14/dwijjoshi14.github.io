@@ -120,8 +120,8 @@ PROJECTS.push({
   kicker: "digital twin · c11 firmware · c++20 simulation · 2026",
   cats: ["firmware", "control"],
   year: "2026",
-  short: "A switching level twin of a haptic joint with real field oriented control firmware running inside it. Two joints, one UDP socket, 46 tests.",
-  summary: "A switching level twin of a haptic joint with the real field oriented control firmware running inside it, unmodified. Two joints over one UDP socket separate 0.696 rad at 8 ms of delay; a passivity controller holds them to 0.111 rad.",
+  short: "A switching level twin of a haptic joint with real field oriented control firmware running inside it. Two joints, one UDP socket, 46 tests. The story panel models the pair in the browser.",
+  summary: "A switching level twin of a haptic joint with the real field oriented control firmware running inside it, unmodified. Two joints over one UDP socket separate 0.696 rad at 8 ms of delay; a passivity controller holds them to 0.111 rad. The story panel runs a reduced two joint model of the pair and shares a capture with Tandem Control Model.",
   problem: "A haptic joint feels right only if its control loop is honest down to the switching edge. Testing that on hardware is slow, and mocking the firmware hides the bugs that matter.",
   build: [
     "The firmware is not a mock. It is C11 written for a Cortex-M4: Clarke and Park transforms, space vector modulation, a 20 kHz current loop with d/q decoupling and back EMF feedforward, dead time compensation, a speed loop, a position cascade, a 20 kHz impedance mode and a passivity observer. It includes only its own headers, hal.h and three standard headers, links no libm, and builds to 8,271 bytes of .text and .data against a 16,384 byte budget. A build step fails if it ever includes a simulator header, and the same sources build for the target.",
@@ -134,8 +134,9 @@ PROJECTS.push({
     "Dead time compensation: 1.66% THD down to 0.27% at 1.96 A.",
     "Two joints at 8 ms delay: 0.696 rad apart, 0.111 rad with a passivity controller at each end.",
     "46 test cases, sanitizers, static analysis and CI.",
+    "Story panel runs a reduced two joint model with the linkage moving, both axes tracked, live stiffness and delay controls and the shared capture.",
   ],
-  limits: "Every number is simulated and stamped with its commit. The two port observer was a few percent off the one port controller everywhere and 17% worse at the longest delay; that negative is published beside the wins.",
+  limits: "Every number is simulated and stamped with its commit. The two port observer was a few percent off the one port controller everywhere and 17% worse at the longest delay; that negative is published beside the wins. The browser panel is a reduced lumped model, not the C++ twin, and no hardware capture exists.",
   facts: [["firmware", "8,271 / 16,384 B"], ["current loop", "20 kHz"], ["inverter", "1 MHz switching"], ["pair gap", "0.696 → 0.111 rad"], ["tests", "46 cases"], ["wire", "40 B per window"]],
   stack: ["C11", "field oriented control", "space vector modulation", "C++20 simulation", "1 MHz switching plant", "two port passivity", "UDP sockets", "CMake", "sanitizers", "GitHub Actions"],
   links: [
@@ -143,9 +144,9 @@ PROJECTS.push({
     { label: "results and figures", href: "https://github.com/dwijjoshi14/Tandem-Sim/blob/main/docs/results.md" },
   ],
   image: { src: "tandem-sim-pair.png", alt: "Two simulated joint angles over one UDP socket, with and without a two port passivity controller", cap: "Committed figure from the repo: two joint angles over one UDP socket, with and without passivity control." },
-  demoTag: "coupled joint pair",
-  demoAlt: "Interactive sketch of two simulated joint angles over a delayed link, with and without a passivity controller",
-  demoCaption: "<b>Interactive sketch.</b> Move the link delay and toggle the passivity controller. The real twin is C11 and C++20. Simulated at 8 ms: 0.696 rad apart, 0.111 rad with passivity.",
+  demoTag: "machine pair model",
+  demoAlt: "Live reduced machine model with two handled joints on a delayed link, angle traces and passivity toggle",
+  demoCaption: "<b>Live panel above.</b> A reduced two joint model, not the C++ twin. The repo twin publishes 0.696 rad apart passivity off and 0.111 rad on at 8 ms; the browser model shows the same split and the same fix with its own numbers.",
   viewer: "3D haptic joint geometry",
 });
 
@@ -326,28 +327,30 @@ PROJECTS.push({
   kicker: "mechanical design · freecad · fea · gd&t · 2026",
   cats: ["cad", "hardware"],
   year: "2026",
-  short: "Five scripted parts, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin.",
-  summary: "Five machined parts for a one degree of freedom haptic joint, built by script in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin; the angle budget does not hold as drawn.",
+  short: "Five scripted parts, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; no part is machined yet.",
+  summary: "Five parts modelled for a one degree of freedom haptic joint, scripted in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin; the angle budget does not hold as drawn. No part has been machined.",
   problem: "The mechanical half of the haptic joint has to fit together, stay stiff and be manufacturable on paper. The tightest gap is decided by how the bracket foot is fixed.",
   build: [
-    "Five machined parts built headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle.",
+    "Five parts modelled headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle. No part has been machined.",
     "The tightest clearance, shaft in bracket foot hole, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm.",
     "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz, clear of the loop and the anti resonance band, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
+    "The story panel runs a live single degree of freedom joint model in the browser with a 3D body built from these dimensions, a torque loop and the force at the 60 mm knob. Its FEA strip plots the CalculiX static safety factors and a load scale what if; no new FEA run is made.",
   ],
   works: [
-    "Five machined parts built headless in FreeCAD, exported to STEP.",
+    "Five parts scripted headless in FreeCAD, exported to STEP. No part is machined yet.",
     "Tightest clearance 0.200 mm with zero margin.",
     "Three static load cases on three meshes; first mode 73.37 Hz; moving mass 0.194 kg.",
     "Six A3 GD&T sheets, 77 dimensions measured on the built solid, twenty ISO 1101 feature control frames.",
+    "Live panel: moving 3D joint, stiffness and damping loop, force at the handle and CalculiX safety factor check.",
   ],
-  limits: "The angle budget does not hold as drawn, and the report says so.",
+  limits: "The angle budget does not hold as drawn, and the report says so. No part has been machined. Load scale in the live panel is linear extrapolation, not a new FEA run.",
   facts: [["tightest gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 × A3"], ["dimensions", "77"], ["control frames", "20"]],
   stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack", "STEP", "Python"],
   links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/joint-cad-fea" }],
   image: { src: "haptic-joint.png", alt: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error", cap: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error." },
-  demoTag: "clearance stack-up",
-  demoAlt: "Interactive sketch of the bracket foot clearance for three mounting options: as drawn, two M3 screws and two dowels",
-  demoCaption: "<b>Interactive sketch of the tolerance stack.</b> Values from the report: as drawn 0.200 mm with zero margin, two M3 clearance screws minus 0.100 mm (fails), two dowels and a 6.6 mm hole 0.266 mm (holds).",
+  demoTag: "joint model and FEA check",
+  demoAlt: "Live joint panel with a moving 3D joint, torque loop, force readout and CalculiX safety factor chart",
+  demoCaption: "<b>Live panel above.</b> The 3D body is built from the repo dimensions. Stiffness, damping and hand torque are a model; the FEA strip plots the repo's CalculiX data. No part is machined.",
   viewer: "3D haptic joint (STEP / GLB)",
 });
 PROJECTS.push({
@@ -357,8 +360,8 @@ PROJECTS.push({
   kicker: "control modelling · xcos · python · 2026",
   cats: ["control"],
   year: "2026",
-  short: "A position, velocity and current cascade built in Xcos and Python. The two agree to 1.0e−05 rad.",
-  summary: "A block diagram control model of the TANDEM-SIM joint, built with free tools and no MATLAB licence. A position, velocity and current cascade agrees with the Python run to 1.0e−05 rad of position. 68 tests.",
+  short: "A position, velocity and current cascade built in Xcos and Python. The two agree to 1.0e−05 rad. The story panel runs a browser port of the Python.",
+  summary: "A block diagram control model of the TANDEM-SIM joint, built with free tools and no MATLAB licence. A position, velocity and current cascade agrees with the Python run to 1.0e−05 rad of position. 68 tests. The story panel runs a browser port of the same cascade and dq plant with live gain sliders and a shared capture with Tandem Sim.",
   problem: "The joint's control model should not depend on a MATLAB licence, and a diagram that nobody checks drifts away from the code.",
   build: [
     "A block diagram control model of the TANDEM-SIM haptic joint built with free tools. The reference plant is checked open loop against the twin's own plant, then written a second time in the rotor frame.",
@@ -370,15 +373,16 @@ PROJECTS.push({
     "Position, velocity and current cascade with the twin's sample to actuation delay, back EMF and cross coupling feedforward.",
     "Xcos diagram agrees with the Python run to 1.0e−05 rad of position on both gain sets.",
     "68 tests. CI regenerates the figure and fails if the committed file drifts.",
+    "Live panel runs the browser port of the cascade and dq plant with gain sliders, computed settling time and overshoot, and the shared Tandem capture.",
   ],
-  limits: "A model of the twin, not a hardware measurement.",
+  limits: "A model of the twin, not a hardware measurement. The live panel is a browser port of the Python, not the Xcos diagram, and no motor was run.",
   facts: [["tests", "68"], ["agreement", "1.0e−05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
   stack: ["Python", "Xcos", "cascade control", "feedforward", "plant modelling", "CI figure checks"],
   links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/tandem-control-model" }],
   image: { src: "tandem-control-step.svg", alt: "Simulated 0.2 rad position step response on both gain sets", cap: "Committed figure: simulated 0.2 rad position step response on both gain sets." },
-  demoTag: "cascade block diagram",
-  demoAlt: "Interactive block diagram of the position, velocity and current cascade into the joint plant",
-  demoCaption: "<b>Interactive diagram.</b> Click a block to see its role in the cascade. The real step response is above; Xcos agrees with Python to 1.0e−05 rad, 68 tests.",
+  demoTag: "live cascade loop",
+  demoAlt: "Live cascade loop panel with step response, current trace, gain sliders and computed settling time and overshoot",
+  demoCaption: "<b>Live panel above.</b> Browser port of the cascade and dq plant. Move the gains or load the shared Tandem capture; settling time and overshoot recompute live.",
 });
 
 PROJECTS.push({
@@ -545,32 +549,34 @@ PROJECTS.push({
   slug: "sentinel",
   title: "Sentinel",
   subtitle: "Blast radius for a merge request",
-  kicker: "hackathon · gitlab transcend · jun 2026",
+  kicker: "gitlab duo agent · orbit · jun 2026",
   cats: ["web", "ai"],
   year: "2026",
-  short: "A GitLab agent that maps a merge request's blast radius with /sentinel in under a minute.",
-  summary: "An agent for the GitLab Duo Agent Platform, built on Orbit. Type /sentinel in a merge request and it walks the knowledge graph across five node types, then posts a structured impact brief in under a minute.",
-  problem: "Every reviewer has the same question: what else does this merge request touch?",
+  short: "A GitLab Duo custom agent that walks Orbit from a merge request and posts a blast radius brief as an MR note. The story panel replays its rules on sample data.",
+  summary: "Sentinel is a custom agent for the GitLab Duo Agent Platform, built on GitLab Orbit. Run /sentinel on a merge request and it walks the knowledge graph for changed files, downstream imports, definitions, pipelines, open vulnerabilities and recent contributors, then posts a structured impact brief as an MR note. The repo holds the prompt, skill, flow and query set; the story panel replays the rules on the documented sample.",
+  problem: "Every reviewer has the same question: what else does this merge request touch? A clean diff does not show the downstream projects, the failing pipeline or the open finding.",
   build: [
-    "Type /sentinel in the merge request sidebar and it walks GitLab Orbit's knowledge graph across five node types, including files, imports, definitions, pipelines and vulnerabilities. Then it posts a structured impact brief back to the request in under a minute.",
-    "Built on the Duo Agent Platform for the GitLab Transcend hackathon, with YAML for the agent and Python for the graph traversal. The interesting part was deciding what a blast radius even means for a repository, and which edges are worth following before the brief stops being useful.",
+    "The agent files define one job: blast radius analysis. The skill adds /sentinel, the flow wires the agent to get_graph_schema, query_graph and create_note, and docs/ORBIT_QUERIES.md records the Orbit queries for files, imports, definitions, pipelines, vulnerabilities, merge requests, users and projects.",
+    "The rules are deliberately narrow. A downstream pipeline is flagged only when its 30 day failure rate is above 15 percent. Security surface keeps only open critical or high findings. Reviewers come from the top contributor history on affected paths. Every section states None found when the graph has no answer.",
+    "The repo is a GitLab Duo Agent Platform build and cannot run as a standalone site. The story panel replays eight steps of the documented flow on the MR !247 sample and a zero blast radius docs rule case, with the event stream, decision path and outcome all derived from those rules.",
   ],
   works: [
-    "One command in the merge request sidebar: /sentinel.",
-    "Walks GitLab Orbit's knowledge graph across five node types.",
-    "Posts a structured impact brief back to the merge request in under a minute.",
-    "YAML agent and Python graph traversal; recognized at GitLab Transcend 2026.",
+    "One command in the merge request: /sentinel.",
+    "Walks Orbit for changed files, downstream imports, definitions, pipelines, vulnerabilities and contributor history.",
+    "Posts a structured four section impact brief as an MR note, with 19 queries across 8 node types in the sample.",
+    "Rules: pipeline failure above 15 percent, open critical or high findings only, top three reviewers from merge history.",
+    "Story panel replays the rules on sample data; no live GitLab or Orbit connection.",
   ],
-  limits: "A hackathon build on the Duo Agent Platform.",
-  facts: [["command", "/sentinel"], ["node types", "5"], ["response", "under 60 s"], ["event", "GitLab Transcend 2026"]],
-  stack: ["GitLab Orbit", "Duo Agent Platform", "YAML", "Python", "Prompt Engineering", "GitLab CI/CD"],
+  limits: "No standalone public agent run: Sentinel needs GitLab Duo Agent Platform and Orbit on a GitLab Premium or Ultimate group. The panel replays sample data, not a live graph. No hardware involved.",
+  facts: [["command", "/sentinel"], ["node types", "8 in query set"], ["example queries", "19"], ["platform", "GitLab Duo + Orbit"], ["event", "GitLab Transcend 2026"]],
+  stack: ["GitLab Orbit", "GitLab Duo Agent Platform", "agent prompt", "skill", "flow YAML", "Python", "graph queries"],
   links: [
     { label: "open on gitlab", href: "https://gitlab.com/dwijjoshi14/sentinel-orbit-agent", live: true },
     { label: "view on github", href: "https://github.com/dwijjoshi14/sentinel-orbit-agent" },
   ],
-  demoTag: "knowledge graph walk",
-  demoAlt: "Interactive sketch of a knowledge graph walk across five node types around a merge request",
-  demoCaption: "<b>Interactive sketch.</b> Press Run /sentinel to walk five node types and post an impact brief. Real agent: GitLab Orbit and Duo Agent Platform, under 60 seconds.",
+  demoTag: "rule replay",
+  demoAlt: "Live rule replay panel with event stream, decision path and outcome for sample MR !247",
+  demoCaption: "<b>Rule replay above.</b> Press Run /sentinel to stream the sample events, follow the decision path and read the outcome. Real agent: GitLab Duo Agent Platform and Orbit; not run here.",
 });
 
 PROJECTS.push({
@@ -1526,7 +1532,7 @@ DEMOS["sentinel"] = {
         else elapsed = ((t - st.start) % 100 + 100) % 100;
         const walk = 2.4;
         const p = elapsed < walk ? elapsed / walk : 1;
-        txt(ctx, "/SENTINEL · KNOWLEDGE GRAPH WALK", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, "/SENTINEL · RULE REPLAY", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
         const cx = w * 0.5, cy = h * 0.5;
         for (let i = 0; i < nodes.length; i++) {
           const a = nodes[i], b = nodes[(i + 1) % nodes.length];
@@ -1559,7 +1565,7 @@ DEMOS["sentinel"] = {
           ctx.fill();
           txt(ctx, "IMPACT BRIEF POSTED · < 60 S", cx, h * 0.86 + fs * 1.5, { size: fs * 0.8, color: C.red, weight: 600, align: "center" });
         } else {
-          txt(ctx, "WALKING " + Math.round(p * 100) + "% · 5 NODE TYPES", cx, h * 0.9, { size: fs * 0.8, color: C.dim, align: "center" });
+          txt(ctx, "STREAMING " + Math.round(p * 100) + "% · SAMPLE DATA", cx, h * 0.9, { size: fs * 0.8, color: C.dim, align: "center" });
         }
       },
     };
@@ -2195,6 +2201,177 @@ const LIVEDEMOS = {
     filesHref: "https://github.com/dwijjoshi14/parallax-research",
     filesLabel: "Repo on GitHub",
   },
+  "tandem-control-model": {
+    head: "LIVE DEMO · BROWSER PORT OF THE CASCADE MODEL",
+    tag: "CASCADE LOOP · PYTHON PORT · MODEL",
+    title: "Run the design side loop",
+    embed: "demos/tandem-control-model/index.html?embed=1&v=1",
+    embedTitle: "Tandem Control Model live cascade loop",
+    embedHeight: 740,
+    embedHeightMobile: 1060,
+    img: "demos/tandem-control-model/screenshot.png",
+    alt: "Tandem Control Model live panel with a step response plot, angle and q axis current traces, gain sliders and settling time and overshoot readouts",
+    figcap: "Browser port of the cascade: design gains settle in 22.2 ms with 1.82 percent overshoot; twin gains settle in 25.2 ms with no overshoot.",
+    lede: "The design side, live in the panel above. Move a gain or switch between design and twin gains: the 0.2 rad step response redraws and settling time, overshoot, peak current and peak voltage are computed from the trace. Press Load shared capture to run the same 2 mrad release, 8 ms link and 40 N m/rad scenario as Tandem Sim.",
+    points: [
+      "Twin gains: settled in 25.2 ms, 0 percent overshoot, peak Iq 1.025 A, peak voltage 0.925 V.",
+      "Design gains: settled in 22.2 ms, 1.82 percent overshoot, peak Iq 0.298 A, peak voltage 0.437 V.",
+      "Turn Feed forward off and the twin set settles at 29.6 ms instead of 25.2 ms. The shared capture loads the twin gains and the 0.2 rad control step.",
+    ],
+    real: "A browser port of model/control.py and the dq average plant from tandem-control-model: the same cascade, loop rates, 50 us transport delay, back EMF and cross coupling feed forward and limits. The Python model, Xcos diagram and 68 tests are in the repo.",
+    honest: "This is a simulation of the twin's joint, not hardware. No motor was run. Settling time, overshoot and peaks are computed live from the trace. The machine side, TANDEM-SIM, is a separate panel and shares the same capture file.",
+    steps: "Change gains with the sliders or presets, tick feed forward off, or press Load shared capture. The standalone page and analysis.js are in the repo demo folder.",
+    runLabel: "Open the demo in a new tab",
+    runHref: "https://dwijjoshi14.github.io/demos/tandem-control-model/",
+    filesHref: "https://github.com/dwijjoshi14/tandem-control-model/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+  "tandem-sim": {
+    head: "LIVE DEMO · REDUCED MACHINE MODEL IN YOUR BROWSER",
+    tag: "TWO JOINTS · DELAYED LINK · MODEL",
+    title: "Run the tandem pair",
+    embed: "demos/tandem-sim/index.html?embed=1&v=1",
+    embedTitle: "Tandem Sim live two joint machine model",
+    embedHeight: 710,
+    embedHeightMobile: 1080,
+    img: "demos/tandem-sim/screenshot.png",
+    alt: "Tandem Sim live panel with two handled joints on a spring link, angle traces for joint A and joint B, stiffness and delay sliders and passivity toggle",
+    figcap: "Reduced browser model at 40 N m/rad and 8 ms: 0.504 rad peak gap passivity off, 0.075 rad with passivity on. Repo twin published gaps: 0.696 and 0.111 rad.",
+    lede: "The whole machine side: two handles on a delayed link, both axes tracked on the linkage and on the angle plot. Replay the 2 mrad release, move the link stiffness and delay, and toggle passivity. Press Load shared capture to run the same scenario as the control model.",
+    points: [
+      "Passivity off at 40 N m/rad and 8 ms: this reduced model peaks at 0.504 rad apart. The repo twin's published gap is 0.696 rad.",
+      "Passivity on: the reduced model peak drops to 0.075 rad. The repo twin's published gap is 0.111 rad.",
+      "Load shared capture resets the pair to the 2 mrad release, 8 ms link and 40 N m/rad scenario, with passivity off.",
+    ],
+    real: "A live reduced two joint model using the repo's inertia, hand spring, hand damping, stall torque, link stiffness and delay. The C11 firmware, 1 MHz switching inverter, UDP pair and 46 tests are in the repo.",
+    honest: "This is a browser model, not the C++ switching twin and not hardware. Its numbers differ from the repo twin's 0.696 and 0.111 rad, but it shows the same split and the same fix. No capture from hardware exists.",
+    steps: "Press Replay release, move the stiffness and delay sliders, toggle Passivity controller, or press Load shared capture. The page and sim.js are in the repo demo folder.",
+    runLabel: "Open the demo in a new tab",
+    runHref: "https://dwijjoshi14.github.io/demos/tandem-sim/",
+    filesHref: "https://github.com/dwijjoshi14/Tandem-Sim/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+  "joint-cad-fea": {
+    head: "LIVE DEMO · JOINT MODEL AND REPO FEA DATA",
+    tag: "STIFFNESS · DAMPING · CALCULIX",
+    title: "Feel the joint at the handle",
+    embed: "demos/haptic-joint/index.html?embed=1&v=1",
+    embedTitle: "Haptic Joint live stiffness, damping and FEA check",
+    embedHeight: 860,
+    embedHeightMobile: 1440,
+    img: "demos/haptic-joint/screenshot.png",
+    alt: "Haptic Joint live panel with a moving 3D joint, torque loop, force readout at the handle and a CalculiX safety factor chart",
+    figcap: "Live model at k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, with the CalculiX static safety factors at load scale 1.0.",
+    lede: "The joint turns under a sweeping hand torque. The 3D body moves, the torque loop shows stiffness and damping, and the force readout is torque divided by the 60 mm knob radius. The FEA strip plots the repo's CalculiX static safety factors and lets you scale the load until a case drops below 2.",
+    points: [
+      "At k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, the handle swings about ±22° and the peak force is about 5 N.",
+      "Raise stiffness to 3.0 N m/rad: the swing shrinks, the loop steepens and the force stays set by the hand torque.",
+      "Move Load scale to 15×: shaft push and shaft clamp drop below safety factor 2. At 1× all three CalculiX cases hold, as they do in the repo.",
+    ],
+    real: "The 3D body is built in code from the repo's dimensions and moving inertia. The FEA strip uses the repo's CalculiX static results: yield 276 MPa, finest mesh, safety factor above 2. Shaft mesh convergence pass is in the repo.",
+    honest: "The stiffness, damping, hand torque and handle motion are a single degree of freedom model, not measured values. Load scale is linear extrapolation, not a new FEA run. No part has been machined; the FreeCAD and CalculiX files are a design.",
+    steps: "Move the three sliders, drag the 3D view to orbit, and move Load scale in the FEA panel. The page and its copy of the FEA values are in the repo demo folder.",
+    runLabel: "Open the demo in a new tab",
+    runHref: "https://dwijjoshi14.github.io/demos/haptic-joint/",
+    filesHref: "https://github.com/dwijjoshi14/joint-cad-fea/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+  "sentinel": {
+    head: "LIVE DEMO · RULE REPLAY ON SAMPLE DATA",
+    tag: "EVENT STREAM · DECISION PATH · OUTCOME",
+    title: "Run the rule replay",
+    embed: "demos/sentinel/index.html?embed=1&v=1",
+    embedTitle: "Sentinel rule replay on sample MR data",
+    embedHeight: 590,
+    embedHeightMobile: 980,
+    img: "demos/sentinel/screenshot.png",
+    alt: "Sentinel rule replay panel with an event stream, an eight step decision path and an outcome card for MR !247",
+    figcap: "Rule replay on the documented MR !247 sample: 3 downstream projects, 1 elevated pipeline and 2 open findings. Sample data only, no live Orbit call.",
+    lede: "Press Run /sentinel and the panel streams query results for the documented MR !247 sample, applies the repo's thresholds, lights the decision path and builds the outcome. Switch to the docs case to see the zero blast radius branch. This is a replay, not a live Orbit run.",
+    points: [
+      "MR !247: 3 downstream projects, 17 imports, 1 elevated pipeline (checkout-api at 23 percent) and 2 open findings. The outcome tells the reviewer to check checkout-api before merge.",
+      "Docs case: zero downstream projects, zero elevated pipelines, zero open findings. The outcome says zero blast radius.",
+      "The pipeline rule flags only rates above 15 percent; the security rule keeps only open critical or high findings.",
+    ],
+    real: "The system prompt, skill, flow configuration, Orbit query set and the documented MR !247 sample brief in sentinel-orbit-agent. The panel's rules come from those files.",
+    honest: "The panel replays 8 steps on sample data and does not call GitLab or Orbit. The docs case is a rule test from the skill, not a second captured run. The real agent runs inside GitLab Duo Agent Platform on a Premium or Ultimate group with Orbit; the repo has no standalone run.",
+    steps: "Pick a sample, press Run /sentinel, and watch the event stream, decision path and outcome fill in. The agent files, sample brief and this page are in the repo.",
+    runLabel: "Open the demo in a new tab",
+    runHref: "https://dwijjoshi14.github.io/demos/sentinel/",
+    filesHref: "https://github.com/dwijjoshi14/sentinel-orbit-agent/tree/main/demo",
+    filesLabel: "Demo files on GitHub",
+  },
+};
+
+const HONEST = {
+  "tandem-sim": {
+    real: "The C11 firmware, the 1 MHz switching plant and the two process UDP pair in the Tandem-Sim repo, with 46 tests. Published gap numbers: 0.696 rad passivity off and 0.111 rad on.",
+    sim: "Everything here. The panel above runs a reduced two joint lumped model in your browser, not the C++ twin. Every repo number is also simulated; no hardware capture exists."
+  },
+  "bldc-drive": {
+    real: "The repo's C11 firmware compiled to WebAssembly, running unchanged in the live panel.",
+    sim: "The motor and power stage are the repo's average voltage simulator plant. This is not a bench measurement; the switching plant is left out of the browser build."
+  },
+  "plc-can-motor-rig": {
+    real: "The PLC state machine, command timeout, heartbeat watchdog and control law from the repo replay in the live panel.",
+    sim: "The CAN frames come from the repo simulator, not a physical rig. No hardware capture exists; the bench is still to be built."
+  },
+  "motor-test-rig": {
+    real: "The OpenSCAD fixture design, the Python step test and the same analysis ported to the live panel, on a frozen synthetic capture.",
+    sim: "The capture and bench readout are synthetic, from the mock backend. No motor was run; the fixture has not been built or printed."
+  },
+  "fpga-uart-spi": {
+    real: "The Verilog modules in rtl/, the testbenches and the 438 bridge checks plus 32 FIFO checks in the repo.",
+    sim: "The live panel is a cycle accurate JavaScript simulation of those modules, not compiled Verilog. The FIFO version has not been synthesised or placed and routed, and no board was programmed."
+  },
+  "rtos-task-scheduler": {
+    real: "The control policy, envelope checks, EMA filter, thermal model and seeded noise from the repo, compiled to WebAssembly and live in the panel.",
+    sim: "One 200 ms loop steps the samples in the browser. The FreeRTOS tasks, queues, semaphore and mutex are not in the browser build, and no hardware capture exists."
+  },
+  "joint-cad-fea": {
+    real: "Five FreeCAD scripted parts, six A3 GD&T sheets and the CalculiX static and modal results in the repo. The FEA strip above plots the repo's static safety factors.",
+    sim: "The 3D body and the handle torque are a live model built from repo dimensions and stiffness. Load scale is a linear what if, not a new FEA run. No part has been machined."
+  },
+  "tandem-control-model": {
+    real: "The Python cascade model, dq plant, Xcos diagram and 68 tests in the repo. The live panel is a browser port of that same model and plant.",
+    sim: "Everything is a simulation of the twin's joint. No motor was run; gains and step response are predictions about a model, not measurements."
+  },
+  "predictive-maintenance-ml": {
+    real: "The deployed FastAPI app and model, live on Vercel, returning a failure probability and threshold decision.",
+    sim: "The training dataset is synthetic, as the app and repo say. The pipeline is real; the plant failure behaviour is not validated."
+  },
+  "imu-robotic-arm": {
+    real: "The public Wokwi circuit and the repo firmware source. The live panel above is the real circuit simulation on Wokwi.",
+    sim: "The 3D arm viewer below runs a simulated MPU-6050 stream with seeded noise and a gyro bias, not captured sensor data. No hardware capture exists; the firmware is in progress."
+  },
+  "dc-circuit-analyzer": {
+    real: "The repo's C++17 MNA solver, parser and report writer, compiled to WebAssembly and live in the panel.",
+    sim: "Nothing. The solver runs the real code on the netlist you give it; no circuit model is faked."
+  },
+  "parallax-research": {
+    real: "The live Parallax Research Group site: the daily brief, archive, about page and subscriber signup.",
+    sim: "Nothing. This is the production publication, not a model or a replay."
+  },
+  "clearshift": {
+    real: "The real ClearShift hackathon app on Vercel: landing page, structured handoff form and saved handoffs.",
+    sim: "Nothing in the live app is a replay. Treat it as a weekend hackathon build, not a clinical records system."
+  },
+  "sentinel": {
+    real: "The system prompt, skill, flow configuration, Orbit query set and the documented MR !247 sample brief in the repo.",
+    sim: "The panel above replays the repo's rules on that sample and on a docs rule case. It does not call GitLab or Orbit. The agent runs only inside GitLab Duo Agent Platform; nothing in the repo is a live run capture."
+  },
+  "clause-check": {
+    real: "The live static tool on GitHub Pages: 31 patterns, three severities and suggested wording. Its Content Security Policy blocks network requests.",
+    sim: "Nothing. There is no backend and no model; it is an automated wording check, not legal advice."
+  },
+  "heat-management-system": {
+    real: "The public Wokwi circuit and the repo fan threshold bands and inverted PMOS PWM bug.",
+    sim: "The Wokwi parts are simulated microcontrollers, not a physical build. The thermal viewer below is a first order model with illustrative constants; the ±2 °C result belongs to the MTE301 group build and is not measured here."
+  },
+  "smart-parking-assistant": {
+    real: "The public Wokwi circuit and the repo sketch. The wiring is Dwij's reference layout because the original pin map was lost.",
+    sim: "The Wokwi parts are simulated microcontrollers, not a physical build. The viewer below is a model of the capstone proximity loop; the reported 95 percent accuracy and under 50 ms loop are from the original build, not measured here."
+  }
 };
 
 const MODELWHY = {
@@ -2205,10 +2382,6 @@ const MODELWHY = {
   "clearshift": "The live app is linked in the Live demo panel above. This card sketch stays because it isolates the urgency flag from the full app.",
   "clause-check": "The live tool is linked in the Live demo panel above. This sketch stays as a small illustration of the zero upload promise, enforced by the live page's Content Security Policy.",
   "fpga-uart-spi": "The cycle accurate browser demo of both bridge versions sits in the Live demo panel above. This hand drawn sketch stays as a quick picture of the one shared register bank; the 438 and 32 checks and the synthesis numbers come from the repo.",
-  "tandem-control-model": "The real model is Python and Xcos, which need a desktop install. This block diagram sketch is a hand drawn map of the same cascade; the committed step response above and the 68 tests come from the repo.",
-  "sentinel": "There is no standalone public demo: Sentinel runs as an agent inside the GitLab Duo Agent Platform and needs a merge request with the Orbit knowledge graph. This hand drawn graph walk shows the five node types it visits; the agent code is on GitLab and GitHub.",
-  "tandem-sim": "The repo twin is C11 and C++20 with a switching solver, and it needs a desktop toolchain. This viewer stays because it runs a simplified lumped model of the same coupled pair with the repo's constants, so you can drag the load, gain and link delay right here.",
-  "joint-cad-fea": "The real CAD and FEA need FreeCAD and CalculiX on a desktop. This 3D viewer stays because it uses the repo's measured interface dimensions and masses to show the 0.200 mm foot gap and the M3 screw clash; the repo has no STEP or GLB file.",
   "smart-parking-assistant": "The Wokwi circuit in the panel above is the runnable build; the wiring is my reference layout because the original pin map was not available. This sketch stays because it shows the 5 to 100 cm proximity feedback loop from the original capstone, with the reported 95 percent accuracy and under 50 ms loop.",
 };
 
@@ -2307,8 +2480,11 @@ function wokwiPanelHTML(slug) {
 function liveDemoPanelHTML(slug) {
   const d = LIVEDEMOS[slug];
   if (!d) return "";
+  const embedStyle = d.embed && (d.embedHeight || d.embedHeightMobile)
+    ? ' style="--embed-h:' + Number(d.embedHeight || 760) + 'px;--embed-h-mobile:' + Number(d.embedHeightMobile || 1180) + 'px"'
+    : "";
   const media = d.embed
-    ? '<div class="live-embed"><iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy"></iframe></div>'
+    ? '<div class="live-embed"' + embedStyle + '><iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy"></iframe></div>'
     : '<figure class="wokwi-figure">' +
         '<img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" loading="lazy" decoding="async" />' +
         '<figcaption>' + esc(d.figcap) + "</figcaption>" +
@@ -2633,10 +2809,11 @@ function storyHTML(p, i) {
   const livePanel = liveDemoPanelHTML(p.slug);
   const why = MODELWHY[p.slug];
   const embeddedLive = LIVEDEMOS[p.slug] && LIVEDEMOS[p.slug].embed;
-  const demoPanel = v
-    ? viewerPanelHTML(p, v, catLabel)
-    : embeddedLive
-      ? ""
+  const honesty = HONEST[p.slug];
+  const demoPanel = embeddedLive
+    ? ""
+    : v
+      ? viewerPanelHTML(p, v, catLabel)
       : '<section class="demo-panel" aria-label="Interactive model">' +
         '<div class="demo-head mono"><span>INTERACTIVE MODEL · ' + esc(p.demoTag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
         '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
@@ -2652,6 +2829,7 @@ function storyHTML(p, i) {
     "</header>" +
     '<div class="story-layout">' +
       '<div class="story-main">' +
+        (honesty ? '<p class="story-honesty" role="note" aria-label="What is real and what is simulated"><span class="hon-tag">Real</span><span class="hon-real">' + esc(honesty.real) + '</span><span class="hon-tag">Simulated</span><span class="hon-sim">' + esc(honesty.sim) + '</span></p>' : '') +
         wokwiPanel +
         livePanel +
         demoPanel +
@@ -2926,18 +3104,18 @@ const CONSOLE_RULES = [
   [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching emergency stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
   [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four register bank. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. An async FIFO version adds two 16 byte queues between 12 MHz and 24 MHz clocks and passes 32 checks. Both run in a cycle accurate browser demo. Not yet on hardware. <a href='https://dwijjoshi14.github.io/demos/fpga-uart-spi/' target='_blank' rel='noopener'>open the demo ↗</a>"],
   [/rtos|freertos|semaphore|queue|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
-  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five machined parts scripted in FreeCAD, CalculiX FEA with a first mode at 73.37 Hz, and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
+  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five parts scripted in FreeCAD, CalculiX FEA with a first mode at 73.37 Hz, and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
   [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e−05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
   [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
   [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency, tested in simulation first. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
   [/circuit|netlist|nodal|kirchhoff|\bkcl\b|\bkvl\b|ohm|bridge/, "DC Circuit Analyzer: a C++17 solver that parses netlists and solves arbitrary resistor networks by modified nodal analysis, then checks KCL and a power balance. 153 checks. The demo on this page really solves a bridge in your browser. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github ↗</a>"],
   [/parallax|research group|brief/, "Parallax Research Group: co-founded in 2026. Dwij runs the technology desk (AI infrastructure, hardware supply chains) and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase. <a href='https://www.parallaxresearchgroup.ca' target='_blank' rel='noopener'>read the brief ↗</a>"],
   [/clearshift|clinical|handoff|shift/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and writes a plain English summary with the Claude API. Next.js, Supabase, live on Vercel, built in one weekend at Mind the Product World Product Day. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
-  [/sentinel|orbit|blast.radius|knowledge graph|gitlab/, "Sentinel: a GitLab Orbit agent for the Duo Agent Platform. Type /sentinel and it walks the knowledge graph across five node types, then posts an impact brief to the merge request in under a minute. GitLab Transcend 2026, recognized. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
+  [/sentinel|orbit|blast.radius|knowledge graph|gitlab/, "Sentinel: a custom agent for the GitLab Duo Agent Platform, built on Orbit. Run /sentinel and it walks the graph for downstream imports, definitions, pipelines, open vulnerabilities and contributors, then posts an impact brief as an MR note. The story panel replays the rules on the documented sample. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
   [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
   [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
   [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms. Ten edge cases took reliability from 65 to 88%."],
-  [/project|built|build|github|repo/, "Seventeen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live link, a browser demo or an interactive model on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
+  [/project|built|build|github|repo/, "Seventeen projects, best first: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live panel, a browser demo, a Wokwi circuit or a live repo link on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
   [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
   [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
   [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],

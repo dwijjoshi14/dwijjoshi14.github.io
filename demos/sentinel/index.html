@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Sentinel: rule replay on sample MR data</title>
+<meta name="description" content="Honest replay of the Sentinel agent rules on documented sample data: event stream, decision path and outcome for MR !247 and a zero blast radius docs case. Not a live GitLab Orbit run." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --panel-2: #0d1533;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.22), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.26), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1200px, 100% - 32px); margin: 0 auto; padding: 20px 0 40px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 26px 0 6px; }
+  .eyebrow { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(40px, 7.5vw, 86px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 88ch; margin: 14px 0 0; color: var(--muted); font-size: 12.5px; }
+  .lede b { color: var(--ink); }
+  .honest {
+    margin: 12px 0 0; padding: 9px 12px; border-left: 3px solid var(--gold);
+    background: rgba(10, 16, 38, 0.72); color: var(--muted); max-width: 100ch; font-size: 11.5px;
+  }
+  .honest b { color: var(--gold); }
+  .window {
+    margin-top: 18px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-head #status.is-ok { color: var(--green); }
+  .win-head #status.is-flag { color: var(--red); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .control-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    padding: 9px 12px; border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.45);
+  }
+  .scenarios { display: flex; flex-wrap: wrap; gap: 6px; }
+  button {
+    border: 1px solid var(--line); background: transparent; color: var(--ink);
+    padding: 8px 10px; text-align: center; text-transform: uppercase; letter-spacing: 0.08em;
+    font-size: 9px; cursor: pointer;
+  }
+  button:hover { background: rgba(240, 197, 106, 0.12); }
+  button.is-active { background: var(--gold); border-color: var(--gold); color: #050817; font-weight: 600; }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; min-width: 138px; }
+  button.primary:hover { background: #f04f60; }
+  button:disabled { opacity: 0.6; cursor: default; }
+  .board { display: grid; grid-template-columns: minmax(0, 1.28fr) minmax(0, 1.02fr) minmax(0, 0.9fr); }
+  .col { min-width: 0; padding: 10px 12px 12px; }
+  .col + .col { border-left: 1px solid var(--line); }
+  .col-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+    margin-bottom: 7px; font-size: 8.5px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold);
+  }
+  .col-head span:last-child { color: var(--dim); font-size: 8px; }
+  .events { list-style: none; margin: 0; padding: 0; min-height: 174px; display: grid; gap: 4px; align-content: start; }
+  .events li {
+    display: grid; grid-template-columns: 20px 1fr; gap: 6px; padding: 4px 6px;
+    border: 1px solid rgba(134, 170, 255, 0.14); background: rgba(5, 8, 23, 0.5);
+    font-size: 8.8px; line-height: 1.42; color: var(--muted);
+  }
+  .events li.is-flag { border-left: 2px solid var(--red); }
+  .events li.is-muted { opacity: 0.36; }
+  .events li .num { color: var(--blue); font-weight: 600; font-size: 8px; padding-top: 1px; }
+  .events li b { display: block; color: var(--ink); font-weight: 500; font-size: 8.8px; overflow-wrap: anywhere; }
+  .events li.is-flag b { color: var(--red); }
+  .events li em { display: block; font-style: normal; color: var(--dim); overflow-wrap: anywhere; }
+  .path { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; }
+  .path li {
+    display: grid; grid-template-columns: 17px 1fr auto; gap: 5px; align-items: baseline;
+    padding: 4px 5px; border: 1px solid transparent; font-size: 8.7px; line-height: 1.4; color: var(--dim);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .path li .n { color: var(--dim); font-size: 7.5px; }
+  .path li .step { color: inherit; }
+  .path li .state { font-size: 7.5px; letter-spacing: 0.05em; text-align: right; white-space: nowrap; color: var(--dim); }
+  .path li.is-active { background: rgba(134, 170, 255, 0.13); border-color: rgba(134, 170, 255, 0.32); color: var(--ink); }
+  .path li.is-done { color: var(--muted); }
+  .path li.is-done .n { color: var(--blue); }
+  .path li.is-done .state { color: var(--green); }
+  .path li.is-flag { border-color: rgba(226, 60, 77, 0.35); background: rgba(226, 60, 77, 0.08); }
+  .path li.is-flag .state { color: var(--red); }
+  .outcome { min-height: 174px; display: flex; flex-direction: column; gap: 7px; }
+  .outcome-empty { font-size: 9px; color: var(--dim); line-height: 1.5; }
+  .posted {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 9px; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--green); font-weight: 600;
+  }
+  .posted i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); display: inline-block; }
+  .outcome.is-wait .posted { color: var(--dim); }
+  .outcome.is-wait .posted i { background: var(--dim); }
+  .outcome-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+  .stat { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.58); padding: 4px 6px; min-width: 0; }
+  .stat span { display: block; font-size: 7.2px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
+  .stat b { display: block; margin-top: 1px; font-size: 12px; color: var(--ink); line-height: 1.2; overflow-wrap: anywhere; }
+  .stat.is-flag b { color: var(--red); }
+  .stat.is-ok b { color: var(--green); }
+  .quote {
+    margin: 0; padding: 6px 7px; border-left: 2px solid var(--gold);
+    background: rgba(5, 8, 23, 0.55); font-size: 8.8px; line-height: 1.5; color: var(--muted);
+  }
+  .quote b { color: var(--ink); font-weight: 500; }
+  .outcome-meta { font-size: 8px; color: var(--dim); line-height: 1.45; }
+  .outcome-meta b { color: var(--gold); font-weight: 500; }
+  .note-repo { margin-top: 14px; font-size: 10.5px; color: var(--dim); line-height: 1.55; }
+  .note-repo a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 1px; }
+  @media (max-width: 640px) {
+    .board { grid-template-columns: minmax(0, 1fr); }
+    .col + .col { border-left: 0; border-top: 1px solid var(--line); }
+    .events { min-height: 0; }
+    .outcome { min-height: 0; }
+    button.primary { min-width: 120px; }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 20px, 1200px); padding-top: 14px; }
+    .hero { padding-top: 18px; }
+    .col { padding: 8px 10px 10px; }
+    .control-bar { padding: 8px 10px; }
+  }
+  html.is-embed .top { display: none; }
+  html.is-embed main { width: 100%; padding: 10px 12px 12px; }
+  html.is-embed .hero { padding: 0 0 6px; }
+  html.is-embed .hero .eyebrow { margin-bottom: 6px; }
+  html.is-embed h1 { font-size: clamp(26px, 4vw, 38px); }
+  html.is-embed .lede { display: none; }
+  html.is-embed .honest { margin-top: 6px; padding: 7px 10px; font-size: 10.5px; }
+  html.is-embed .window { margin-top: 8px; }
+  html.is-embed .note-repo { display: none; }
+  html.is-embed .col { padding: 8px 10px 10px; }
+  html.is-embed .board { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1.02fr) minmax(0, 0.9fr); }
+  @media (max-width: 640px) {
+    html.is-embed .board { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span>[ SENTINEL · RULE REPLAY ON SAMPLE MR DATA ]</span>
+    <span><a href="https://github.com/dwijjoshi14/sentinel-orbit-agent">repo on GitHub</a> · <a href="../../#/work/sentinel">back to the story</a></span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>AGENT REPLAY</span> EVENT STREAM · DECISION PATH · OUTCOME</p>
+    <h1>Blast <span>radius</span></h1>
+    <p class="lede">A small replay of the rules in Sentinel's prompt, skill and flow. Pick a sample merge request and press Run /sentinel. The panel streams the query results, applies the thresholds that are written in the repo, and derives the outcome. <b>It does not call GitLab or Orbit.</b></p>
+    <p class="honest"><b>Rule replay on sample data, not a live Agent Platform run.</b> The steps follow the repo's prompt, skill and flow. The payments case uses the documented MR !247 data from examples/sample_output.md. The docs case is a rule test from the skill's zero blast radius note, not a second captured run. The real Sentinel runs inside GitLab Duo Agent Platform on a Premium or Ultimate group with Orbit enabled; this page cannot do that.</p>
+  </header>
+
+  <section class="window" aria-label="Sentinel rule replay">
+    <div class="win-head"><span>SENTINEL · /SENTINEL REPLAY</span><span id="status">READY</span></div>
+    <div class="control-bar">
+      <div class="scenarios" role="group" aria-label="Sample merge request">
+        <button id="mr247Btn" type="button" class="is-active" aria-pressed="true">MR !247 · payments change</button>
+        <button id="docsBtn" type="button" aria-pressed="false">Docs change · zero blast radius</button>
+      </div>
+      <button id="runBtn" class="primary" type="button">Run /sentinel</button>
+    </div>
+    <div class="board">
+      <div class="col">
+        <div class="col-head"><span>Event stream</span><span id="eventCount">0 / 8</span></div>
+        <ol class="events" id="events" aria-live="polite"></ol>
+      </div>
+      <div class="col">
+        <div class="col-head"><span>Decision path</span><span>Rules from repo</span></div>
+        <ol class="path" id="path"></ol>
+      </div>
+      <div class="col">
+        <div class="col-head"><span>Outcome</span><span id="outcomeLabel">waiting</span></div>
+        <div class="outcome is-wait" id="outcome"></div>
+      </div>
+    </div>
+    <div class="win-foot"><span>Pipeline threshold 15% · open critical or high findings only · top 3 reviewers by merge history</span><span>REPLAY · NOT LIVE ORBIT</span></div>
+  </section>
+  <p class="note-repo">The system prompt, skill, flow, Orbit query reference and 19 query sample brief live at <a href="https://github.com/dwijjoshi14/sentinel-orbit-agent">github.com/dwijjoshi14/sentinel-orbit-agent</a> and on <a href="https://gitlab.com/dwijjoshi14/sentinel-orbit-agent">GitLab</a>. The agent has no standalone public run; the panel is the honest preview.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(location.search).has("embed")) {
+    document.documentElement.classList.add("is-embed");
+  }
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var $ = function (id) { return document.getElementById(id); };
+
+  var SCENARIOS = {
+    payments: {
+      key: "payments",
+      label: "MR !247",
+      mr: "!247",
+      project: "my-org/payments-core",
+      title: "Refactor PaymentProcessor.charge() to use idempotency keys",
+      files: [{ path: "app/services/payment_processor.rb", language: "ruby" }],
+      imports: [
+        { project: "my-org/checkout-api", files: 4, imports: 11, symbols: "PaymentProcessor, PaymentProcessor.charge()" },
+        { project: "my-org/billing-worker", files: 2, imports: 4, symbols: "PaymentProcessor.charge()" },
+        { project: "my-org/fraud-detection", files: 1, imports: 2, symbols: "PaymentProcessor" }
+      ],
+      definitions: [
+        { name: "PaymentProcessor.charge()", kind: "public method", refs: 12 },
+        { name: "PaymentProcessor.validate_idempotency_key()", kind: "new method", refs: 0 },
+        { name: "PaymentProcessor::IDEMPOTENCY_TTL", kind: "new constant", refs: 0 }
+      ],
+      pipelines: [
+        { project: "my-org/checkout-api", failurePct: 23, count: 43, last: "failed 6h ago", lastOk: false },
+        { project: "my-org/billing-worker", failurePct: 8, count: 37, last: "passed 2h ago", lastOk: true },
+        { project: "my-org/fraud-detection", failurePct: 0, count: 12, last: "passed 1d ago", lastOk: true }
+      ],
+      vulns: [
+        { title: "Integer overflow in payment amount handling", severity: "critical", project: "my-org/payments-core", id: "CVE-2025-11432", open: true },
+        { title: "Insufficient idempotency validation in billing API", severity: "high", project: "my-org/checkout-api", id: "CWE-362", open: true }
+      ],
+      reviewers: [
+        { handle: "@sarah_chen", detail: "14 MRs merged to payments-core in 90 days; last touched PaymentProcessor 8 days ago", recent: 14 },
+        { handle: "@alex_mukherjee", detail: "owns checkout-api; 6 MRs merged to files that import PaymentProcessor", recent: 6 },
+        { handle: "@jun_tanaka", detail: "authored the original PaymentProcessor.charge() 4 months ago", recent: 0 }
+      ]
+    },
+    docs: {
+      key: "docs",
+      label: "MR !301",
+      mr: "!301",
+      project: "my-org/payments-core",
+      title: "Update README install note",
+      files: [{ path: "README.md", language: "markdown" }],
+      imports: [],
+      definitions: [],
+      pipelines: [],
+      vulns: [],
+      reviewers: []
+    }
+  };
+
+  var THRESHOLD_PCT = 15;
+  var HIGH_SEVERITIES = ["critical", "high"];
+
+  function evaluate(scenario) {
+    var downstream = scenario.imports.slice().sort(function (a, b) { return b.imports - a.imports; });
+    var totalFiles = downstream.reduce(function (n, p) { return n + p.files; }, 0);
+    var totalImports = downstream.reduce(function (n, p) { return n + p.imports; }, 0);
+    var definitionRefs = scenario.definitions.reduce(function (n, d) { return n + d.refs; }, 0);
+    var elevated = scenario.pipelines.filter(function (p) { return p.failurePct > THRESHOLD_PCT; });
+    var findings = scenario.vulns.filter(function (v) { return v.open && HIGH_SEVERITIES.indexOf(v.severity) !== -1; });
+    var ranked = scenario.reviewers.slice().sort(function (a, b) { return b.recent - a.recent; }).slice(0, 3);
+    var flagged = elevated.length > 0 || findings.length > 0;
+    var elevatedName = elevated.length ? elevated[0].project.split("/").pop() : "";
+    var findingOnElevated = elevated.length > 0 && findings.some(function (v) { return v.project === elevated[0].project; });
+    var advice;
+    if (downstream.length === 0) advice = "No downstream imports, changed definitions, elevated pipelines or open findings. Brief posted as confirmation.";
+    else if (findingOnElevated) advice = "Review " + elevatedName + " pipeline status and open MRs; coordinate with the " + elevatedName + " team before merge.";
+    else if (findings.length > 0) advice = "Coordinate with the teams that own the open findings before merge.";
+    else if (elevated.length > 0) advice = "Review the " + elevatedName + " pipeline status before merge.";
+    else advice = "No elevated pipeline or open finding. Normal review.";
+
+    var events = [];
+    events.push({ tool: "get_graph_schema", detail: "schema ok · required node types present", flag: false });
+    events.push({ tool: "File", detail: scenario.files[0].path + " located in the graph", flag: false });
+    events.push({
+      tool: "ImportedSymbol",
+      detail: downstream.length === 0
+        ? "no downstream imports found"
+        : downstream.length + " projects · " + totalFiles + " files · " + totalImports + " imports",
+      flag: downstream.length > 0
+    });
+    events.push({
+      tool: "Definition",
+      detail: scenario.definitions.length === 0
+        ? "no changed definitions with downstream references"
+        : scenario.definitions.length + " changed definitions · " + definitionRefs + " references to PaymentProcessor.charge()",
+      flag: false
+    });
+    events.push({
+      tool: "Pipeline",
+      detail: elevated.length === 0
+        ? "no affected project above " + THRESHOLD_PCT + "% failure rate"
+        : elevatedName + " " + elevated[0].failurePct + "% failure · " + elevated[0].count + " pipelines · last " + elevated[0].last,
+      flag: elevated.length > 0
+    });
+    events.push({
+      tool: "Vulnerability",
+      detail: findings.length === 0
+        ? "no open critical or high findings"
+        : findings.length + " open findings · " + findings.filter(function (v) { return v.severity === "critical"; }).length + " critical, " + findings.filter(function (v) { return v.severity === "high"; }).length + " high",
+      flag: findings.length > 0
+    });
+    events.push({
+      tool: "User",
+      detail: ranked.length === 0
+        ? "no code owners on the docs only diff"
+        : ranked.length + " reviewers ranked from merge history",
+      flag: false
+    });
+    events.push({
+      tool: "create_note",
+      detail: "impact brief posted on MR " + scenario.mr,
+      flag: false
+    });
+
+    var path = [
+      { label: "Schema check", detail: "8 node types used", state: "OK", flag: false },
+      { label: "Locate changed file", detail: "1 file found", state: "FOUND", flag: false },
+      { label: "Downstream imports", detail: downstream.length + " projects", state: downstream.length ? "FLAG" : "NONE", flag: downstream.length > 0 },
+      { label: "Changed definitions", detail: scenario.definitions.length + " changed", state: "OK", flag: false },
+      { label: "Pipeline exposure", detail: elevated.length + " elevated", state: elevated.length ? "ELEVATED" : "OK", flag: elevated.length > 0 },
+      { label: "Security surface", detail: findings.length + " open", state: findings.length ? "OPEN" : "OK", flag: findings.length > 0 },
+      { label: "Suggested reviewers", detail: ranked.length + " ranked", state: ranked.length ? "OK" : "NONE", flag: false },
+      { label: "Post brief", detail: "create_note", state: "POSTED", flag: false }
+    ];
+
+    return {
+      scenario: scenario,
+      events: events,
+      path: path,
+      summary: {
+        downstream: downstream,
+        downstreamCount: downstream.length,
+        files: totalFiles,
+        imports: totalImports,
+        definitionRefs: definitionRefs,
+        elevated: elevated,
+        findings: findings,
+        reviewers: ranked,
+        flagged: flagged,
+        advice: advice
+      }
+    };
+  }
+
+  var state = {
+    scenarioKey: "payments",
+    result: null,
+    shown: 0,
+    timer: 0,
+    running: false
+  };
+
+  function renderPath(activeIndex) {
+    var pathEl = $("path");
+    pathEl.innerHTML = "";
+    state.result.path.forEach(function (step, i) {
+      var li = document.createElement("li");
+      var classes = [];
+      if (i < activeIndex) classes.push("is-done");
+      if (i === activeIndex) classes.push("is-active");
+      if (step.flag && i < activeIndex) classes.push("is-flag");
+      li.className = classes.join(" ");
+      li.innerHTML = "<span class=\"n\">" + String(i + 1).padStart(2, "0") + "</span><span class=\"step\">" + step.label + " <span style=\"color:var(--dim)\">· " + step.detail + "</span></span><span class=\"state\">" + (i < activeIndex ? step.state : "—") + "</span>";
+      pathEl.appendChild(li);
+    });
+  }
+
+  function renderEvents(shown) {
+    var list = $("events");
+    list.innerHTML = "";
+    state.result.events.forEach(function (ev, i) {
+      var li = document.createElement("li");
+      if (i >= shown) {
+        li.className = "is-muted";
+        li.innerHTML = "<span class=\"num\">" + String(i + 1).padStart(2, "0") + "</span><span><b>waiting</b><em>query not run yet</em></span>";
+      } else {
+        li.className = ev.flag ? "is-flag" : "";
+        li.innerHTML = "<span class=\"num\">" + String(i + 1).padStart(2, "0") + "</span><span><b>" + ev.tool + "</b><em>" + ev.detail + "</em></span>";
+      }
+      list.appendChild(li);
+    });
+    $("eventCount").textContent = shown + " / " + state.result.events.length;
+  }
+
+  function renderOutcome(show) {
+    var box = $("outcome");
+    var s = state.result.summary;
+    var scenario = state.result.scenario;
+    if (!show) {
+      box.className = "outcome is-wait";
+      box.innerHTML = "<div class=\"outcome-empty\">Waiting for the event stream. The outcome is built from the rule results, not typed in.</div>";
+      $("outcomeLabel").textContent = "waiting";
+      return;
+    }
+    box.className = "outcome";
+    var elevatedText = s.elevated.length ? s.elevated[0].failurePct + "% · " + s.elevated[0].project.split("/").pop() : "0";
+    var findingText = s.findings.length ? s.findings.length + " · " + s.findings.map(function (v) { return v.severity; }).join(", ") : "0";
+    var downstreamText = s.downstreamCount === 0 ? "0" : s.downstreamCount + " · " + s.imports + " imports";
+    var reviewerText = s.reviewers.length ? String(s.reviewers.length) : "0";
+    box.innerHTML =
+      "<span class=\"posted\"><i></i>Brief posted · MR " + scenario.mr + "</span>" +
+      "<div class=\"outcome-grid\">" +
+        "<div class=\"stat" + (s.downstreamCount ? " is-flag" : " is-ok") + "\"><span>Downstream</span><b>" + downstreamText + "</b></div>" +
+        "<div class=\"stat" + (s.elevated.length ? " is-flag" : " is-ok") + "\"><span>Elevated pipeline</span><b>" + elevatedText + "</b></div>" +
+        "<div class=\"stat" + (s.findings.length ? " is-flag" : " is-ok") + "\"><span>Open critical / high</span><b>" + findingText + "</b></div>" +
+        "<div class=\"stat\"><span>Reviewers</span><b>" + reviewerText + "</b></div>" +
+      "</div>" +
+      "<p class=\"quote\"><b>Outcome:</b> " + s.advice + "</p>" +
+      "<p class=\"outcome-meta\">" + (scenario.key === "payments" ? "<b>Sample brief:</b> 19 queries across 8 node types. " : "<b>Docs case:</b> rule test from the skill's zero blast radius note. ") + "No GitLab or Orbit connection." + "</p>";
+    $("outcomeLabel").textContent = s.downstreamCount ? "brief posted" : "zero blast radius";
+  }
+
+  function finishNow() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+    state.running = false;
+    state.shown = state.result.events.length;
+    applyState();
+  }
+
+  function applyState() {
+    var n = state.shown;
+    var total = state.result.events.length;
+    renderEvents(n);
+    renderPath(n >= total ? total : n);
+    renderOutcome(n >= total);
+    var status = $("status");
+    status.classList.remove("is-ok", "is-flag");
+    if (state.running) {
+      status.textContent = "RUNNING " + n + " / " + total;
+    } else if (n >= total) {
+      if (state.result.summary.flagged) {
+        status.textContent = "BRIEF POSTED · " + state.result.summary.elevated.length + " ELEVATED · " + state.result.summary.findings.length + " OPEN";
+        status.classList.add("is-flag");
+      } else {
+        status.textContent = "BRIEF POSTED · ZERO BLAST RADIUS";
+        status.classList.add("is-ok");
+      }
+    } else {
+      status.textContent = "READY";
+    }
+    $("runBtn").disabled = state.running;
+  }
+
+  function startRun() {
+    if (state.timer) { clearTimeout(state.timer); state.timer = 0; }
+    state.result = evaluate(SCENARIOS[state.scenarioKey]);
+    state.shown = 0;
+    state.running = true;
+    $("events").innerHTML = "";
+    renderPath(0);
+    renderOutcome(false);
+    $("eventCount").textContent = "0 / " + state.result.events.length;
+    applyState();
+    if (REDUCED) {
+      state.shown = state.result.events.length;
+      state.running = false;
+      applyState();
+      return;
+    }
+    var stepDelay = 360;
+    var advance = function () {
+      state.shown++;
+      if (state.shown >= state.result.events.length) {
+        state.shown = state.result.events.length;
+        state.running = false;
+        state.timer = 0;
+        applyState();
+        return;
+      }
+      applyState();
+      state.timer = setTimeout(advance, stepDelay);
+    };
+    state.timer = setTimeout(advance, stepDelay);
+  }
+
+  function setScenario(key) {
+    state.scenarioKey = key;
+    var isPayments = key === "payments";
+    $("mr247Btn").classList.toggle("is-active", isPayments);
+    $("docsBtn").classList.toggle("is-active", !isPayments);
+    $("mr247Btn").setAttribute("aria-pressed", isPayments ? "true" : "false");
+    $("docsBtn").setAttribute("aria-pressed", !isPayments ? "true" : "false");
+    startRun();
+  }
+
+  $("mr247Btn").addEventListener("click", function () { setScenario("payments"); });
+  $("docsBtn").addEventListener("click", function () { setScenario("docs"); });
+  $("runBtn").addEventListener("click", function () { startRun(); });
+
+  startRun();
+})();
+</script>
+</body>
+</html>

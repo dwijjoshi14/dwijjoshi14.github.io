@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Haptic Joint: live stiffness, damping and FEA check</title>
+<meta name="description" content="Live haptic joint panel: 3D handle moving under hand torque, stiffness and damping model, force readout at the 60 mm knob, torque loop and a CalculiX FEA safety factor check with load scale." />
+<style>
+  :root {
+    --bg: #050817;
+    --panel: #0a1026;
+    --panel-2: #0d1533;
+    --ink: #f4efe2;
+    --muted: #b9c2d9;
+    --dim: #8491b4;
+    --gold: #f0c56a;
+    --gold-soft: rgba(240, 197, 106, 0.25);
+    --red: #e23c4d;
+    --blue: #86aaff;
+    --green: #79d6a4;
+    --line: rgba(240, 197, 106, 0.3);
+    --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.55;
+    background:
+      radial-gradient(900px 520px at 86% -8%, rgba(226, 60, 77, 0.22), transparent 66%),
+      radial-gradient(820px 560px at 6% 28%, rgba(45, 82, 190, 0.26), transparent 68%),
+      linear-gradient(180deg, #050817 0%, #070b1d 55%, #050817 100%);
+    min-height: 100vh;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover, a:focus-visible { color: #fff; text-decoration: underline; }
+  button, input { font: inherit; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  main { width: min(1200px, 100% - 32px); margin: 0 auto; padding: 20px 0 40px; }
+  .top {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 8px 18px; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--gold);
+  }
+  .top a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 2px; }
+  .hero { padding: 26px 0 6px; }
+  .eyebrow { margin: 0 0 10px; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  .eyebrow span { display: inline-block; margin-right: 10px; padding: 3px 7px; border: 1px solid var(--line); color: var(--gold); }
+  h1 {
+    margin: 0; font-family: var(--sans); font-weight: 900; text-transform: uppercase;
+    font-size: clamp(40px, 7.5vw, 86px); line-height: 0.9; letter-spacing: 0.01em;
+  }
+  h1 span { color: var(--red); }
+  .lede { max-width: 90ch; margin: 14px 0 0; color: var(--muted); font-size: 12.5px; }
+  .lede b { color: var(--ink); }
+  .honest {
+    margin: 12px 0 0; padding: 9px 12px; border-left: 3px solid var(--gold);
+    background: rgba(10, 16, 38, 0.72); color: var(--muted); max-width: 100ch; font-size: 11.5px;
+  }
+  .honest b { color: var(--gold); }
+  .window {
+    margin-top: 18px; border: 1px solid var(--line); background: rgba(10, 16, 38, 0.86);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.7), 0 24px 60px rgba(0, 0, 0, 0.38);
+  }
+  .win-head, .win-foot {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    gap: 6px 16px; padding: 10px 14px; font-size: 10px; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--gold);
+  }
+  .win-head { border-bottom: 1px solid var(--line); background: rgba(13, 21, 51, 0.85); }
+  .win-head #status { color: var(--blue); }
+  .win-foot { border-top: 1px solid var(--line); color: var(--dim); font-size: 9.5px; }
+  .win-foot span:last-child { color: var(--gold); }
+  .top-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, 1fr); border-bottom: 1px solid var(--line); }
+  .stage { min-width: 0; padding: 12px; border-right: 1px solid var(--line); }
+  .canvas-wrap { position: relative; border: 1px solid rgba(134, 170, 255, 0.18); background: #060a1a; }
+  canvas#joint3d { display: block; width: 100%; height: 292px; }
+  .gl-msg {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 24px; text-align: center; font-size: 10.5px; color: var(--muted); background: #060a1a;
+  }
+  .gl-msg[hidden] { display: none; }
+  .canvas-badge {
+    position: absolute; left: 8px; bottom: 7px; padding: 3px 6px; border: 1px solid rgba(240, 197, 106, 0.32);
+    background: rgba(5, 8, 23, 0.76); color: var(--gold); font-size: 8.5px; letter-spacing: 0.08em;
+    text-transform: uppercase; pointer-events: none;
+  }
+  .stage-note { margin-top: 8px; font-size: 10px; line-height: 1.5; color: var(--dim); }
+  .stage-note b { color: var(--gold); font-weight: 500; }
+  .controls { min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+  .ctl-head {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+    font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim);
+  }
+  .ctl-head b { color: var(--gold); font-weight: 500; letter-spacing: 0.04em; font-size: 10.5px; }
+  .sliders { display: grid; gap: 6px; }
+  .slider-row { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: baseline; }
+  .slider-row label { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+  .slider-row output { font-size: 10.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .slider-row input[type="range"] {
+    grid-column: 1 / -1; width: 100%; height: 18px; margin: 0; accent-color: var(--red);
+    background: transparent; cursor: pointer;
+  }
+  input[type="range"] { -webkit-appearance: none; appearance: none; background: transparent; }
+  input[type="range"]::-webkit-slider-runnable-track { height: 3px; background: rgba(134, 170, 255, 0.28); }
+  input[type="range"]::-moz-range-track { height: 3px; background: rgba(134, 170, 255, 0.28); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 13px; height: 13px; margin-top: -5px;
+    border-radius: 50%; background: var(--gold); border: 2px solid #050817;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 2px solid #050817;
+  }
+  .readouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .readout { border: 1px solid rgba(240, 197, 106, 0.16); background: rgba(5, 8, 23, 0.62); padding: 6px 8px; min-width: 0; }
+  .readout span { display: block; font-size: 8px; letter-spacing: 0.11em; text-transform: uppercase; color: var(--dim); }
+  .readout b { display: block; margin-top: 1px; font-size: 13.5px; font-weight: 600; line-height: 1.25; color: var(--ink); overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .readout.is-key b { color: var(--gold); }
+  .note { margin: 0; border-top: 1px dashed rgba(240, 197, 106, 0.24); padding-top: 7px; font-size: 9.5px; color: var(--muted); line-height: 1.5; }
+  .note b { color: var(--gold); font-weight: 500; }
+  .lower-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .panel { min-width: 0; padding: 11px 12px 12px; }
+  .panel:first-child { border-right: 1px solid var(--line); }
+  .panel-head {
+    display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 10px;
+    margin-bottom: 7px; font-size: 9px; letter-spacing: 0.13em; text-transform: uppercase; color: var(--gold);
+  }
+  .panel-head span:last-child { color: var(--dim); font-size: 8.5px; }
+  .panel-head .is-ok { color: var(--green) !important; }
+  .panel-head .is-bad { color: var(--red) !important; }
+  canvas.small { display: block; width: 100%; height: 172px; background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18); }
+  canvas#feaPlot { height: 150px; }
+  .panel-note { margin: 7px 0 0; font-size: 9px; line-height: 1.5; color: var(--dim); }
+  .panel-note b { color: var(--gold); font-weight: 500; }
+  .fea-slider { margin-top: 8px; }
+  .fea-slider .slider-row input[type="range"] { height: 20px; }
+  .note-repo { margin-top: 14px; font-size: 10.5px; color: var(--dim); line-height: 1.55; }
+  .note-repo a { border-bottom: 1px solid var(--gold-soft); padding-bottom: 1px; }
+  @media (max-width: 640px) {
+    .top-grid { grid-template-columns: minmax(0, 1fr); }
+    .stage { border-right: 0; border-bottom: 1px solid var(--line); }
+    .lower-grid { grid-template-columns: minmax(0, 1fr); }
+    .panel:first-child { border-right: 0; border-bottom: 1px solid var(--line); }
+  }
+  @media (max-width: 560px) {
+    main { width: min(100% - 20px, 1200px); padding-top: 14px; }
+    .hero { padding-top: 18px; }
+    .stage, .controls, .panel { padding: 9px; }
+    canvas#joint3d { height: 250px; }
+    canvas.small { height: 165px; }
+    canvas#feaPlot { height: 150px; }
+    .slider-row input[type="range"] { height: 24px; }
+  }
+  html.is-embed .top { display: none; }
+  html.is-embed main { width: 100%; padding: 10px 12px 12px; }
+  html.is-embed .hero { padding: 0 0 6px; }
+  html.is-embed .hero .eyebrow { margin-bottom: 6px; }
+  html.is-embed h1 { font-size: clamp(26px, 4vw, 38px); }
+  html.is-embed .lede { display: none; }
+  html.is-embed .honest { margin-top: 6px; padding: 7px 10px; font-size: 10.5px; }
+  html.is-embed .window { margin-top: 8px; }
+  html.is-embed .note-repo { display: none; }
+  html.is-embed canvas#joint3d { height: 276px; }
+  html.is-embed .top-grid { grid-template-columns: minmax(0, 1.02fr) minmax(270px, 1fr); }
+  @media (max-width: 640px) {
+    html.is-embed .top-grid { grid-template-columns: minmax(0, 1fr); }
+    html.is-embed canvas#joint3d { height: 236px; }
+    html.is-embed canvas#feaPlot { height: 146px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span>[ HAPTIC JOINT · LIVE JOINT MODEL AND FEA CHECK ]</span>
+    <span><a href="https://github.com/dwijjoshi14/joint-cad-fea">repo on GitHub</a> · <a href="../../#/work/joint-cad-fea">back to the story</a></span>
+  </div>
+  <header class="hero">
+    <p class="eyebrow"><span>JOINT PANEL</span> 3D BODY · STIFFNESS AND DAMPING · CALCULIX DATA</p>
+    <h1>Handle <span>feel</span></h1>
+    <p class="lede">The joint turns under a hand torque. The handle moves in 3D, the torque curve shows stiffness and damping as a loop, and the force readout is the torque divided by the 60 mm knob radius. The FEA strip is a linear elastic check on the repo's CalculiX data; scale the load and the safety factor can fail. <b>No part has been machined.</b></p>
+    <p class="honest"><b>Model and repo FEA data, not a part.</b> The 3D body is built in code from the repo's dimensions: 6 mm shaft, 40 mm clamp span, Ø30 knob at 60 mm radius, moving inertia 0.000586 kg m². Stiffness, damping and hand torque are a live single degree of freedom model, not measured values. The FEA numbers are the repo's CalculiX static results. The load scale is a linear what if, not a new FEA run, and no part has been machined.</p>
+  </header>
+
+  <section class="window" aria-label="Haptic joint live panel">
+    <div class="win-head"><span>HAPTIC JOINT · HAND SWEEP 0.70 HZ</span><span id="status">HAND 0.30 N m · LIVE</span></div>
+    <div class="top-grid">
+      <div class="stage">
+        <div class="canvas-wrap">
+          <canvas id="joint3d" role="img" aria-label="3D model of the haptic joint handle turning about the shaft axis"></canvas>
+          <div class="gl-msg" id="glMsg" hidden>The 3D view could not load in this browser. The stiffness, damping and FEA readouts still run.</div>
+          <div class="canvas-badge" id="angleBadge">HANDLE +0.0°</div>
+        </div>
+        <p class="stage-note"><b>Body from repo dimensions.</b> Mount plate, bearing housing, encoder bracket, shaft and handle are built in code. Drag to orbit. Handle angle follows the live model; the red stem and knob are the moving handle.</p>
+      </div>
+      <aside class="controls">
+        <div class="sliders">
+          <div class="ctl-head"><span>Model inputs</span><b>Live</b></div>
+          <div class="slider-row">
+            <label for="stiff">Stiffness k · N m/rad</label><output id="stiffOut" for="stiff">0.80</output>
+            <input id="stiff" type="range" min="0.5" max="3" step="0.05" value="0.8" />
+          </div>
+          <div class="slider-row">
+            <label for="damp">Damping c · N m s/rad</label><output id="dampOut" for="damp">0.020</output>
+            <input id="damp" type="range" min="0.005" max="0.08" step="0.005" value="0.02" />
+          </div>
+          <div class="slider-row">
+            <label for="push">Hand push amplitude · N m</label><output id="pushOut" for="push">0.30</output>
+            <input id="push" type="range" min="0.1" max="0.5" step="0.01" value="0.3" />
+          </div>
+        </div>
+        <div class="readouts">
+          <div class="readout is-key"><span>Force at handle</span><b id="forceVal">—</b></div>
+          <div class="readout"><span>Peak force</span><b id="peakForceVal">—</b></div>
+          <div class="readout"><span>Handle swing</span><b id="swingVal">—</b></div>
+          <div class="readout"><span>Torque user feels</span><b id="torqueVal">—</b></div>
+        </div>
+        <p class="note"><b>Torque = k × angle + c × speed</b>, limited to ±1.03 N m. Force at the handle = torque / 0.060 m. Hand torque is a sine at 0.70 Hz. Moving inertia 0.000586 kg m², no friction or stop. The swing is small at high stiffness and wide at low stiffness.</p>
+      </aside>
+    </div>
+    <div class="lower-grid">
+      <div class="panel">
+        <div class="panel-head"><span>Torque at handle</span><span>Restoring torque vs angle · live loop</span></div>
+        <canvas id="torquePlot" class="small" role="img" aria-label="Torque versus handle angle loop, updating with stiffness and damping"></canvas>
+        <p class="panel-note"><b>Slope is stiffness, loop area is damping.</b> The dot is the live hand moment. Angle is in degrees; torque is in N m.</p>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span>CalculiX FEA check</span><span id="feaVerdict" class="is-ok">3 OF 3 PASS</span></div>
+        <canvas id="feaPlot" class="small" role="img" aria-label="Safety factor bars for three CalculiX static cases at the selected load scale, with a pass line at 2"></canvas>
+        <div class="slider-row fea-slider">
+          <label for="loadScale">Load scale · linear what if</label><output id="loadScaleOut" for="loadScale">1.0×</output>
+          <input id="loadScale" type="range" min="0.5" max="15" step="0.5" value="1" />
+        </div>
+        <p class="panel-note" id="feaNote"><b>3 of 3 hold.</b> Yield 276 MPa divided by stress read away from faces, finest mesh. Shaft mesh change 1.0% and 1.8% from 1.0 to 0.7 mm, limit 5%. Pipeline checks: bar extension −0.39%, bar stress +2.96%, twist −0.05%.</p>
+      </div>
+    </div>
+    <div class="win-foot"><span>J 0.000586 kg m² · knob radius 60 mm · torque limit 1.03 N m · first mode 73.37 Hz</span><span>MODEL · CALCULIX DATA · NOT A MACHINED PART</span></div>
+  </section>
+  <p class="note-repo">FreeCAD scripts, CalculiX deck, GD&amp;T sheets and the FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The drawings are not a built part. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
+</main>
+<script>
+(function () {
+  "use strict";
+  if (new URLSearchParams(location.search).has("embed")) {
+    document.documentElement.classList.add("is-embed");
+  }
+  var $ = function (id) { return document.getElementById(id); };
+  var REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var MONO = 'ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace';
+  var COLORS = {
+    gold: "#f0c56a",
+    red: "#ff5c6c",
+    blue: "#86aaff",
+    green: "#79d6a4",
+    dim: "#8491b4",
+    ink: "#f4efe2",
+    grid: "rgba(134, 170, 255, 0.13)",
+    panel: "rgba(6, 10, 26, 0.5)"
+  };
+
+  var J = 0.000586;
+  var RADIUS = 0.060;
+  var TORQUE_LIMIT = 1.03;
+  var FREQ_HZ = 0.70;
+  var SIM_DT = 0.0005;
+  var SAMPLE_EVERY = 4; // 2 ms
+  var WARM_S = 3.2;
+  var MAX_POINTS = 1600;
+
+  var state = {
+    k: 0.80,
+    c: 0.020,
+    amp: 0.30,
+    t: 0,
+    theta: 0,
+    omega: 0,
+    tauHand: 0,
+    tauFeel: 0,
+    hist: [],
+    acc: 0,
+    lastWall: 0,
+    raf: 0,
+    stepCount: 0
+  };
+
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function fmt(v, digits) { return Number(v).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }); }
+  function signed(v, digits) { return (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(digits); }
+
+  function physicsStep() {
+    var h = SIM_DT;
+    var tauHand = state.amp * Math.sin(2 * Math.PI * FREQ_HZ * state.t);
+    var tauRender = clamp(-(state.k * state.theta + state.c * state.omega), -TORQUE_LIMIT, TORQUE_LIMIT);
+    state.tauHand = tauHand;
+    state.tauFeel = -tauRender;
+    state.omega += ((tauHand + tauRender) / J) * h;
+    state.theta += state.omega * h;
+    state.t += h;
+    state.stepCount++;
+    if (state.stepCount % SAMPLE_EVERY === 0) {
+      state.hist.push({ th: state.theta, tau: state.tauFeel, t: state.t });
+      if (state.hist.length > MAX_POINTS) state.hist.splice(0, state.hist.length - MAX_POINTS);
+    }
+  }
+
+  function resetAndWarm() {
+    state.t = 0;
+    state.theta = 0;
+    state.omega = 0;
+    state.tauHand = 0;
+    state.tauFeel = 0;
+    state.hist = [];
+    state.stepCount = 0;
+    var steps = Math.round(WARM_S / SIM_DT);
+    for (var i = 0; i < steps; i++) physicsStep();
+  }
+
+  function updateReadouts() {
+    var force = Math.abs(state.tauFeel) / RADIUS;
+    var peakForce = 0, peakAngle = 0;
+    for (var i = 0; i < state.hist.length; i++) {
+      var p = state.hist[i];
+      var f = Math.abs(p.tau) / RADIUS;
+      if (f > peakForce) peakForce = f;
+      if (Math.abs(p.th) > peakAngle) peakAngle = Math.abs(p.th);
+    }
+    $("forceVal").textContent = fmt(force, 2) + " N";
+    $("peakForceVal").textContent = fmt(peakForce, 2) + " N";
+    $("swingVal").textContent = "±" + fmt(peakAngle * 180 / Math.PI, 1) + "°";
+    $("torqueVal").textContent = fmt(state.tauFeel, 3) + " N m";
+    $("angleBadge").textContent = "HANDLE " + signed(state.theta * 180 / Math.PI, 1) + "°";
+    $("status").textContent = "HAND " + fmt(state.amp, 2) + " N m · LIVE";
+  }
+
+  /* ── torque loop canvas ─────────────────────────────────────── */
+  var torqueCanvas = $("torquePlot");
+  var tctx = torqueCanvas.getContext("2d");
+  var tw = 340, th = 172, tdpr = 1;
+  function resizeTorque() {
+    var r = torqueCanvas.getBoundingClientRect();
+    if (r.width < 10) return;
+    tdpr = Math.min(window.devicePixelRatio || 1, 2);
+    tw = Math.round(r.width); th = Math.round(r.height);
+    torqueCanvas.width = Math.round(tw * tdpr); torqueCanvas.height = Math.round(th * tdpr);
+    tctx.setTransform(tdpr, 0, 0, tdpr, 0, 0);
+  }
+  function drawTorque() {
+    var W = tw, H = th;
+    var g = tctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0a0f22"); g.addColorStop(1, "#060a18");
+    tctx.fillStyle = g; tctx.fillRect(0, 0, W, H);
+    var L = 42, R = 12, T = 18, B = 24;
+    var pw = W - L - R, ph = H - T - B;
+    var xLim = 70, yLim = 1.1;
+    var xOf = function (deg) { return L + ((deg + xLim) / (2 * xLim)) * pw; };
+    var yOf = function (tau) { return T + ((yLim - tau) / (2 * yLim)) * ph; };
+    tctx.font = "500 8px " + MONO;
+    tctx.textBaseline = "middle";
+    [-60, -30, 0, 30, 60].forEach(function (deg) {
+      var x = xOf(deg);
+      tctx.strokeStyle = deg === 0 ? "rgba(134, 170, 255, 0.3)" : COLORS.grid;
+      tctx.lineWidth = 1;
+      tctx.beginPath(); tctx.moveTo(Math.round(x) + 0.5, T); tctx.lineTo(Math.round(x) + 0.5, T + ph); tctx.stroke();
+      tctx.fillStyle = COLORS.dim; tctx.textAlign = "center";
+      tctx.fillText(deg + "°", x, H - 9);
+    });
+    [-1, -0.5, 0, 0.5, 1].forEach(function (tau) {
+      var y = yOf(tau);
+      tctx.strokeStyle = tau === 0 ? "rgba(134, 170, 255, 0.3)" : COLORS.grid;
+      tctx.lineWidth = 1;
+      tctx.beginPath(); tctx.moveTo(L, Math.round(y) + 0.5); tctx.lineTo(L + pw, Math.round(y) + 0.5); tctx.stroke();
+      tctx.fillStyle = COLORS.dim; tctx.textAlign = "right";
+      tctx.fillText(tau.toFixed(1), L - 6, y);
+    });
+    // torque limits
+    tctx.strokeStyle = "rgba(240, 197, 106, 0.45)";
+    tctx.setLineDash([3, 4]);
+    [TORQUE_LIMIT, -TORQUE_LIMIT].forEach(function (lim) {
+      var y = yOf(lim);
+      tctx.beginPath(); tctx.moveTo(L, Math.round(y) + 0.5); tctx.lineTo(L + pw, Math.round(y) + 0.5); tctx.stroke();
+    });
+    tctx.setLineDash([]);
+    tctx.fillStyle = COLORS.dim;
+    tctx.font = "500 7.5px " + MONO;
+    tctx.textAlign = "right";
+    tctx.fillText("±1.03 LIMIT", L + pw - 3, T + 8);
+    tctx.textAlign = "left";
+    tctx.fillStyle = COLORS.gold;
+    tctx.font = "600 8.5px " + MONO;
+    tctx.fillText("TORQUE (N m)", L + 5, T - 8);
+    tctx.textAlign = "right";
+    tctx.fillStyle = COLORS.dim;
+    tctx.fillText("ANGLE", L + pw, T - 8);
+    // loop trace
+    var hist = state.hist;
+    if (hist.length > 1) {
+      tctx.strokeStyle = "rgba(240, 197, 106, 0.85)";
+      tctx.lineWidth = 1.3;
+      tctx.lineJoin = "round";
+      tctx.beginPath();
+      for (var i = 0; i < hist.length; i++) {
+        var x = xOf(clamp(hist[i].th * 180 / Math.PI, -xLim, xLim));
+        var y = yOf(clamp(hist[i].tau, -yLim, yLim));
+        if (i === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
+      }
+      tctx.stroke();
+      var last = hist[hist.length - 1];
+      tctx.fillStyle = COLORS.blue;
+      tctx.beginPath();
+      tctx.arc(xOf(clamp(last.th * 180 / Math.PI, -xLim, xLim)), yOf(clamp(last.tau, -yLim, yLim)), 3.2, 0, Math.PI * 2);
+      tctx.fill();
+      tctx.strokeStyle = "#060a18"; tctx.lineWidth = 1;
+      tctx.beginPath();
+      tctx.arc(xOf(clamp(last.th * 180 / Math.PI, -xLim, xLim)), yOf(clamp(last.tau, -yLim, yLim)), 3.2, 0, Math.PI * 2);
+      tctx.stroke();
+    }
+  }
+
+  /* ── FEA data and check canvas ──────────────────────────────── */
+  var FEA = {
+    yieldMPa: 276,
+    cases: [
+      { name: "Plate stall", stress: 0.114125, mesh: 2.5, load: "1.38 N m" },
+      { name: "Shaft push", stress: 9.929444, mesh: 0.7, load: "200 N" },
+      { name: "Shaft clamp", stress: 20.824268, mesh: 0.7, load: "0.52 N m" }
+    ],
+    meshCheck: "Shaft clamp stiffness 1.0% and push stress 1.8% from 1.0 to 0.7 mm, limit 5%",
+    pipeline: "Bar extension −0.39% · bar stress +2.96% · cylinder twist −0.05%"
+  };
+  var feaCanvas = $("feaPlot");
+  var fctx = feaCanvas.getContext("2d");
+  var fw = 340, fh = 150, fdpr = 1;
+  var feaScale = 1.0;
+  function resizeFea() {
+    var r = feaCanvas.getBoundingClientRect();
+    if (r.width < 10) return;
+    fdpr = Math.min(window.devicePixelRatio || 1, 2);
+    fw = Math.round(r.width); fh = Math.round(r.height);
+    feaCanvas.width = Math.round(fw * fdpr); feaCanvas.height = Math.round(fh * fdpr);
+    fctx.setTransform(fdpr, 0, 0, fdpr, 0, 0);
+  }
+  function updateFea() {
+    var pass = 0;
+    var sf = FEA.cases.map(function (c) {
+      var v = FEA.yieldMPa / (c.stress * feaScale);
+      if (v >= 2) pass++;
+      return v;
+    });
+    var verdict = $("feaVerdict");
+    verdict.textContent = pass + " OF 3 PASS";
+    verdict.classList.toggle("is-ok", pass === 3);
+    verdict.classList.toggle("is-bad", pass < 3);
+    var note = $("feaNote");
+    if (pass === 3) {
+      note.innerHTML = "<b>3 of 3 hold.</b> Yield 276 MPa divided by stress read away from faces, finest mesh. " + FEA.meshCheck + ". Pipeline checks: " + FEA.pipeline + ".";
+    } else {
+      var failed = FEA.cases.filter(function (c, i) { return sf[i] < 2; }).map(function (c) { return c.name.toLowerCase(); });
+      var held = FEA.cases.filter(function (c, i) { return sf[i] >= 2; }).map(function (c) { return c.name.toLowerCase(); });
+      note.innerHTML = "<b>" + held.join(" and ") + " hold" + (held.length === 1 ? "s" : "") + "; " + failed.join(" and ") + " drop" + (failed.length === 1 ? "s" : "") + " below 2.</b> Linear scaling from the repo's static data, not a new FEA run. " + FEA.meshCheck + ".";
+    }
+    drawFea(sf);
+  }
+  function drawFea(sf) {
+    var W = fw, H = fh;
+    var g = fctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0a0f22"); g.addColorStop(1, "#060a18");
+    fctx.fillStyle = g; fctx.fillRect(0, 0, W, H);
+    var L = 80, R = 12, T = 12, B = 22;
+    var pw = W - L - R;
+    var rowsTop = T + 4;
+    var rowH = (H - rowsTop - B) / 3;
+    var xOf = function (v) { return L + (Math.log10(Math.max(1, v)) / 4) * pw; };
+    [1, 10, 100, 1000, 10000].forEach(function (t) {
+      var x = xOf(t);
+      fctx.strokeStyle = COLORS.grid; fctx.lineWidth = 1;
+      fctx.beginPath(); fctx.moveTo(Math.round(x) + 0.5, rowsTop - 2); fctx.lineTo(Math.round(x) + 0.5, H - B); fctx.stroke();
+      fctx.fillStyle = COLORS.dim; fctx.font = "500 7.5px " + MONO; fctx.textAlign = "center"; fctx.textBaseline = "middle";
+      fctx.fillText(t >= 1000 ? (t / 1000) + "k" : String(t), x, H - 9);
+    });
+    var passX = xOf(2);
+    fctx.strokeStyle = "rgba(240, 197, 106, 0.85)";
+    fctx.setLineDash([3, 3]); fctx.lineWidth = 1;
+    fctx.beginPath(); fctx.moveTo(Math.round(passX) + 0.5, rowsTop - 4); fctx.lineTo(Math.round(passX) + 0.5, H - B); fctx.stroke();
+    fctx.setLineDash([]);
+    fctx.fillStyle = COLORS.gold; fctx.font = "600 7.5px " + MONO; fctx.textAlign = "left"; fctx.textBaseline = "middle";
+    fctx.fillText("PASS ≥ 2", passX + 4, rowsTop + 1);
+    FEA.cases.forEach(function (c, i) {
+      var cy = rowsTop + rowH * (i + 0.58);
+      var ok = sf[i] >= 2;
+      var x1 = xOf(sf[i]);
+      fctx.fillStyle = ok ? COLORS.green : COLORS.red;
+      fctx.fillRect(L, cy - 4, Math.max(2, x1 - L), 8);
+      fctx.fillStyle = COLORS.ink;
+      fctx.font = "500 8px " + MONO; fctx.textAlign = "right"; fctx.textBaseline = "middle";
+      fctx.fillText(c.name, L - 6, cy - 1);
+      fctx.fillStyle = COLORS.dim; fctx.font = "500 7px " + MONO;
+      fctx.fillText("mesh " + c.mesh + " mm", L - 6, cy + 9);
+      var label = sf[i] >= 100 ? Math.round(sf[i]).toLocaleString("en-US") + "×" : sf[i].toFixed(sf[i] < 10 ? 2 : 1) + "×";
+      fctx.font = "600 8px " + MONO;
+      if (x1 > L + pw - 42) {
+        fctx.textAlign = "right"; fctx.fillStyle = "#050817";
+        fctx.fillText(label, Math.min(L + pw - 2, x1 - 4), cy);
+      } else {
+        fctx.textAlign = "left"; fctx.fillStyle = ok ? COLORS.green : COLORS.red;
+        fctx.fillText(label, x1 + 4, cy);
+      }
+    });
+    fctx.fillStyle = COLORS.dim; fctx.font = "500 7.5px " + MONO; fctx.textAlign = "left"; fctx.textBaseline = "middle";
+    fctx.fillText("SAFETY FACTOR · LOG SCALE", 8, 7);
+  }
+  $("loadScale").addEventListener("input", function () {
+    feaScale = Number($("loadScale").value);
+    $("loadScaleOut").textContent = feaScale.toFixed(1) + "×";
+    updateFea();
+  });
+
+  /* ── 3D scene ───────────────────────────────────────────────── */
+  var GL = null;
+  var yaw = 0.62, pitch = -0.34, baseYaw = 0.62, basePitch = -0.34;
+  var userOrbiting = false, lastPointer = null;
+  function fitCamera(radius, aspect, fovDeg) {
+    var DEG = Math.PI / 180;
+    var v = fovDeg * DEG;
+    var h = 2 * Math.atan(Math.tan(v / 2) * aspect);
+    return (radius / Math.sin(Math.min(v, h) / 2)) * 1.02;
+  }
+  async function init3D() {
+    try {
+      var THREE = await import("https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js");
+      var canvas = $("joint3d");
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+      renderer.setClearColor(0x000000, 0);
+      var scene = new THREE.Scene();
+      var camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
+      scene.add(new THREE.HemisphereLight(0xe8efff, 0x151a26, 1.55));
+      var key = new THREE.DirectionalLight(0xffffff, 2.7); key.position.set(5, 8, 9); scene.add(key);
+      var rim = new THREE.DirectionalLight(0x8fb0ff, 1.7); rim.position.set(-7, 3, -5); scene.add(rim);
+      var warm = new THREE.DirectionalLight(0xffdcb8, 0.75); warm.position.set(-3, 5, 8); scene.add(warm);
+      var root = new THREE.Group();
+      root.rotation.set(pitch, yaw, 0);
+      scene.add(root);
+      var hold = new THREE.Group();
+      hold.position.z = -5.7;
+      root.add(hold);
+      var proc = new THREE.Group();
+      hold.add(proc);
+      var TAU = Math.PI * 2;
+      function mat(color, metal, rough) { return new THREE.MeshStandardMaterial({ color: color, metalness: metal, roughness: rough }); }
+      var M = {
+        plate: mat(0xcfd6e6, 0.45, 0.42),
+        housing: mat(0x8290b0, 0.45, 0.4),
+        bracket: mat(0x2a56d8, 0.3, 0.42),
+        shaft: mat(0xeef2fa, 0.55, 0.28),
+        handle: mat(0xd0152e, 0.28, 0.42),
+        handleDark: mat(0x9c1123, 0.28, 0.45),
+        dark: mat(0x232a3c, 0.4, 0.5),
+        white: mat(0xf6f3ec, 0.1, 0.55),
+        pcb: mat(0x18233d, 0.15, 0.6)
+      };
+      function mk(geo, material, x, y, z) {
+        var m = new THREE.Mesh(geo, material);
+        m.position.set(x || 0, y || 0, z || 0);
+        return m;
+      }
+      function extrude(shape, depth, bevel) {
+        return new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 1, curveSegments: 22 });
+      }
+      function roundedRect(w, h, r) {
+        var s = new THREE.Shape();
+        var x = -w / 2, y = -h / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0, false);
+        s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2, false);
+        s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI, false);
+        s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5, false);
+        return s;
+      }
+      function hole(shape, x, y, r) {
+        var p = new THREE.Path();
+        p.absarc(x, y, r, 0, TAU, true);
+        shape.holes.push(p);
+      }
+      // Mount plate, 64 x 64 x 8 mm, pilot and four frame holes.
+      var plateShape = roundedRect(6.4, 6.4, 0.55);
+      hole(plateShape, 0, 0, 1.1);
+      for (var i = 0; i < 4; i++) hole(plateShape, Math.cos(i * Math.PI / 2 + Math.PI / 4) * 1.6, Math.sin(i * Math.PI / 2 + Math.PI / 4) * 1.6, 0.125);
+      proc.add(mk(extrude(plateShape, 0.8, 0.05), M.plate, 0, 0, 0));
+      // Bearing housing, flange 46 mm, body 38 mm.
+      var housing = new THREE.Group();
+      housing.add(mk(new THREE.CylinderGeometry(2.3, 2.3, 0.5, 32).rotateX(Math.PI / 2), M.housing, 0, 0, 1.05));
+      housing.add(mk(new THREE.CylinderGeometry(1.9, 1.9, 2.3, 32).rotateX(Math.PI / 2), M.housing, 0, 0, 2.45));
+      housing.add(mk(new THREE.CylinderGeometry(0.86, 0.86, 0.06, 28).rotateX(Math.PI / 2), M.dark, 0, 0, 1.32));
+      housing.add(mk(new THREE.CylinderGeometry(0.86, 0.86, 0.06, 28).rotateX(Math.PI / 2), M.dark, 0, 0, 3.58));
+      housing.add(mk(new THREE.CylinderGeometry(0.34, 0.34, 0.08, 20).rotateX(Math.PI / 2), M.shaft, 0, 0, 3.6));
+      proc.add(housing);
+      // Encoder bracket, 6.4 mm foot hole and AS5600 board.
+      var bracket = new THREE.Group();
+      var footShape = new THREE.Shape();
+      footShape.absarc(0, 0, 1.15, 0, TAU, false);
+      hole(footShape, 0, 0, 0.32);
+      bracket.add(mk(extrude(footShape, 0.3, 0.02), M.bracket, 0, 0, 4.45));
+      bracket.add(mk(new THREE.BoxGeometry(0.5, 2.1, 0.34), M.bracket, 0, 1.4, 4.6));
+      bracket.add(mk(new THREE.BoxGeometry(0.5, 0.42, 3.6), M.bracket, 0, 2.62, 3.0));
+      bracket.add(mk(new THREE.BoxGeometry(1.05, 0.72, 0.14), M.pcb, 0, 1.55, 4.86));
+      bracket.add(mk(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 16).rotateX(Math.PI / 2), M.white, 0, 1.55, 4.95));
+      proc.add(bracket);
+      // Shaft, 6 mm diameter, 40 mm clamp span.
+      proc.add(mk(new THREE.CylinderGeometry(0.3, 0.3, 5.6, 28).rotateX(Math.PI / 2), M.shaft, 0, 0, 4.8));
+      // Handle: 16 mm hub, arm, 30 mm knob at 60 mm radius, top at 114 mm.
+      var handle = new THREE.Group();
+      handle.add(mk(new THREE.CylinderGeometry(0.8, 0.8, 1.4, 28).rotateX(Math.PI / 2), M.handleDark, 0, 0, 8.3));
+      handle.add(mk(new THREE.BoxGeometry(1.1, 5.2, 0.5), M.handle, 0, 3.5, 8.85));
+      handle.add(mk(new THREE.CylinderGeometry(1.5, 1.5, 2.8, 36).rotateX(Math.PI / 2), M.handle, 0, 6.0, 10.0));
+      handle.add(mk(new THREE.CylinderGeometry(1.08, 1.08, 0.08, 32).rotateX(Math.PI / 2), M.white, 0, 6.0, 11.42));
+      handle.add(mk(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20).rotateX(Math.PI / 2), M.dark, 0, 6.0, 11.47));
+      proc.add(handle);
+      var gl = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, handle: handle };
+      GL = gl;
+      function resizeGL() {
+        var r = canvas.getBoundingClientRect();
+        if (r.width < 10) return;
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        renderer.setPixelRatio(dpr);
+        renderer.setSize(r.width, r.height, false);
+        camera.aspect = r.width / r.height;
+        camera.updateProjectionMatrix();
+        camera.position.set(0, 0.8, fitCamera(10.6, camera.aspect, 32));
+        camera.lookAt(0, 0.8, 0);
+        renderer.render(scene, camera);
+      }
+      gl.resize = resizeGL;
+      resizeGL();
+      // orbit by drag
+      canvas.addEventListener("pointerdown", function (e) {
+        userOrbiting = true;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!userOrbiting || !lastPointer) return;
+        yaw += (e.clientX - lastPointer.x) * 0.008;
+        pitch = clamp(pitch + (e.clientY - lastPointer.y) * 0.006, -1.1, 0.3);
+        lastPointer = { x: e.clientX, y: e.clientY };
+        root.rotation.set(pitch, yaw, 0);
+      });
+      function endOrbit() { userOrbiting = false; lastPointer = null; }
+      canvas.addEventListener("pointerup", endOrbit);
+      canvas.addEventListener("pointercancel", endOrbit);
+      if (window.ResizeObserver) new ResizeObserver(resizeGL).observe(canvas);
+      else window.addEventListener("resize", resizeGL);
+    } catch (err) {
+      $("glMsg").hidden = false;
+      GL = null;
+    }
+  }
+
+  function drawAll() {
+    updateReadouts();
+    drawTorque();
+    drawFea(FEA.cases.map(function (c) { return FEA.yieldMPa / (c.stress * feaScale); }));
+    if (GL) {
+      GL.handle.rotation.z = state.theta;
+      GL.root.rotation.set(pitch, yaw, 0);
+      if (!userOrbiting && !REDUCED) {
+        yaw += ((baseYaw + Math.sin(state.t * 0.45) * 0.06) - yaw) * 0.03;
+      }
+      GL.renderer.render(GL.scene, GL.camera);
+    }
+  }
+
+  function resizeAll() {
+    resizeTorque();
+    resizeFea();
+    if (GL && GL.resize) GL.resize();
+    drawTorque();
+    drawFea(FEA.cases.map(function (c) { return FEA.yieldMPa / (c.stress * feaScale); }));
+    if (GL) {
+      GL.handle.rotation.z = state.theta;
+      GL.renderer.render(GL.scene, GL.camera);
+    }
+  }
+
+  var lastUi = 0;
+  function frame(now) {
+    if (!state.lastWall) state.lastWall = now;
+    var dt = Math.min(0.05, Math.max(0, (now - state.lastWall) / 1000));
+    state.lastWall = now;
+    state.acc += dt;
+    var steps = 0;
+    while (state.acc >= SIM_DT && steps < 120) {
+      physicsStep();
+      state.acc -= SIM_DT;
+      steps++;
+    }
+    drawAll();
+    state.raf = requestAnimationFrame(frame);
+  }
+
+  ["stiff", "damp", "push"].forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      state.k = Number($("stiff").value);
+      state.c = Number($("damp").value);
+      state.amp = Number($("push").value);
+      $("stiffOut").textContent = state.k.toFixed(2);
+      $("dampOut").textContent = state.c.toFixed(3);
+      $("pushOut").textContent = state.amp.toFixed(2);
+      resetAndWarm();
+      state.acc = 0;
+      state.lastWall = performance.now();
+      drawAll();
+    });
+  });
+
+  resetAndWarm();
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      resizeTorque();
+      resizeFea();
+      if (GL && GL.resize) GL.resize();
+      drawAll();
+    }).observe(torqueCanvas);
+  } else {
+    window.addEventListener("resize", resizeAll);
+  }
+  resizeTorque();
+  resizeFea();
+  drawAll();
+  init3D().then(function () { resizeAll(); drawAll(); });
+  if (!REDUCED) {
+    state.lastWall = performance.now();
+    state.raf = requestAnimationFrame(frame);
+  }
+})();
+</script>
+</body>
+</html>
