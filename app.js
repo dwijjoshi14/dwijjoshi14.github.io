@@ -292,8 +292,8 @@ PROJECTS.push({
     "Four unit tests cover the pass path, a hot fail, a lossy fail and the report and CSV output.",
   ],
   limits: "The fixture has not been built or printed. No physical rig exists, no hardware capture exists and no motor was run. The mock backend produces synthetic data and the hardware backend is not implemented.",
-  facts: [["rig", "42 mm BLDC"], ["torque arm", "80 mm"], ["steps", "6 duty steps"], ["sample capture", "240 samples"], ["checks", "5"], ["CAD", "OpenSCAD + STL"]],
-  stack: ["OpenSCAD", "Python 3", "CSV", "unittest", "JavaScript", "HTML canvas", "BLDC motor", "load cell", "torque arm"],
+  facts: [["rig", "42 mm BLDC"], ["torque arm", "80 mm"], ["steps", "6 duty steps"], ["sample capture", "240 samples"], ["checks", "5"], ["CAD", "OpenSCAD + CadQuery"]],
+  stack: ["OpenSCAD", "CadQuery", "GLB", "STEP", "Python 3", "CSV", "unittest", "JavaScript", "HTML canvas", "BLDC motor", "load cell", "torque arm"],
   links: [
     { label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/motor-test-rig/", live: true },
     { label: "measurement budget", href: "https://dwijjoshi14.github.io/demos/measurement-budget/" },
@@ -303,7 +303,7 @@ PROJECTS.push({
   image: { src: "motor-test-rig.png", alt: "Isometric render of the Motor Test Rig: a base plate, blue bearing uprights, orange clamp cradle, gold torque arm on a grey load cell, green driver board mount and purple sensor bracket", cap: "OpenSCAD render of the bench fixture." },
   demoTag: "duty step sweep",
   demoAlt: "Animated sketch of the Motor Test Rig step test readout with current, temperature and torque steps and a pass verdict",
-  demoCaption: "<b>Bench sweep.</b> A sweep of the six duty steps. CAD: OpenSCAD source, STL and render. Analysis: Python step test and the browser readout on the same capture.",
+  demoCaption: "<b>Bench sweep.</b> A sweep of the six duty steps, plus a 3D rig view rebuilt in CadQuery: 42 mm motor, blue bearing uprights, orange clamp sleeve, 80 mm gold torque arm, bar load cell, driver mount and tach bracket. CAD: OpenSCAD source, STL and render. Analysis: Python step test and the browser readout on the same capture.",
 });
 
 PROJECTS.push({
@@ -376,39 +376,39 @@ PROJECTS.push({
 PROJECTS.push({
   slug: "joint-cad-fea",
   title: "Haptic Joint CAD, FEA and GD&T",
-  subtitle: "Five scripted parts, checked and drawn",
-  kicker: "mechanical design · freecad · fea · gd&t · 2026",
+  subtitle: "Five parts, parallel jaws and a flexure, checked and drawn",
+  kicker: "mechanical design · freecad + cadquery · fea · gd&t · 2026",
   cats: ["cad", "hardware"],
   year: "2026",
-  short: "Five scripted parts, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin.",
-  proves: "Proves scripted CAD, CalculiX FEA, GD&T drawings and a tolerance fit check.",
-  summary: "Five parts modelled for a one degree of freedom haptic joint, scripted in FreeCAD, checked with CalculiX FEA and drawn on six A3 sheets. The 0.200 mm bracket gap holds with zero margin.",
+  short: "Five-part parallel jaw haptic joint, CalculiX FEA and six A3 GD&T sheets. The 0.200 mm pivot gap holds with zero margin.",
+  proves: "Proves scripted CAD, solid assembly rebuild, CalculiX FEA, GD&T drawings and a tolerance fit check.",
+  summary: "A five-part parallel jaw haptic joint: base bracket, jaw A, jaw B, flexure and cap. The assembly is rebuilt as a CadQuery solid model for the live 3D viewer, with the original FreeCAD study, CalculiX FEA and six A3 sheets behind the numbers. The 0.200 mm pivot gap holds with zero margin.",
   problem: "The mechanical half of the haptic joint has to fit together, stay stiff and be manufacturable on paper. The tightest gap is decided by how the bracket foot is fixed.",
   build: [
-    "Five parts modelled headless in FreeCAD, exported to STEP and checked against a committed mass table. The assembly checks six mates and fifteen clearances over a full turn of the handle.",
-    "The tightest clearance, shaft in bracket foot hole, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm.",
+    "Five parts, base bracket, jaw A, jaw B, flexure and cap, built headless in CadQuery as the solid assembly behind the 3D viewer, exported as GLB and STEP and checked against the committed mass table. The assembly checks six mates and fifteen clearances over the jaw stroke.",
+    "The tightest clearance, pivot pin in the bracket bore, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm.",
     "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz, clear of the loop and the anti resonance band, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
-    "A live single degree of freedom joint model in the browser with a 3D body built from these dimensions, a torque loop and the force at the 60 mm knob. Its FEA strip plots the CalculiX static safety factors and a load scale what if.",
+    "A live single degree of freedom jaw model in the browser with the five-part 3D assembly, a torque loop and the force at the 60 mm jaw tips. Jaws A and B swing about the pivot pin from the page sliders; its FEA strip plots the CalculiX static safety factors and a load scale what if.",
   ],
   works: [
-    "Five parts scripted headless in FreeCAD, exported to STEP.",
+    "Five parts scripted headless in FreeCAD, and the parallel jaw assembly rebuilt in CadQuery as GLB and STEP.",
     "Tightest clearance 0.200 mm with zero margin.",
     "Three static load cases on three meshes; first mode 73.37 Hz; moving mass 0.194 kg.",
     "Six A3 GD&T sheets, 77 dimensions measured on the built solid, twenty ISO 1101 feature control frames.",
-    "Live panel: moving 3D joint, stiffness and damping loop, force at the handle and CalculiX safety factor check.",
-    "Tolerance fit check in the live panel: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm hole hold at 0.266 mm.",
+    "Live panel: five named parts, moving parallel jaws, stiffness and damping loop, force at the jaw tips and CalculiX safety factor check.",
+    "Tolerance fit check in the live panel: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm pivot bore hold at 0.266 mm.",
   ],
-  limits: "The angle budget does not hold as drawn, and the report says so. No part has been machined. Load scale in the live panel is linear extrapolation, not a new FEA run.",
+  limits: "The angle budget does not hold as drawn, and the report says so. No part has been machined. Load scale in the live panel is linear extrapolation, not a new FEA run. The CadQuery assembly is a viewer rebuild of the joint for the parallel jaw layout; the original FreeCAD study in the repo remains the source of the FEA and GD&T figures.",
   facts: [["tightest gap", "0.200 mm"], ["first mode", "73.37 Hz"], ["moving mass", "0.194 kg"], ["sheets", "6 × A3"], ["dimensions", "77"], ["control frames", "20"]],
-  stack: ["FreeCAD", "CalculiX FEA", "GD&T", "tolerance stack", "STEP", "Python"],
+  stack: ["FreeCAD", "CadQuery", "CalculiX FEA", "GD&T", "tolerance stack", "STEP", "GLB", "Python"],
   links: [
     { label: "run the live panel", href: "https://dwijjoshi14.github.io/demos/haptic-joint/", live: true },
     { label: "view on github", href: "https://github.com/dwijjoshi14/joint-cad-fea" },
   ],
   image: { src: "haptic-joint.png", alt: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error", cap: "Four numbers that decide the haptic joint: gap, first mode, moving mass and angle error." },
   demoTag: "joint model and FEA check",
-  demoAlt: "Live joint panel with a moving 3D joint, torque loop, force readout and CalculiX safety factor chart",
-  demoCaption: "<b>Interactive model.</b> The 3D body is built from the repo dimensions. Stiffness, damping and hand torque drive the model; the FEA strip plots the repo's CalculiX data.",
+  demoAlt: "Live joint panel with a five-part parallel jaw assembly, torque loop, force readout at the jaw tips and CalculiX safety factor chart",
+  demoCaption: "<b>Interactive model.</b> Base bracket, jaw A, jaw B, flexure and cap are named on the page and in the CadQuery GLB and STEP model. Stiffness, damping and hand torque drive the jaws; the FEA strip plots the repo's CalculiX data.",
   viewer: "3D haptic joint (STEP / GLB)",
 });
 
@@ -502,14 +502,15 @@ PROJECTS.push({
     "Three axes driven by SG90 servos over PWM; under 10 ms latency.",
     "FreeRTOS tasks split sensor read, angle estimation and servo drive; PlatformIO build.",
     "Control logic runs under a POSIX simulation layer first.",
+    "An articulated five-body arm model: 260 x 220 mm base plate, orange pedestal and pocketed links, dark shoulder, elbow and wrist housings, servo cans, riveted brackets, gripper fingers, cable looms and an IMU board, built in CadQuery and exported as GLB and STEP.",
   ],
   limits: "Still in progress. The next step is the hardware build and tuning the filter against real motion instead of simulated data.",
   facts: [["axes", "3"], ["sensor", "MPU-6050"], ["latency", "under 10 ms"], ["board", "STM32F103 Blue Pill"], ["servos", "SG90"], ["rtos", "FreeRTOS"]],
-  stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "SG90 servos", "complementary filter", "PlatformIO"],
+  stack: ["C++", "STM32", "FreeRTOS", "MPU-6050", "I2C", "PWM", "SG90 servos", "complementary filter", "PlatformIO", "CadQuery", "GLB", "STEP"],
   links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484357180806489089", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi" }],
   demoTag: "3-axis servo arm",
   demoAlt: "Interactive three axis arm sketch driven by base, shoulder and elbow sliders",
-  demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO.",
+  demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. The 3D viewer above is a CadQuery solid assembly with orange links, dark joint housings, servo cans, gripper and base plate, driven by the same three angles. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO.",
   viewer: "3D arm, three axis SG90 servo arm",
 });
 
@@ -739,8 +740,8 @@ PROJECTS.push({
   stack: ["C++", "Arduino", "ultrasonic", "PWM", "Wokwi", "HC-SR04", "servo", "LCD"],
   links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484367128289681409", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/smart-parking-assistant" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/smart-parking-assistant/tree/main/wokwi/smart-parking" }],
   demoTag: "proximity feedback",
-  demoAlt: "Interactive parking sensor sketch: a distance slider changes the proximity bar and the feedback pulse rate",
-  demoCaption: "<b>Interactive sketch.</b> Move the distance slider from 5 to 100 cm: the bar fills and the feedback pulses faster as the car closes in. Build: 95% detection accuracy, loop under 50 ms, reliability 65 to 88%.",
+  demoAlt: "Interactive two bay parking layout: a distance slider moves the car in bay 1, switches its LED and LCD status and speeds up the beep as the car closes in on the HC-SR04 sensor",
+  demoCaption: "<b>Interactive lot layout.</b> Move the distance slider from 5 to 100 cm: the car moves along bay 1, its two HC-SR04 transducers measure the gap, the 30 cm threshold flips the bay LED and LCD line, and the beep speeds up as the car closes in. Build: 95% detection accuracy, loop under 50 ms, reliability 65 to 88%.",
 });
 /* ── interactive demos ─────────────────────────────────────────
    Each demo returns { draw(ctx, w, h, t, dt) }. In a card it runs
@@ -1817,47 +1818,191 @@ DEMOS["smart-parking-assistant"] = {
       inp.addEventListener("input", () => { st.dist = +inp.value; out.textContent = inp.value + " cm"; api.redraw(); });
       api.ctrl.appendChild(d);
     }
+    const cur = { d1: 60, gate: 0 };
+    const drawCar = (ctx, cx, noseY, color, dim) => {
+      const cw = 44, cl = 70, x = cx - cw / 2;
+      ctx.save();
+      ctx.globalAlpha = dim ? 0.72 : 1;
+      // shadow
+      ctx.fillStyle = "rgba(0,0,0,.35)";
+      rr(ctx, x + 3, noseY + 4, cw, cl, 10); ctx.fill();
+      // wheels
+      ctx.fillStyle = "#0b0e16";
+      [[x - 4, noseY + 11], [x + cw - 4, noseY + 11], [x - 4, noseY + cl - 22], [x + cw - 4, noseY + cl - 22]].forEach((p) => { rr(ctx, p[0], p[1], 8, 13, 3); ctx.fill(); });
+      // body
+      const g = ctx.createLinearGradient(x, 0, x + cw, 0);
+      g.addColorStop(0, color[0]); g.addColorStop(0.5, color[1]); g.addColorStop(1, color[0]);
+      ctx.fillStyle = g;
+      rr(ctx, x, noseY, cw, cl, 11); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 1; ctx.stroke();
+      // windscreen, roof, rear glass
+      ctx.fillStyle = "rgba(10,18,34,.86)";
+      rr(ctx, x + 6, noseY + 14, cw - 12, 13, 5); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.12)";
+      rr(ctx, x + 7, noseY + 29, cw - 14, 24, 6); ctx.fill();
+      ctx.fillStyle = "rgba(10,18,34,.8)";
+      rr(ctx, x + 7, noseY + cl - 18, cw - 14, 9, 4); ctx.fill();
+      // headlights and tail lights
+      ctx.fillStyle = "rgba(255,236,170,.95)";
+      rr(ctx, x + 5, noseY + 2, 9, 4, 2); ctx.fill(); rr(ctx, x + cw - 14, noseY + 2, 9, 4, 2); ctx.fill();
+      ctx.fillStyle = "#ff4054";
+      rr(ctx, x + 5, noseY + cl - 5, 10, 3, 1.5); ctx.fill(); rr(ctx, x + cw - 15, noseY + cl - 5, 10, 3, 1.5); ctx.fill();
+      // mirrors
+      ctx.fillStyle = color[0];
+      rr(ctx, x - 3, noseY + 22, 4, 8, 2); ctx.fill(); rr(ctx, x + cw - 1, noseY + 22, 4, 8, 2); ctx.fill();
+      ctx.restore();
+    };
+    const drawSensor = (ctx, cx, cy) => {
+      // HC-SR04 board seen from above: blue PCB, two silver transducers, header pins
+      ctx.fillStyle = "#1b4fd1"; rr(ctx, cx - 16, cy - 6, 32, 12, 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; ctx.stroke();
+      [-9, 9].forEach((dx) => {
+        ctx.fillStyle = "#c3ccd8"; ctx.beginPath(); ctx.arc(cx + dx, cy, 4.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2a3140"; ctx.beginPath(); ctx.arc(cx + dx, cy, 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#f0c56a"; rr(ctx, cx - 4, cy - 9.5, 8, 2, 1); ctx.fill();
+    };
     return {
-      draw(ctx, w, h, t) {
+      draw(ctx, w, h, t, dt) {
         screen(ctx, w, h);
-        const fs = fz(w), pad = w * 0.06;
-        const dist = api.mini ? clamp(52 + 44 * Math.sin(t * 0.8), 5, 100) : st.dist;
-        txt(ctx, "ULTRASONIC · 5 TO 100 CM", pad, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
-        txt(ctx, Math.round(dist) + " cm", w - pad, 8 + fs * 1.4, { size: fs * 1.3, color: dist < 25 ? C.red : C.white, weight: 600, align: "right" });
-        const period = 0.12 + (dist / 100) * 0.9;
+        const VW = 520, VH = 300;
+        const sc = Math.min(w / VW, h / VH);
+        ctx.save();
+        ctx.translate((w - VW * sc) / 2, (h - VH * sc) / 2);
+        ctx.scale(sc, sc);
+        const d1Target = api.mini ? clamp(52 + 44 * Math.sin(t * 0.8), 5, 100) : st.dist;
+        const d2 = api.mini ? 14 + 18 * Math.sin(t * 0.55) : 60;
+        const k = clamp((dt || 0.016) * 6, 0.05, 1);
+        cur.d1 += (d1Target - cur.d1) * k;
+        const d1 = cur.d1;
+        const occ1 = d1 < 30, occ2 = d2 < 30;
+        const free = (occ1 ? 0 : 1) + (occ2 ? 0 : 1);
+        const gateOpen = free > 0;
+        cur.gate += ((gateOpen ? 0 : 1) - cur.gate) * clamp((dt || 0.016) * 5, 0.05, 1);
+
+        // header row
+        txt(ctx, "TWO BAY LOT · HC-SR04 PER BAY · SERVO GATE", 14, 17, { size: 11.5, color: C.white, weight: 600 });
+        const period = 0.12 + (d1 / 100) * 0.9;
         const ph = (t % period) / period;
-        if (ph < 0.35) txt(ctx, "● BEEP", w - pad, 8 + fs * 2.7, { size: fs * 0.8, color: C.red, weight: 600, align: "right" });
-        const yCar = h * 0.53;
-        const wallX = w - pad - w * 0.07;
-        ctx.fillStyle = "rgba(245,242,234,.1)";
-        rr(ctx, pad, yCar - h * 0.15, w * 0.2, h * 0.3, 6);
-        ctx.fill();
-        ctx.strokeStyle = "rgba(245,242,234,.4)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        txt(ctx, "CAR", pad + w * 0.1, yCar + fs * 0.35, { size: fs * 0.78, color: C.dim, align: "center" });
-        ctx.fillStyle = "rgba(255,64,84,.38)";
-        rr(ctx, wallX, h * 0.25, w * 0.035, h * 0.55, 2);
-        ctx.fill();
-        const sensorX = pad + w * 0.2;
-        const reach = (dist / 100) * (wallX - sensorX - 10);
-        for (let i = 1; i <= 4; i++) {
-          const r = (i / 4) * reach;
-          ctx.strokeStyle = "rgba(143,176,255," + (0.55 - i * 0.1).toFixed(2) + ")";
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.arc(sensorX, yCar, r, -0.5, 0.5);
-          ctx.stroke();
+        txt(ctx, (ph < 0.35 ? "● BEEP  " : "○      ") + Math.round(d1) + " cm", 506, 17, { size: 12.5, color: occ1 ? C.red : C.white, weight: 600, align: "right" });
+
+        // asphalt lot
+        const lotX = 14, lotY = 34, lotW = 492, lotH = 204;
+        const ag = ctx.createLinearGradient(0, lotY, 0, lotY + lotH);
+        ag.addColorStop(0, "#1a2133"); ag.addColorStop(1, "#101627");
+        ctx.fillStyle = ag; rr(ctx, lotX, lotY, lotW, lotH, 8); ctx.fill();
+        ctx.strokeStyle = "rgba(143,176,255,.28)"; ctx.lineWidth = 1; ctx.stroke();
+        // kerb and planting strip along the back wall
+        ctx.fillStyle = "#232d44"; rr(ctx, lotX, lotY, lotW, 12, 8); ctx.fill();
+        ctx.fillStyle = "rgba(94,160,110,.35)"; rr(ctx, lotX + 10, lotY + 3, 92, 6, 3); ctx.fill();
+        txt(ctx, "PARKING BAYS 2.5 m × 5.0 m", lotX + 112, lotY + 9, { size: 8.6, color: C.dim, weight: 600 });
+        // hatching keep clear strip on the right
+        ctx.save();
+        rr(ctx, 402, 52, 62, 138, 4); ctx.clip();
+        ctx.strokeStyle = "rgba(240,197,106,.22)"; ctx.lineWidth = 3;
+        for (let x = 386; x < 480; x += 14) { ctx.beginPath(); ctx.moveTo(x, 190); ctx.lineTo(x + 46, 52); ctx.stroke(); }
+        ctx.restore();
+        txt(ctx, "KEEP CLEAR", 433, 124, { size: 8.4, color: "rgba(240,197,106,.65)", weight: 600, align: "center" });
+
+        // driving aisle
+        ctx.fillStyle = "rgba(143,176,255,.05)"; rr(ctx, 22, 190, 476, 40, 4); ctx.fill();
+        ctx.strokeStyle = "rgba(245,242,234,.32)"; ctx.lineWidth = 2; ctx.setLineDash([10, 9]);
+        ctx.beginPath(); ctx.moveTo(30, 218); ctx.lineTo(392, 218); ctx.stroke();
+        ctx.setLineDash([]);
+        // direction arrow in the aisle
+        ctx.strokeStyle = "rgba(245,242,234,.5)"; ctx.fillStyle = "rgba(245,242,234,.5)"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(318, 206); ctx.lineTo(354, 206); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(360, 206); ctx.lineTo(350, 201); ctx.lineTo(350, 211); ctx.closePath(); ctx.fill();
+        txt(ctx, "ENTRY LANE", 36, 206, { size: 8.2, color: C.dim, weight: 600 });
+
+        // bay outlines and labels
+        const bays = [{ x: 150, cx: 207, label: "BAY 1", occ: occ1, d: d1 }, { x: 276, cx: 333, label: "BAY 2", occ: occ2, d: d2 }];
+        bays.forEach((b, i) => {
+          ctx.fillStyle = b.occ ? "rgba(255,64,84,.07)" : "rgba(116,224,160,.055)";
+          rr(ctx, b.x, 52, 114, 138, 3); ctx.fill();
+          ctx.strokeStyle = "rgba(245,242,234,.72)"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(b.x, 52); ctx.lineTo(b.x, 190); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(b.x + 114, 52); ctx.lineTo(b.x + 114, 190); ctx.stroke();
+          ctx.strokeStyle = "rgba(245,242,234,.72)"; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(b.x, 190); ctx.lineTo(b.x + 114, 190); ctx.stroke();
+          // bay label on the left and status LED on the right, clear of the car and the sensor
+          txt(ctx, b.label, b.x + 7, 73, { size: 9.2, color: C.white, weight: 600 });
+          ctx.fillStyle = b.occ ? "#ff5c6c" : "#74e0a0";
+          ctx.beginPath(); ctx.arc(b.x + 88, 69.5, 3.6, 0, Math.PI * 2); ctx.fill();
+          txt(ctx, b.occ ? "FULL" : "FREE", b.x + 107, 73, { size: 8.2, color: b.occ ? "#ff8a96" : "#8ce6b0", weight: 600, align: "right" });
+          // wheel stops at the back corners of the bay
+          ctx.fillStyle = "rgba(240,197,106,.55)";
+          rr(ctx, b.x + 6, 55, 13, 4, 2); ctx.fill(); rr(ctx, b.x + 95, 55, 13, 4, 2); ctx.fill();
+        });
+
+        // sensor arcs and car in bay 1; empty bay 2 unless occupied in the mini loop
+        const sensorY = 52;
+        bays.forEach((b) => {
+          if (b === bays[0] || b.occ) {
+            const reach = clamp(b.d, 5, 100) * 0.9;
+            for (let j = 1; j <= 3; j++) {
+              const r = (j / 3) * reach;
+              ctx.strokeStyle = "rgba(143,176,255," + (0.5 - j * 0.11).toFixed(2) + ")";
+              ctx.lineWidth = 1.4;
+              ctx.beginPath(); ctx.arc(b.cx, sensorY + 6, r, Math.PI * 0.22, Math.PI * 0.78); ctx.stroke();
+            }
+            txt(ctx, Math.round(b.d) + " cm", b.cx, sensorY + 6 + reach + 11, { size: 8.2, color: C.blue, weight: 600, align: "center" });
+          }
+        });
+        // 30 cm threshold line in bay 1
+        const thrY = sensorY + 6 + 30 * 0.9;
+        ctx.strokeStyle = "rgba(255,64,84,.7)"; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(150, thrY); ctx.lineTo(264, thrY); ctx.stroke(); ctx.setLineDash([]);
+        txt(ctx, "30 cm", 260, thrY - 3.5, { size: 7.6, color: "#ff8a96", align: "right" });
+
+        // bay 1 car follows the measured distance (nose away from the rear sensor)
+        const nose1 = sensorY + 7 + d1 * 0.9;
+        drawCar(ctx, 207, Math.min(158, Math.max(74, nose1)), ["#2b5fc7", "#6fa0f2"], false);
+        if (occ2) {
+          const nose2 = sensorY + 7 + d2 * 0.9;
+          drawCar(ctx, 333, Math.min(158, Math.max(74, nose2)), ["#8a5a2b", "#d29a58"], true);
+        } else {
+          txt(ctx, "AVAILABLE", 333, 132, { size: 9, color: "rgba(116,224,160,.75)", weight: 600, align: "center" });
         }
-        const segs = 6, bw = (w - pad * 2 - (segs - 1) * 8) / segs, by = h * 0.8, bh = h * 0.055;
-        const level = dist <= 12 ? 6 : dist < 25 ? 5 : dist < 40 ? 4 : dist < 55 ? 3 : dist < 75 ? 2 : 1;
-        for (let i = 0; i < segs; i++) {
-          const on = i < level;
-          ctx.fillStyle = on ? (i >= 4 ? C.red : i >= 2 ? C.blue : C.white) : "rgba(245,242,234,.1)";
-          rr(ctx, pad + i * (bw + 8), by, bw, bh, 2);
-          ctx.fill();
+        drawSensor(ctx, 207, sensorY);
+        drawSensor(ctx, 333, sensorY);
+
+        // boom gate across the entry lane on the right
+        const gx = 484, gy = 211;
+        ctx.fillStyle = "#2b3550"; rr(ctx, gx - 9, gy - 9, 18, 20, 4); ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 1; ctx.stroke();
+        const ang = -Math.PI / 2 + cur.gate * Math.PI * 0.94;
+        ctx.save();
+        ctx.translate(gx, gy);
+        ctx.rotate(ang);
+        for (let i = 0; i < 5; i++) {
+          ctx.fillStyle = i % 2 ? "#f4efe2" : "#e2452f";
+          rr(ctx, 6 + i * 11, -3.5, 11.5, 7, 1); ctx.fill();
         }
-        txt(ctx, "95% ACCURACY · LOOP < 50 MS · 65 → 88% RELIABILITY", pad, h - fs * 1.1, { size: fs * 0.76, color: C.dim });
+        ctx.fillStyle = "#0e1322"; ctx.beginPath(); ctx.arc(0, 0, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        txt(ctx, gateOpen ? "GATE OPEN" : "GATE CLOSED", 474, 234, { size: 8.2, color: gateOpen ? "#8ce6b0" : "#ff8a96", weight: 600, align: "center" });
+
+        // LCD1602 line and bay LEDs + distance bar
+        ctx.fillStyle = "#16324a"; rr(ctx, 14, 246, 286, 24, 4); ctx.fill();
+        ctx.strokeStyle = "rgba(116,224,160,.35)"; ctx.lineWidth = 1; ctx.stroke();
+        txt(ctx, "LCD  FREE " + free + " / 2   B1 " + (occ1 ? "FULL" : "FREE") + "   B2 " + (occ2 ? "FULL" : "FREE"), 24, 262, { size: 9.4, color: "#9ff0c0", weight: 600 });
+        const leds = [{ x: 318, on: !occ1, label: "B1" }, { x: 356, on: !occ2, label: "B2" }];
+        leds.forEach((l) => {
+          ctx.fillStyle = l.on ? "#74e0a0" : "#ff4054";
+          ctx.beginPath(); ctx.arc(l.x, 254, 4.2, 0, Math.PI * 2); ctx.fill();
+          txt(ctx, l.label, l.x + 8, 257, { size: 8.4, color: C.dim, weight: 600 });
+        });
+        const bx = 404, bw = 96;
+        ctx.fillStyle = "rgba(245,242,234,.12)"; rr(ctx, bx, 247, bw, 10, 4); ctx.fill();
+        ctx.fillStyle = occ1 ? "#ff5c6c" : "#8fb0ff";
+        rr(ctx, bx, 247, Math.max(5, bw * clamp(1 - d1 / 100, 0, 1)), 10, 4); ctx.fill();
+        ctx.fillStyle = "rgba(255,64,84,.85)"; ctx.fillRect(bx + bw * 0.7, 245, 1.6, 14);
+        txt(ctx, "5", bx, 271, { size: 7.6, color: C.dim });
+        txt(ctx, "30", bx + bw * 0.7, 271, { size: 7.6, color: "#ff8a96", align: "center" });
+        txt(ctx, "100", bx + bw, 271, { size: 7.6, color: C.dim, align: "right" });
+        txt(ctx, "95% ACCURACY · LOOP < 50 MS · 65 → 88% RELIABILITY", 14, 288, { size: 8.2, color: C.dim });
+        ctx.restore();
       },
     };
   },
@@ -2066,23 +2211,23 @@ const LIVEDEMOS = {
     head: "LIVE PANEL · DESIGN VIEWER AND LOSS CALCULATION",
     tag: "KICAD BOARD · IPC 2221 · LOSS MODEL",
     title: "Explore the driver board",
-    embed: "demos/bldc-driver-board/index.html?embed=1&v=4",
-    embedTitle: "BLDC Driver Board design viewer and loss calculation",
+    embed: "demos/bldc-driver-board/index.html?embed=1&v=5",
+    embedTitle: "BLDC Driver Board design viewer, 3D CAD board and loss calculation",
     embedHeight: 1520,
     embedHeightMobile: 2280,
     img: "demos/bldc-driver-board/board_top.png",
     alt: "Rev B BLDC Driver Board render with hover markers for the input, MCU, gate driver, half bridges, current sense and connectors, plus copper width, loss and temperature sliders",
-    figcap: "Hosted panel with the real rev B board render, the IPC 2221 copper width table and a loss and temperature calculation from BOM datasheet values.",
-    lede: "Hover or tap a marker on the real rev B board render to read the input, MCU, gate driver, half bridges, current sense and connectors. Move the current, PWM frequency and duty sliders to see the copper width need, conduction loss, switching loss, shunt loss and junction temperature estimate change.",
+    figcap: "Hosted panel with the real rev B board render, a 3D CAD assembly of the same 110 by 90 mm six-layer board, the IPC 2221 copper width table and a loss and temperature calculation from BOM datasheet values.",
+    lede: "Hover or tap a marker on the rev B board render, or press 3D CAD board to orbit the solid assembly built in CadQuery: 110 x 90 mm outline, 1.6 mm six-layer FR4, XT60 input, six D2PAK MOSFETs, gate driver, MCU, shunts, motor terminal and headers. Move the current, PWM frequency and duty sliders to see the copper width need, conduction loss, switching loss, shunt loss and junction temperature estimate change.",
     points: [
-      "Hover or tap the nine markers on the board render. Switch to the bottom render to see the copper and planes.",
+      "Hover or tap the nine markers on the board render. Switch to the bottom render to see the copper and planes, or press 3D CAD board to orbit the GLB assembly and drag to turn it.",
       "The copper table shows the IPC 2221 width for 5, 10, 16, 20 and 30 A at 1 oz and 2 oz. Rev B sets the power buses to 4.6 mm on 2 oz. At 16 A the outer need is 4.52 mm and fits. At 20 A the need is 6.14 mm and at 30 A it is 10.75 mm.",
       "Set 16 A, 20 kHz and duty 0.50: the estimate is 0.61 W hottest FET loss and 64.4 C junction temperature.",
       "Set 20 A, 20 kHz and duty 0.50: the estimate is 0.93 W hottest FET loss and 77.1 C junction temperature.",
       "Set 30 A and duty 0.10: the estimate rises to 179.5 C and the card warns that it is over the 175 C limit.",
       "The sliders run the same equations as tools/power_check.py from the BOM datasheet values; the saved plot in the panel uses the same values.",
     ],
-    real: "The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, local libraries, board renders, gerbers, drill files, BOM, pick and place file, trace width script and table, copper note, build guide, bench interlock C11 state machine and measurement plan in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The labels and board images come from those files.",
+    real: "The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, local libraries, board renders, gerbers, drill files, BOM, pick and place file, trace width script and table, copper note, build guide, bench interlock C11 state machine and measurement plan in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The labels and board images come from those files. The 3D CAD board is a CadQuery solid rebuild of the same 110 x 90 mm outline and parts list, exported as GLB and STEP.",
     honest: "The board is not fabricated, assembled or tested. The copper width table uses IPC 2221. The loss and temperature readout is a calculation from BOM datasheet values and stated assumptions, not a measurement. It leaves out gate drive loss, dead time, diode recovery, copper heating and airflow.",
     steps: "Open the hosted panel, hover or tap a marker, then move the three sliders and read the copper width fit. The KiCad files, scripts, reports and build guide are in the repo.",
     runLabel: "Open the live panel",
@@ -2178,19 +2323,20 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · STEP TEST READOUT",
     tag: "PYTHON ANALYSIS · STEP TEST",
     title: "Run the step test readout",
-    embed: "demos/motor-test-rig/index.html?embed=1&v=2",
-    embedTitle: "Motor Test Rig step test readout",
+    embed: "demos/motor-test-rig/index.html?embed=1&v=3",
+    embedTitle: "Motor Test Rig step test readout and 3D rig view",
     img: "demos/motor-test-rig/screenshot.png",
     alt: "Motor Test Rig mock bench readout with current, temperature and torque plots, mean Kt, peak efficiency, checks and a pass verdict",
-    figcap: "Step test readout: 240 samples across six duty steps, mean Kt 0.0403 N m/A, peak efficiency 85.3 percent, verdict PASS.",
-    lede: "Press Run step test in the panel above and the sweep fills the current, temperature and torque plots across six duty steps. The page then shows the computed torque constant, peak efficiency, per step table, checks and a pass or fail verdict. The browser runs the same analysis as the Python script on a 240 sample motor model capture.",
+    figcap: "Step test readout: 240 samples across six duty steps, mean Kt 0.0403 N m/A, peak efficiency 85.3 percent, verdict PASS. The same panel has a 3D test rig view.",
+    lede: "Press Run step test in the panel above and the sweep fills the current, temperature and torque plots across six duty steps. The page then shows the computed torque constant, peak efficiency, per step table, checks and a pass or fail verdict. Press Test rig 3D to orbit the bench fixture rebuilt as a CadQuery solid: 42 mm motor in an orange split clamp sleeve between blue bearing uprights, 80 mm gold torque arm on a bar load cell, driver board mount and optical tach bracket. The browser runs the same analysis as the Python script on a 240 sample motor model capture.",
     points: [
       "Press Run step test: the 240 samples sweep through duty steps 0, 20, 40, 60, 80 and 100 percent.",
+      "Press Test rig 3D to orbit the GLB rig, drag to turn it, and press Step plot to return to the live traces.",
       "The analysis takes the last half of each step hold, computes torque from load cell force and the 80 mm arm, then works out speed, Kt and efficiency per step.",
       "The sample capture passes: mean Kt 0.0403 N m/A, peak efficiency 85.3 percent, max steady temperature 47.1 C and max current 3.84 A. The Python script prints the same table, checks and verdict.",
     ],
-    real: "The step analysis, checks and report format match motor_test/analysis.py and run_step_test.py. The browser runs the same formulas on the frozen sample capture in demo/sample-data.js.",
-    honest: "This is a mock bench run on synthetic data from the mock backend. No motor was run and no physical rig exists yet. The CAD fixture is a design only and has not been built or printed. The Python script writes the same analysis to report.txt, samples.csv, steps.csv and report.json.",
+    real: "The step analysis, checks and report format match motor_test/analysis.py and run_step_test.py. The browser runs the same formulas on the frozen sample capture in demo/sample-data.js. The 3D rig is a CadQuery solid rebuild of the repo's OpenSCAD fixture, exported as GLB and STEP.",
+    honest: "This is a mock bench run on synthetic data from the mock backend. No motor was run and no physical rig exists yet. The CAD fixture is a design only and has not been built or printed. The 3D view is a CadQuery rebuild of the OpenSCAD design. The Python script writes the same analysis to report.txt, samples.csv, steps.csv and report.json.",
     steps: "Press Run step test above, or open the hosted demo in a new tab. The Python script writes the same analysis to report.txt, samples.csv, steps.csv and report.json.",
     runLabel: "Open the demo in a new tab",
     runHref: "https://dwijjoshi14.github.io/demos/motor-test-rig/",
@@ -2352,24 +2498,24 @@ const LIVEDEMOS = {
   "joint-cad-fea": {
     head: "LIVE DEMO · JOINT MODEL AND REPO FEA DATA",
     tag: "STIFFNESS · DAMPING · CALCULIX",
-    title: "Feel the joint at the handle",
-    embed: "demos/haptic-joint/index.html?embed=1&v=3",
-    embedTitle: "Haptic Joint live stiffness, damping, FEA and tolerance fit check",
+    title: "Feel the five-part joint at the jaws",
+    embed: "demos/haptic-joint/index.html?embed=1&v=4",
+    embedTitle: "Haptic Joint live five-part assembly, stiffness, damping, FEA and tolerance fit check",
     embedHeight: 1540,
     embedHeightMobile: 2880,
     img: "demos/haptic-joint/screenshot.png",
-    alt: "Haptic Joint live panel with a moving 3D joint, torque loop, force readout at the handle and a CalculiX safety factor chart",
+    alt: "Haptic Joint live panel with a five-part parallel jaw assembly, torque loop, force readout at the jaws and a CalculiX safety factor chart",
     figcap: "Live model at k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, with the CalculiX static safety factors at load scale 1.0.",
-    lede: "The joint turns under a sweeping hand torque. The 3D body moves, the torque loop shows stiffness and damping, and the force readout is torque divided by the 60 mm knob radius. The FEA strip plots the repo's CalculiX static safety factors and lets you scale the load until a case drops below 2.",
+    lede: "The jaws open and close under a sweeping hand torque. The CadQuery assembly moves about the pivot pin, the torque loop shows stiffness and damping, and the force readout is torque divided by the 60 mm jaw radius. The parts list names base bracket, jaw A, jaw B, flexure and cap, and each button highlights that part in the model. The FEA strip plots the repo's CalculiX static safety factors and lets you scale the load until a case drops below 2.",
     points: [
-      "At k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, the handle swings about ±22° and the peak force is about 5 N.",
+      "At k 0.80 N m/rad, c 0.020 N m s/rad and a 0.30 N m hand push, the jaws swing about ±22° and the peak force is about 5 N.",
       "Raise stiffness to 3.0 N m/rad: the swing shrinks, the loop steepens and the force stays set by the hand torque.",
-      "Move Load scale to 15×: shaft push and shaft clamp drop below safety factor 2. At 1× all three CalculiX cases hold, as they do in the repo.",
-      "In the tolerance fit check, switch the foot fastening case: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm hole hold at 0.266 mm.",
+      "Move Load scale to 15×: Jaw push and Pivot clamp drop below safety factor 2. At 1× all three CalculiX cases hold, as they do in the repo.",
+      "In the tolerance fit check, switch the foot fastening case: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm pivot bore hold at 0.266 mm.",
     ],
-    real: "The 3D body is built in code from the repo's dimensions and moving inertia. The FEA strip uses the repo's CalculiX static results: yield 276 MPa, finest mesh, safety factor above 2. The tolerance panel recomputes the repo stack_up.csv contributors for worst case and RSS. Shaft mesh convergence pass is in the repo.",
-    honest: "The stiffness, damping, hand torque and handle motion are a single degree of freedom model, not measured values. Load scale is linear extrapolation, not a new FEA run. The tolerance gap is a CAD stack, not a measurement on a machined part. No part has been machined; the FreeCAD and CalculiX files are a design.",
-    steps: "Move the three sliders, drag the 3D view to orbit, and move Load scale in the FEA panel. The page and its copy of the FEA values are in the repo demo folder.",
+    real: "The 3D body is the CadQuery five-part assembly: 96 x 72 mm base foot with four mounting holes and two dowels, upright with a 6.4 mm pivot bore, jaw A and jaw B pivoting at z 54 mm with tips at 114 mm, a 40 mm flexure clamp span, a 6 mm pivot pin and a graphite cap. The model is exported as GLB and STEP. The FEA strip uses the repo's CalculiX static results: yield 276 MPa, finest mesh, safety factor above 2. The tolerance panel recomputes the repo stack_up.csv contributors for worst case and RSS. Pivot mesh convergence pass is in the repo.",
+    honest: "The stiffness, damping, hand torque and jaw motion are a single degree of freedom model, not measured values. Load scale is linear extrapolation, not a new FEA run. The tolerance gap is a CAD stack, not a measurement on a machined part. No part has been machined. The CadQuery assembly is a viewer rebuild of the joint for the parallel jaw layout; the original FreeCAD and CalculiX study in the repo is the source of the FEA and GD&T numbers.",
+    steps: "Move the three sliders, drag the 3D view to orbit, press a part button to highlight base bracket, jaw A, jaw B, flexure or cap, and move Load scale in the FEA panel. The page and its copy of the FEA values are in the repo demo folder.",
     runLabel: "Open the demo in a new tab",
     runHref: "https://dwijjoshi14.github.io/demos/haptic-joint/",
     filesHref: "https://github.com/dwijjoshi14/joint-cad-fea/tree/main/demo",
@@ -2420,8 +2566,8 @@ const HONEST = {
     sim: "The CAN frames replay from the repo simulator session at 250 kbit/s, with command timeout, heartbeat watchdog and reset hold."
   },
   "motor-test-rig": {
-    real: "The OpenSCAD fixture source and STL, the Python step test and the browser readout that runs the same analysis on the frozen sample capture.",
-    sim: "The sample capture comes from the motor model in the repo backend; the browser runs the same formulas and checks on that capture."
+    real: "The OpenSCAD fixture source and STL, the CadQuery solid rebuild exported as GLB and STEP, the Python step test and the browser readout that runs the same analysis on the frozen sample capture.",
+    sim: "The 3D view shows the bench fixture assembly from the same dimensions. The sample capture comes from the motor model in the repo backend; the browser runs the same formulas and checks on that capture."
   },
   "fpga-uart-spi": {
     real: "The Verilog modules in rtl/, the testbenches and the 438 bridge checks plus 32 FIFO checks in the repo.",
@@ -2432,8 +2578,8 @@ const HONEST = {
     sim: "The browser steps one 200 ms sample at a time with the same control logic, seed and constants that give the committed 80.8 C peak."
   },
   "joint-cad-fea": {
-    real: "Five FreeCAD scripted parts, six A3 GD&T sheets and the CalculiX static and modal results in the repo. The live panel below plots the repo's static safety factors in its FEA strip.",
-    sim: "The 3D body and handle torque use the repo dimensions and stiffness. The FEA strip plots the repo static safety factors, and load scale is a linear what if. The tolerance panel recomputes the repo stack."
+    real: "The five-part parallel jaw assembly (base bracket, jaw A, jaw B, flexure, cap) as a CadQuery GLB and STEP, plus the repo's original FreeCAD study, six A3 GD&T sheets and CalculiX static and modal results. The live panel plots the repo's static safety factors in its FEA strip.",
+    sim: "The five-part 3D assembly and jaw torque use the repo dimensions and stiffness. The FEA strip plots the repo static safety factors, and load scale is a linear what if. The tolerance panel recomputes the repo stack."
   },
   "tandem-control-model": {
     real: "The Python cascade model, dq plant, Xcos diagram and 68 tests in the repo. The live panel is a browser port of that same model and plant.",
@@ -2473,7 +2619,7 @@ const HONEST = {
   },
   "smart-parking-assistant": {
     real: "The public Wokwi circuit and the repo sketch, with the two bay reference wiring layout.",
-    sim: "The Wokwi run uses two HC-SR04 sensors, bay LEDs, a gate servo and an LCD with the repo sketch. The viewer models the 5 to 100 cm proximity loop; the 95 percent accuracy and under 50 ms loop come from the original capstone."
+    sim: "The Wokwi run uses two HC-SR04 sensors, bay LEDs, a gate servo and an LCD with the repo sketch. The interactive scene draws that two bay layout: bay lines, car, HC-SR04 sensors, 30 cm threshold, LEDs, LCD line and boom gate. The 95 percent accuracy and under 50 ms loop come from the original capstone."
   }
 };
 
@@ -2504,22 +2650,14 @@ const VIEWERS = {
     noteTag: "Documented model",
     note: "The live replay sits in the Live demo panel above. This viewer stays because it slows the CAN frame flow down enough to read each message, and it runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo.",
   },
-  "joint-cad-fea": {
-    key: "haptic", tag: "3D · CAD", title: "Haptic Joint, 3D",
-    alt: "Interactive 3D model of a five-part haptic joint: mount plate, bearing housing, shaft, handle with a round knob and an encoder bracket. Drag across the model to separate or assemble the parts.",
-    fallback: "Five parts: mount plate 0.204 kg, bearing housing 0.109 kg, shaft 0.005 kg, handle 0.189 kg, encoder bracket 0.014 kg; 0.194 kg moves with the handle. Ø6 h6 shaft, 40 mm clamp span, 6.4 mm foot hole, Ø30 knob at 60 mm radius, top at 114 mm from the motor flange. Foot gap: as drawn 0.200 mm, 2× M3 screws −0.100 mm (fails), 2 dowels + 6.6 mm hole 0.266 mm (holds). First mode 73.37 Hz.",
-    fallbackShort: "Five-part joint: Ø6 shaft, 6.4 mm foot hole, Ø30 knob at 60 mm. Drag to explode.",
-    noteTag: "Code geometry + measured dims",
-    note: "Geometry is built in code from the repo's measured interface dimensions and masses; outer envelopes are simplified. The repo has no STEP or GLB file, so these are not the machined CAD faces. A GLB file can replace the geometry if one is added later.",
-  },
   "imu-robotic-arm": {
-    key: "imu", tag: "3D · IMU", title: "IMU Arm, 3D",
-    alt: "Interactive 3D arm with base, shoulder and elbow joints driven by a 200 Hz MPU-6050 signal through a complementary filter. Move the pointer over the canvas to tilt it.",
+    key: "imu", tag: "3D · CAD", title: "IMU Arm, 3D",
+    alt: "Interactive 3D CAD arm with base, shoulder and elbow joints driven by a 200 Hz MPU-6050 signal through a complementary filter. Move the pointer over the canvas to tilt it.",
     panelLabel: "INTERACTIVE MODEL",
     fallback: "The 3D arm viewer drives a 200 Hz MPU-6050 signal with accelerometer noise and a 3 °/s gyro bias through a complementary filter that drives three servos: base, shoulder and elbow. Smoothing is the filter time constant, 10 to 300 ms. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, 200 Hz IMU task, 50 Hz servo PWM.",
     fallbackShort: "200 Hz MPU-6050 model signal, complementary filter, three-servo arm.",
-    noteTag: "Documented model",
-    note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is procedural. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown. The real Wokwi circuit sits in the panel above; this viewer is only the angle model.",
+    noteTag: "Documented model + CadQuery CAD",
+    note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is a CadQuery solid assembly (GLB here, STEP in site/assets/models/step): 260 x 220 mm base plate, orange pedestal and pocketed links, dark joint housings, servo cans, gripper, cables and IMU board. Base yaw, shoulder and elbow angles follow the filter output. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown. The real Wokwi circuit sits in the panel above.",
   },
   "heat-management-system": {
     key: "heat", tag: "THERMAL", title: "Heat Management System",
@@ -2536,7 +2674,7 @@ let viewerModPromise = null;
 const viewerState = new WeakMap();
 function loadViewerModule() {
   if (!viewerModPromise) {
-    viewerModPromise = import("./viewers.js?v=2").catch((err) => {
+    viewerModPromise = import("./viewers.js?v=4").catch((err) => {
       viewerModPromise = null;
       throw err;
     });
@@ -2632,7 +2770,10 @@ async function mountViewerEl(el) {
   if (!api) { failViewer(el, "The interactive viewer is not available in this browser."); return; }
   if (!document.contains(el) || viewerState.get(el) !== st) { api.destroy(); return; }
   st.api = api;
+  el.classList.remove("is-failed");
   el.classList.add("is-live");
+  const status = el.querySelector(".vf-status");
+  if (status) status.textContent = "";
   if (st.visible && !st.paused && !(storyOpen && el.dataset.mode === "compact")) api.start();
 }
 function initViewers(root) {
@@ -2652,6 +2793,9 @@ function initViewers(root) {
       });
     }, { rootMargin: "120px 0px" });
     st.io.observe(el);
+    // Full story viewers mount as soon as the story opens so the 3D model is
+    // ready before it scrolls into view; animation still starts only on screen.
+    if (el.dataset.mode !== "compact") mountViewerEl(el);
   });
 }
 function destroyViewers(root) {
@@ -3232,7 +3376,7 @@ const CONSOLE_RULES = [
   [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching emergency stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
   [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four register bank. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. An async FIFO version adds two 16 byte queues between 12 MHz and 24 MHz clocks and passes 32 checks. Both run in a cycle accurate browser demo. Not yet on hardware. <a href='https://dwijjoshi14.github.io/demos/fpga-uart-spi/' target='_blank' rel='noopener'>open the demo ↗</a>"],
   [/rtos|freertos|semaphore|queue|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
-  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five parts scripted in FreeCAD, CalculiX FEA with a first mode at 73.37 Hz, and six A3 GD&T sheets. The 0.200 mm gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
+  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five-part parallel jaw assembly (base bracket, jaw A, jaw B, flexure, cap) rebuilt as CadQuery GLB and STEP, with CalculiX FEA at a first mode of 73.37 Hz and six A3 GD&T sheets. The 0.200 mm pivot gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
   [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e−05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
   [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
   [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency, tested in simulation first. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],

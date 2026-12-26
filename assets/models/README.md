@@ -1,33 +1,36 @@
 # assets/models
 
-Optional swap-in models for the two 3D viewers. The page fetches `index.json` at runtime. If a key is listed there, the viewer loads that file from this folder and hides its procedural geometry. If the file is missing or fails to load, the procedural model stays and the viewer keeps working.
+Real CAD assemblies for the interactive viewers. Every model is built as true solids with CadQuery 2.8 (headless OpenCASCADE kernel) from `cad/build_models.py`, then exported twice:
 
-## How to swap a model in
+- a `.glb` (glTF binary, +Y up, metres) for the browser viewers
+- a `.step` in `step/` (millimetres) for the repo
 
-1. Export a `.glb` (glTF binary), +Y up, units in metres.
-2. Copy it into this folder, for example `haptic-joint.glb`.
-3. Add its file name to `index.json`:
+No MATLAB, Simulink or SolidWorks is available in this environment, so CadQuery is the free parametric CAD route. The OpenSCAD and FreeCAD sources in the project repos remain the original design files; the CadQuery assemblies here rebuild those machines for the live 3D views with named parts, real dimensions and materials.
 
-   ```json
-   {
-     "models": {
-       "haptic-joint": "haptic-joint.glb",
-       "imu-arm": "imu-arm.glb"
-     }
-   }
-   ```
+## Files
 
-4. Commit and push. No build step.
+| Key | Viewer / demo | GLB | STEP | What it is |
+| --- | --- | --- | --- | --- |
+| `imu-arm` | `viewers.js` IMU arm story (`imu-robotic-arm`) | `imu-arm.glb` | `step/imu-arm.step` | Articulated arm: 260 x 220 x 14 mm base plate, orange pedestal and pocketed links, slew ring, dark joint housings, servo cans, brackets, gripper fingers, cable looms, IMU board |
+| `haptic-joint` | `demos/haptic-joint/` | `haptic-joint.glb` | `step/haptic-joint.step` | Five-part parallel jaw joint: base bracket, jaw A, jaw B, flexure, cap, plus pivot pin |
+| `bldc-driver-board` | `demos/bldc-driver-board/` 3D CAD button | `bldc-driver-board.glb` | `step/bldc-driver-board.step` | 110 x 90 x 1.6 mm six-layer board, top and bottom copper, XT60, capacitors, six D2PAK MOSFETs, gate driver, MCU, shunts, terminal block, headers, passives |
+| `motor-test-rig` | `demos/motor-test-rig/` Test rig 3D button | `motor-test-rig.glb` | `step/motor-test-rig.step` | Bench fixture: base plate, 42 mm motor in orange split clamp sleeve, blue bearing uprights, steel shaft and collars, 80 mm gold torque arm, bar load cell, driver board mount, purple optical tach bracket |
 
-The loader normalises the model so it fits the viewer, and centres it on the origin. Supported keys:
+`index.json` lists the keys. `viewers.js` reads it for the story viewers (`imu-arm`, `haptic-joint`). The two small demos load their GLB directly through `model-viewer.js`, a shared orbit viewer with studio lighting, contact shadow and material tuning.
 
-| Key | Story | Slug |
-| --- | --- | --- |
-| `haptic-joint` | Haptic Joint (five-part assembly) | `joint-cad-fea` |
-| `imu-arm` | IMU-Based Robotic Arm | `imu-robotic-arm` |
+## Build
 
-Keep each file small, aim for under 1.5 MB. Export plain glTF or GLB without Draco or Meshopt compression: the loader does not enable a decoder. The import map in `index.html` maps `three` and `three/addons/` to jsDelivr, so `GLTFLoader` loads from the same CDN as Three.js.
+```sh
+export LD_LIBRARY_PATH=/tmp/glroot/usr/lib/x86_64-linux-gnu:/tmp/glroot/lib/x86_64-linux-gnu
+cd site/assets/models/cad
+/tmp/cadenv/bin/python build_models.py arm      # or haptic | board | rig | all
+```
 
-## Related measurements
+`build_models.py` contains the part dimensions in millimetres, the named nodes (`arm_base__*`, `haptic__*`, `board__*`, `rig__*`), the palette and an `optimize_glb()` pass that welds vertices and merges primitives per material per node (the arm drops from about 606k to 45k triangles and 1.78 MB). A full run writes the GLBs here and the STEP files in `step/`.
 
-The numeric readouts (masses, dimensions, foot gap) are stored in `app.js` under `VIEWERS` and in `viewers.js`. Update them when the CAD or measurement files change.
+## Viewer notes
+
+- CadQuery glTF export carries the Z-up to Y-up rotation on the scene root. `viewers.js` reparents named arm nodes into pivot groups at the script's pivot offsets (yaw 162 mm, shoulder 310 mm, L1 340 mm, L2 300 mm, A0 -25 deg, B0 110 deg); `model-viewer.js` keeps the exported scene intact.
+- Haptic jaws pivot at `[0, 0, 0.054]` m in the demo; jaw A turns `-theta`, jaw B turns `+theta`.
+- Every viewer caps DPR, turns antialiasing off on mobile, pauses when off screen and on hidden tabs, and uses the GLB directly without a decoder (no Draco or Meshopt).
+- If a GLB fails to load, the IMU arm keeps its simple fallback assembly and the demos show a message while their numeric readouts keep running.

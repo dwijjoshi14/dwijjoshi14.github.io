@@ -1071,7 +1071,7 @@ async function loadReplacementModel(THREE, name) {
   }
 }
 function glSetup(THREE, api) {
-  const renderer = new THREE.WebGLRenderer({ canvas: api.canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+  const renderer = new THREE.WebGLRenderer({ canvas: api.canvas, antialias: !api.compact, alpha: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
@@ -1097,6 +1097,81 @@ function normalizeInto(THREE, obj, size) {
   const k = size / Math.max(s.x, s.y, s.z, 0.0001);
   obj.scale.setScalar(k);
   obj.position.copy(c).multiplyScalar(-k);
+}
+
+/* Studio environment + CAD material tuning shared by the 3D viewers. */
+async function setupStudio(THREE, renderer, scene, opts = {}) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = opts.exposure == null ? 1.08 : opts.exposure;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  try {
+    const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = opts.env == null ? 0.72 : opts.env;
+    pmrem.dispose();
+  } catch (err) {
+    // Directional studio lights still carry the scene if the env map cannot load.
+  }
+}
+
+function cadLook(hex) {
+  const r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  const near = (pr, pg, pb, tol) => Math.abs(r - pr) < tol && Math.abs(g - pg) < tol && Math.abs(b - pb) < tol;
+  if (near(233, 93, 18, 30) || near(184, 70, 12, 30) || near(201, 22, 45, 30) || near(255, 106, 26, 30)) return [0.34, 0.36];
+  if (near(36, 83, 196, 30) || near(23, 60, 149, 30) || near(28, 58, 120, 30)) return [0.32, 0.42];
+  if (near(185, 192, 202, 26) || near(215, 221, 231, 26) || near(185, 192, 202, 26)) return [0.85, 0.24];
+  if (near(115, 123, 134, 26)) return [0.72, 0.34];
+  if (near(16, 18, 22, 16) || near(12, 13, 16, 16)) return [0.02, 0.85];
+  if (near(52, 57, 65, 22)) return [0.48, 0.46];
+  if (near(27, 30, 35, 18)) return [0.36, 0.52];
+  if (near(236, 231, 218, 24) || near(232, 230, 223, 24)) return [0.04, 0.58];
+  if (near(31, 91, 61, 30)) return [0.08, 0.55];
+  if (near(217, 165, 32, 30)) return [0.75, 0.34];
+  if (near(217, 221, 231, 26)) return [0.85, 0.22];
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  const sat = (mx - mn) / 255, lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  if (sat > 0.35) return [0.32, 0.4];
+  if (lum > 0.62) return [0.78, 0.28];
+  if (lum < 0.13) return [0.18, 0.66];
+  return [0.5, 0.46];
+}
+
+function tuneCadMaterials(THREE, root) {
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    mats.forEach((m) => {
+      if (!m || !m.isMeshStandardMaterial || m.userData.cadTuned) return;
+      m.userData.cadTuned = true;
+      const look = cadLook("#" + m.color.getHexString());
+      m.metalness = look[0]; m.roughness = look[1]; m.envMapIntensity = 0.95;
+      m.side = THREE.FrontSide;
+      m.needsUpdate = true;
+    });
+  });
+}
+
+let shadowTexCache = null;
+function softShadowTexture(THREE) {
+  if (shadowTexCache) return shadowTexCache;
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const g = c.getContext("2d");
+  const gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+  gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(0.45, "rgba(0,0,0,0.55)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  shadowTexCache = new THREE.CanvasTexture(c);
+  return shadowTexCache;
+}
+function addSoftShadow(THREE, parent, w, d, y, opacity, map) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: map || softShadowTexture(THREE), transparent: true, opacity, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = -1; parent.add(m); return m;
+}
+function addShowroomFloor(THREE, parent, radius, compact) {
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, compact ? 36 : 64), new THREE.MeshStandardMaterial({ color: 0x121824, roughness: 0.86, metalness: 0.12 }));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = -0.0015; parent.add(disc);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(radius * 0.82, radius * 0.825, compact ? 40 : 72), new THREE.MeshBasicMaterial({ color: 0x8fb0ff, transparent: true, opacity: 0.28 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = -0.0008; parent.add(ring);
 }
 
 /* ── Haptic Joint (3D CAD viewer) ───────────────────────────────
@@ -1412,46 +1487,73 @@ async function makeImu(api) {
   const compact = api.compact;
   const { renderer, scene, camera } = glSetup(THREE, api);
   const canvas = api.canvas;
+  await setupStudio(THREE, renderer, scene, { compact, env: compact ? 0.5 : 0.72 });
   const world = new THREE.Group();
   scene.add(world);
-  const MAT = {
-    ink: glMat(THREE, 0x1b2234, 0.45, 0.5),
-    red: glMat(THREE, 0xd0152e, 0.3, 0.42),
-    blue: glMat(THREE, 0x2a56d8, 0.35, 0.42),
-    steel: glMat(THREE, 0xdde4f2, 0.55, 0.3),
-    white: glMat(THREE, 0xf6f3ec, 0.12, 0.5),
-    dark: glMat(THREE, 0x0e1320, 0.3, 0.6),
-  };
-  const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-  const cyl = (rt, rb, h, seg) => new THREE.CylinderGeometry(rt, rb, h, seg || 24);
-  const put = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); return m; };
-  const proc = new THREE.Group();
-  world.add(proc);
-  // ground disc + ring
-  const disc = put(new THREE.CircleGeometry(2.4, 48), new THREE.MeshBasicMaterial({ color: 0x8fb0ff, transparent: true, opacity: 0.07 }), 0, 0.002, 0);
-  disc.rotation.x = -Math.PI / 2; proc.add(disc);
-  const ringGeo = new THREE.RingGeometry(1.52, 1.56, 56);
-  const ringM = put(ringGeo, new THREE.MeshBasicMaterial({ color: 0x8fb0ff, transparent: true, opacity: 0.5 }), 0, 0.012, 0);
-  ringM.rotation.x = -Math.PI / 2; proc.add(ringM);
-  // arm
-  proc.add(put(cyl(1.3, 1.42, 0.24, 36), MAT.ink, 0, 0.13, 0));
-  const yaw = new THREE.Group(); yaw.position.y = 0.26; proc.add(yaw);
-  yaw.add(put(box(1.02, 0.72, 0.82), MAT.ink, 0, 0.36, 0));
-  yaw.add(put(cyl(0.3, 0.3, 0.14, 18), MAT.red, 0.26, 0.76, 0));
-  yaw.add(put(box(0.16, 0.3, 0.5), MAT.blue, -0.5, 0.36, 0));
-  const shoulder = new THREE.Group(); shoulder.position.set(0, 0.74, 0); yaw.add(shoulder);
-  const shDisc = put(cyl(0.44, 0.44, 0.78, 22), MAT.blue, 0, 0, 0); shDisc.rotation.z = Math.PI / 2; shoulder.add(shDisc);
-  shoulder.add(put(box(0.52, 2.55, 0.44), MAT.red, 0, 1.34, 0));
-  shoulder.add(put(box(0.56, 0.18, 0.48), MAT.white, 0, 0.36, 0));
-  const elbow = new THREE.Group(); elbow.position.set(0, 2.64, 0); shoulder.add(elbow);
-  const elDisc = put(cyl(0.35, 0.35, 0.62, 20), MAT.blue, 0, 0, 0); elDisc.rotation.z = Math.PI / 2; elbow.add(elDisc);
-  elbow.add(put(box(0.38, 1.95, 0.34), MAT.steel, 0, 1.03, 0));
-  const wrist = new THREE.Group(); wrist.position.set(0, 2.04, 0); elbow.add(wrist);
-  wrist.add(put(box(0.92, 0.34, 0.46), MAT.blue, 0, 0.17, 0));
-  const f1 = put(box(0.16, 0.74, 0.24), MAT.white, 0.35, 0.68, 0); f1.rotation.z = -0.16; wrist.add(f1);
-  const f2 = put(box(0.16, 0.74, 0.24), MAT.white, -0.35, 0.68, 0); f2.rotation.z = 0.16; wrist.add(f2);
-  // sensor badge on the base
-  proc.add(put(box(0.5, 0.14, 0.34), MAT.pcb || MAT.dark, 1.78, 0.3, 0.2));
+  const floor = new THREE.Group();
+  world.add(floor);
+  addShowroomFloor(THREE, floor, compact ? 0.46 : 0.54, compact);
+  const shadowTex = softShadowTexture(THREE);
+  addSoftShadow(THREE, floor, 0.46, 0.42, 0.001, 0.82, shadowTex);
+
+  /* Pivots in CadQuery coordinates, metres: X right, Y depth, Z up. The GLB
+     is built from real solids in build_models.py with these same offsets. */
+  const A = { yawZ: 0.162, shZ: 0.310, l1: 0.340, l2: 0.300, a0: -25 * DEG, b0: 110 * DEG };
+  const P_YAW = [0, 0, A.yawZ], P_SH = [0, 0, A.shZ];
+  const P_EL = [A.l1 * Math.sin(A.a0), 0, A.shZ + A.l1 * Math.cos(A.a0)];
+  const P_WR = [P_EL[0] + A.l2 * Math.sin(A.a0 + A.b0), 0, P_EL[2] + A.l2 * Math.cos(A.a0 + A.b0)];
+  const cadRoot = new THREE.Group();
+  cadRoot.rotation.x = -Math.PI / 2;
+  world.add(cadRoot);
+  const yawPivot = new THREE.Group();
+  yawPivot.position.set(P_YAW[0], P_YAW[1], P_YAW[2]); cadRoot.add(yawPivot);
+  const shoulderPivot = new THREE.Group();
+  shoulderPivot.position.set(P_SH[0] - P_YAW[0], P_SH[1] - P_YAW[1], P_SH[2] - P_YAW[2]); yawPivot.add(shoulderPivot);
+  const elbowPivot = new THREE.Group();
+  elbowPivot.position.set(P_EL[0] - P_SH[0], P_EL[1] - P_SH[1], P_EL[2] - P_SH[2]); shoulderPivot.add(elbowPivot);
+  const gripperPivot = new THREE.Group();
+  gripperPivot.position.set(P_WR[0] - P_EL[0], P_WR[1] - P_EL[1], P_WR[2] - P_EL[2]); elbowPivot.add(gripperPivot);
+  const pivots = { base: [0, 0, 0], turret: P_YAW, upper: P_SH, forearm: P_EL, gripper: P_WR };
+  const groups = { base: cadRoot, turret: yawPivot, upper: shoulderPivot, forearm: elbowPivot, gripper: gripperPivot };
+  const tip = new THREE.Object3D(); tip.position.set(0, 0, 0.16); gripperPivot.add(tip);
+  const armShadow = addSoftShadow(THREE, floor, 0.3, 0.3, 0.0018, 0.28, shadowTex);
+  const tmpV = new THREE.Vector3();
+  let attached = 0;
+  let modelScene = null;
+  try { modelScene = await loadReplacementModel(THREE, "imu-arm"); } catch (err) { modelScene = null; }
+  if (modelScene && !api.destroyed) {
+    tuneCadMaterials(THREE, modelScene);
+    const parts = [];
+    modelScene.traverse((o) => {
+      if (!o.name || !/^arm_(base|turret|upper|forearm|gripper)__/.test(o.name)) return;
+      let p = o.parent, skip = false;
+      while (p) { if (p.name && /^arm_(base|turret|upper|forearm|gripper)__/.test(p.name)) { skip = true; break; } p = p.parent; }
+      if (!skip) parts.push(o);
+    });
+    parts.forEach((o) => {
+      if (o.parent) o.parent.remove(o);
+      const key = o.name.split("__")[0].replace("arm_", "");
+      const g = groups[key] || cadRoot;
+      const pv = pivots[key] || [0, 0, 0];
+      o.position.set(-pv[0], -pv[1], -pv[2]);
+      o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1);
+      g.add(o);
+      attached++;
+    });
+  }
+  if (!attached) {
+    // Small fallback assembly if the GLB is missing: the viewer still moves.
+    const om = glMat(THREE, 0xe95d12, 0.34, 0.38), gm = glMat(THREE, 0x343941, 0.5, 0.45), sm = glMat(THREE, 0xb9c0ca, 0.85, 0.26);
+    const fb = (g, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); g.add(m); return m; };
+    fb(cadRoot, new THREE.BoxGeometry(0.26, 0.22, 0.014), gm, 0, 0, 0.007);
+    fb(cadRoot, new THREE.CylinderGeometry(0.072, 0.072, 0.14, 24), om, 0, 0, 0.09);
+    fb(yawPivot, new THREE.BoxGeometry(0.12, 0.106, 0.12), gm, 0, 0, 0.07);
+    fb(shoulderPivot, new THREE.BoxGeometry(0.058, 0.044, 0.30), om, 0, 0, 0.17);
+    fb(elbowPivot, new THREE.BoxGeometry(0.046, 0.038, 0.26), om, 0, 0, 0.15);
+    fb(gripperPivot, new THREE.BoxGeometry(0.082, 0.060, 0.07), gm, 0, 0, 0.055);
+    fb(gripperPivot, new THREE.BoxGeometry(0.016, 0.036, 0.08), sm, -0.03, 0, 0.136);
+    fb(gripperPivot, new THREE.BoxGeometry(0.016, 0.036, 0.08), sm, 0.03, 0, 0.136);
+  }
 
   /* simulation state */
   const st = { tau: 80, drift: true, device: false };
@@ -1462,13 +1564,20 @@ async function makeImu(api) {
   let devRoll = 0, devPitch = 0, deviceOn = false;
   const servo = { base: 90, sh: 96, el: 72 };
   let sensorAcc = 0, lastReadout = -9;
-  const camTarget = new THREE.Vector3(0, 2.15, 0);
-  const camDir = new THREE.Vector3(0.56, 0.3, 0.77).normalize();
+  const camTarget = new THREE.Vector3(0.05, 0.35, 0);
+  const camDir = new THREE.Vector3(0.55, 0.26, 0.78).normalize();
 
   function applyPose() {
-    yaw.rotation.y = (servo.base - 90) * DEG;
-    shoulder.rotation.z = (servo.sh - 96) * DEG;
-    elbow.rotation.z = -(servo.el - 72) * DEG;
+    yawPivot.rotation.z = (servo.base - 90) * DEG;
+    shoulderPivot.rotation.y = (servo.sh - 96) * DEG;
+    elbowPivot.rotation.y = -(servo.el - 72) * DEG;
+    world.updateMatrixWorld(true);
+    tip.getWorldPosition(tmpV);
+    const hgt = Math.max(0, tmpV.y);
+    const sc = clamp(0.7 + hgt * 0.9, 0.6, 1.8);
+    armShadow.position.set(tmpV.x, 0.0018, tmpV.z);
+    armShadow.scale.set(sc, sc, sc);
+    armShadow.material.opacity = clamp(0.3 - hgt * 0.16, 0.08, 0.3);
   }
   function pulse(ev) {
     if (ev.pointerType === "mouse") return;
@@ -1579,14 +1688,6 @@ async function makeImu(api) {
     note(api.controls, "Move the pointer over the canvas to tilt your hand. On a phone, press Use device tilt. The stream is simulated; no hardware captures are in the repo.");
   }
   applyPose();
-  loadReplacementModel(THREE, "imu-arm").then((model) => {
-    if (!model || api.destroyed) return;
-    normalizeInto(THREE, model, 5.4);
-    model.position.y += 2.6;
-    proc.visible = false;
-    world.add(model);
-    renderer.render(scene, camera);
-  });
 
   return {
     kind: "gl",
@@ -1595,7 +1696,7 @@ async function makeImu(api) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      const d = fitCamera(4.7, camera.aspect, 34);
+      const d = fitCamera(0.52, camera.aspect, 32);
       camera.position.copy(camTarget).addScaledVector(camDir, d);
       camera.lookAt(camTarget);
       renderer.render(scene, camera);

@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <title>Motor Test Rig: step test readout</title>
 <meta name="description" content="Step test readout for the Motor Test Rig step analysis. Press Run step test to sweep the sample capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
 <style>
@@ -84,6 +85,13 @@
     display: block; width: 100%; height: auto; aspect-ratio: 8 / 5; min-height: 260px;
     background: #060a1a; border: 1px solid rgba(134, 170, 255, 0.18);
   }
+  .stage canvas#rig3d { display: none; cursor: grab; touch-action: pan-y; }
+  .stage.view-rig canvas#rig3d { display: block; }
+  .stage.view-rig canvas#plot, .stage.view-rig .legend { display: none; }
+  .rig-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 9px; }
+  .tool-btn { font: inherit; font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.18); padding: 5px 9px; cursor: pointer; }
+  .tool-btn[aria-pressed="true"] { color: #050817; background: var(--gold); border-color: var(--gold); }
+  .rig-cap { margin: 8px 0 0; color: var(--dim); font-size: 10px; line-height: 1.5; }
   .legend { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 9px; font-size: 9.5px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); }
   .legend i { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 5px; }
   .controls { min-width: 0; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
@@ -162,14 +170,20 @@
     <p class="eyebrow"><span>STEP TEST</span> 42 MM BLDC · 80 MM TORQUE ARM · LOAD CELL</p>
     <h1>Bench <span>readout</span></h1>
     <p class="lede">Press Run step test to sweep the sample capture and watch the analysis fill the plot, the constants and the verdict. The page runs the same analysis the Python script uses on a 240 sample capture from the motor model in the repo.</p>
-    <p class="honest"><b>Bench readout.</b> The browser runs the same step analysis, checks and report format as motor_test/analysis.py on the frozen 240 sample capture. The CAD fixture is in OpenSCAD with exported STL files.</p>
+    <p class="honest"><b>Bench readout and rig.</b> The browser runs the same step analysis, checks and report format as motor_test/analysis.py on the frozen 240 sample capture. The repo CAD fixture is in OpenSCAD with exported STL files; the 3D view here is a CadQuery solid rebuild of that fixture with its 42 mm motor, blue bearing uprights, orange clamp sleeve, 80 mm gold torque arm, bar load cell, green driver board mount and purple tach bracket.</p>
   </header>
 
   <section class="window" aria-label="Motor step test readout">
     <div class="win-head mono"><span>STEP TEST · DUTY 0 TO 100%</span><span id="status">READY</span></div>
     <div class="layout">
-      <div class="stage">
+      <div class="stage" id="rigStage">
         <canvas id="plot" role="img" aria-label="Step test plots of current, temperature and torque over 24 seconds of motor model samples"></canvas>
+        <canvas id="rig3d" role="img" aria-label="3D CAD model of the 42 mm BLDC motor test rig: base plate, blue bearing uprights, orange clamp sleeve, gold 80 mm torque arm, bar load cell, driver board mount and purple tach bracket"></canvas>
+        <div class="rig-tools" role="group" aria-label="Bench view">
+          <button type="button" class="tool-btn" id="btnPlot" aria-pressed="true">Step plot</button>
+          <button type="button" class="tool-btn" id="btnRig" aria-pressed="false">Test rig 3D</button>
+        </div>
+        <p class="rig-cap" id="rigCap" hidden></p>
         <div class="legend">
           <span><i style="background:#ff5c6c"></i>Current</span>
           <span><i style="background:#8fb2ff"></i>Temperature</span>
@@ -591,6 +605,38 @@
   $("resetBtn").addEventListener("click", reset);
   window.addEventListener("resize", resize);
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(canvas);
+
+  var rigStage = $("rigStage"), btnPlot = $("btnPlot"), btnRig = $("btnRig"), rigCap = $("rigCap");
+  var rigViewer = null, rigPromise = null, rigOn = false;
+  function ensureRig() {
+    if (rigViewer) return Promise.resolve(rigViewer);
+    if (!rigPromise) {
+      rigPromise = import("../../assets/models/model-viewer.js?v=1").then(function (mod) {
+        return mod.mountModelViewer({ canvas: $("rig3d"), src: "../../assets/models/motor-test-rig.glb", radius: 0.168, center: [0, 0.045, 0], yaw: 0.62, pitch: 0.58, spin: 0.16, arc: 0.4 });
+      }).then(function (v) { rigViewer = v; return v; }).catch(function (err) { rigPromise = null; throw err; });
+    }
+    return rigPromise;
+  }
+  function setRig(on) {
+    rigOn = on;
+    rigStage.classList.toggle("view-rig", on);
+    btnRig.setAttribute("aria-pressed", String(on));
+    btnPlot.setAttribute("aria-pressed", String(!on));
+    rigCap.hidden = !on;
+    if (on) {
+      rigCap.textContent = "Bench fixture in 3D: 42 mm BLDC motor in the orange split clamp sleeve between two blue bearing uprights, gold torque arm 80 mm from the shaft axis onto the grey bar load cell, green driver mount, purple optical tach bracket. Drag to orbit.";
+      ensureRig().then(function (v) { v.resize(); }).catch(function () {
+        rigStage.classList.remove("view-rig"); rigOn = false; btnRig.setAttribute("aria-pressed", "false"); btnPlot.setAttribute("aria-pressed", "true");
+        rigCap.hidden = false; rigCap.textContent = "The 3D rig view could not load in this browser. The step test readout above still runs.";
+      });
+    } else {
+      rigCap.hidden = true;
+      resize();
+      draw();
+    }
+  }
+  btnPlot.addEventListener("click", function () { setRig(false); });
+  btnRig.addEventListener("click", function () { setRig(!rigOn); });
   reset();
 })();
 </script>

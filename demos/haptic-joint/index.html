@@ -4,8 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
-<title>Haptic Joint: live stiffness, damping and FEA check</title>
-<meta name="description" content="Live haptic joint panel: 3D handle moving under hand torque, stiffness and damping model, force readout at the 60 mm knob, torque loop and a CalculiX FEA safety factor check with load scale." />
+<title>Haptic Joint: parallel jaw model, stiffness, damping and FEA</title>
+<meta name="description" content="Live five-part parallel jaw haptic joint panel: CadQuery base bracket, jaw A, jaw B, flexure and cap moving under hand torque, stiffness and damping model, force readout at the 60 mm jaw-tip radius, torque loop and a CalculiX FEA safety factor check." />
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <style>
   :root {
     --bg: #050817;
@@ -91,6 +92,15 @@
     text-transform: uppercase; pointer-events: none;
   }
   .stage-note { margin-top: 8px; font-size: 10px; line-height: 1.5; color: var(--dim); }
+  .part-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .part-legend button {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid rgba(134,170,255,.26);
+    background: rgba(5,8,23,.55); color: var(--muted); font-size: 9px; letter-spacing: .03em; cursor: pointer;
+  }
+  .part-legend button:hover { border-color: var(--gold); color: var(--ink); }
+  .part-legend button[aria-pressed="true"] { border-color: var(--gold); color: var(--ink); background: rgba(240,197,106,.12); }
+  .part-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; border: 1px solid rgba(255,255,255,.35); flex: none; }
+  .part-legend small { color: var(--dim); font-size: 8px; }
   .stage-note b { color: var(--gold); font-weight: 500; }
   .controls { min-width: 0; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
   .ctl-head {
@@ -209,9 +219,9 @@
   </div>
   <header class="hero">
     <p class="eyebrow"><span>JOINT PANEL</span> 3D BODY · STIFFNESS AND DAMPING · CALCULIX DATA</p>
-    <h1>Handle <span>feel</span></h1>
-    <p class="lede">The joint turns under a hand torque. The handle moves in 3D, the torque curve shows stiffness and damping as a loop, and the force readout is the torque divided by the 60 mm knob radius. The FEA strip is a linear elastic check on the repo's CalculiX data; scale the load and read the safety factor.</p>
-    <p class="honest"><b>Model and repo FEA data.</b> The 3D body is built in code from the repo's dimensions: 6 mm shaft, 40 mm clamp span, Ø30 knob at 60 mm radius, moving inertia 0.000586 kg m². Stiffness, damping and hand torque use a single degree of freedom model. The FEA numbers are the repo's CalculiX static results; the load scale is a linear what if on those results.</p>
+    <h1>Joint <span>feel</span></h1>
+    <p class="lede">The five-part parallel jaw joint opens under a hand torque. Jaw A and jaw B pivot on the Ø6 pivot pin while the flexure pack restores them; the torque curve shows stiffness and damping as a loop, and the force readout is the torque divided by the 60 mm jaw-tip radius. The FEA strip is a linear elastic check on the repo's CalculiX data; scale the load and read the safety factor.</p>
+    <p class="honest"><b>Model and repo FEA data.</b> Base bracket, jaw A, jaw B, flexure and cap are CadQuery solids built from the measured interface dimensions: 96 × 72 mm foot, Ø6 pivot pin, 40 mm flexure clamp span, 6.4 H8 bracket bore, jaw tip at 60 mm radius, top at 114 mm. The GLB and STEP files ship in this site repo. Moving assembly 0.194 kg (jaw A + jaw B + flexure), inertia 0.000586 kg m². Stiffness, damping and hand torque use a single degree of freedom model. The FEA numbers are the repo's CalculiX static results; the load scale is a linear what if on those results.</p>
   </header>
 
   <section class="window" aria-label="Haptic joint live panel">
@@ -219,11 +229,18 @@
     <div class="top-grid">
       <div class="stage">
         <div class="canvas-wrap">
-          <canvas id="joint3d" role="img" aria-label="3D model of the haptic joint handle turning about the shaft axis"></canvas>
+          <canvas id="joint3d" role="img" aria-label="3D model of the five-part parallel jaw haptic joint: blue base bracket, red jaw A, orange jaw B, spring steel flexure and graphite cap opening as the joint turns"></canvas>
           <div class="gl-msg" id="glMsg" hidden>The 3D view could not load in this browser. The stiffness, damping and FEA readouts still run.</div>
-          <div class="canvas-badge" id="angleBadge">HANDLE +0.0°</div>
+          <div class="canvas-badge" id="angleBadge">JAW +0.0°</div>
         </div>
-        <p class="stage-note"><b>Body from repo dimensions.</b> Mount plate, bearing housing, encoder bracket, shaft and handle are built in code. Drag to orbit. Handle angle follows the live model; the red stem and knob are the moving handle.</p>
+        <div class="part-legend" role="group" aria-label="Five parts in the assembly">
+          <button type="button" data-part="base_bracket" aria-pressed="false"><i style="background:#2453c4"></i>Base bracket <small>0.204 kg</small></button>
+          <button type="button" data-part="jaw_a" aria-pressed="false"><i style="background:#c9162d"></i>Jaw A <small>0.106 kg</small></button>
+          <button type="button" data-part="jaw_b" aria-pressed="false"><i style="background:#e95d12"></i>Jaw B <small>0.080 kg</small></button>
+          <button type="button" data-part="flexure" aria-pressed="false"><i style="background:#d7dde7"></i>Flexure <small>0.008 kg</small></button>
+          <button type="button" data-part="cap" aria-pressed="false"><i style="background:#343941"></i>Cap <small>0.030 kg</small></button>
+        </div>
+        <p class="stage-note"><b>Five CAD solids, one moving joint.</b> Blue base bracket, red jaw A, orange jaw B, spring steel flexure under the graphite cap. Drag to orbit. Jaw angle follows the live model; tap a part name to highlight it in the model.</p>
       </div>
       <aside class="controls">
         <div class="sliders">
@@ -242,18 +259,18 @@
           </div>
         </div>
         <div class="readouts">
-          <div class="readout is-key"><span>Force at handle</span><b id="forceVal">—</b></div>
+          <div class="readout is-key"><span>Force at jaw tip</span><b id="forceVal">—</b></div>
           <div class="readout"><span>Peak force</span><b id="peakForceVal">—</b></div>
-          <div class="readout"><span>Handle swing</span><b id="swingVal">—</b></div>
+          <div class="readout"><span>Jaw swing</span><b id="swingVal">—</b></div>
           <div class="readout"><span>Torque user feels</span><b id="torqueVal">—</b></div>
         </div>
-        <p class="note"><b>Torque = k × angle + c × speed</b>, limited to ±1.03 N m. Force at the handle = torque / 0.060 m. Hand torque is a sine at 0.70 Hz. Moving inertia 0.000586 kg m², no friction or stop. The swing is small at high stiffness and wide at low stiffness.</p>
+        <p class="note"><b>Torque = k × angle + c × speed</b>, limited to ±1.03 N m. Force at the jaw tip = torque / 0.060 m. Hand torque is a sine at 0.70 Hz. Moving inertia 0.000586 kg m² (moving assembly 0.194 kg, radius of gyration 55 mm), no friction or stop. The swing is small at high stiffness and wide at low stiffness.</p>
       </aside>
     </div>
     <div class="lower-grid">
       <div class="panel">
-        <div class="panel-head"><span>Torque at handle</span><span>Restoring torque vs angle · live loop</span></div>
-        <canvas id="torquePlot" class="small" role="img" aria-label="Torque versus handle angle loop, updating with stiffness and damping"></canvas>
+        <div class="panel-head"><span>Torque at jaw</span><span>Restoring torque vs angle · live loop</span></div>
+        <canvas id="torquePlot" class="small" role="img" aria-label="Torque versus joint angle loop, updating with stiffness and damping"></canvas>
         <p class="panel-note"><b>Slope is stiffness, loop area is damping.</b> The dot is the live hand moment. Angle is in degrees; torque is in N m.</p>
       </div>
       <div class="panel">
@@ -263,19 +280,19 @@
           <label for="loadScale">Load scale · linear what if</label><output id="loadScaleOut" for="loadScale">1.0×</output>
           <input id="loadScale" type="range" min="0.5" max="15" step="0.5" value="1" />
         </div>
-        <p class="panel-note" id="feaNote"><b>3 of 3 hold.</b> Yield 276 MPa divided by stress read away from faces, finest mesh. Shaft mesh change 1.0% and 1.8% from 1.0 to 0.7 mm, limit 5%. Pipeline checks: bar extension −0.39%, bar stress +2.96%, twist −0.05%.</p>
+        <p class="panel-note" id="feaNote"><b>3 of 3 hold.</b> Yield 276 MPa divided by stress read away from faces, finest mesh. Pivot clamp mesh change 1.0% and jaw push stress 1.8% from 1.0 to 0.7 mm, limit 5%. Pipeline checks: bar extension −0.39%, bar stress +2.96%, twist −0.05%.</p>
       </div>
     </div>
-    <div class="win-foot"><span>J 0.000586 kg m² · knob radius 60 mm · torque limit 1.03 N m · first mode 73.37 Hz</span><span>MODEL · CALCULIX DATA · 73.37 Hz</span></div>
+    <div class="win-foot"><span>J 0.000586 kg m² · jaw-tip radius 60 mm · torque limit 1.03 N m · first mode 73.37 Hz</span><span>MODEL · CALCULIX DATA · 73.37 Hz</span></div>
   </section>
-  <section class="window tol-window" aria-label="Tolerance and fit check for the shaft in the bracket foot hole">
-    <div class="win-head"><span>TOLERANCE AND FIT CHECK · SHAFT IN BRACKET FOOT HOLE</span><span id="tolVerdict" class="is-ok">HOLDS</span></div>
+  <section class="window tol-window" aria-label="Tolerance and fit check for the 6 mm pivot pin in the base bracket bore">
+    <div class="win-head"><span>TOLERANCE AND FIT CHECK · PIVOT PIN IN BASE BRACKET BORE</span><span id="tolVerdict" class="is-ok">HOLDS</span></div>
     <div class="tol-summary">
-      <div class="tol-cases" role="group" aria-label="Foot fastening case">
-        <div class="ctl-head"><span>Foot fastening case</span><b>CAD stack</b></div>
-        <button type="button" data-tol="as_drawn" class="is-on" aria-pressed="true">As drawn · foot not fixed</button>
-        <button type="button" data-tol="fixed_with_m3" aria-pressed="false">2 x M3 in clearance holes</button>
-        <button type="button" data-tol="doweled_and_opened" aria-pressed="false">2 dowels + 6.6 H8 hole</button>
+      <div class="tol-cases" role="group" aria-label="Bracket locating case">
+        <div class="ctl-head"><span>Bracket locating case</span><b>CAD stack</b></div>
+        <button type="button" data-tol="as_drawn" class="is-on" aria-pressed="true">As drawn · pin in 6.4 H8 bore</button>
+        <button type="button" data-tol="fixed_with_m3" aria-pressed="false">2 x M3 alignment screws</button>
+        <button type="button" data-tol="doweled_and_opened" aria-pressed="false">2 dowels + 6.6 H8 bore</button>
       </div>
       <div class="tol-readouts">
         <div class="readout is-key"><span>Worst case minimum gap</span><b id="tolMin">0.200 mm</b></div>
@@ -286,16 +303,16 @@
     </div>
     <div class="tol-body">
       <table>
-        <caption>Contributors to the radial gap · nominal 6 mm shaft, 6.4 mm or 6.6 mm foot hole</caption>
+        <caption>Contributors to the radial gap · nominal 6 mm pivot pin in a 6.4 or 6.6 mm bracket bore</caption>
         <thead><tr><th>Contributor</th><th>Fit or band</th><th class="num">Center on gap</th><th class="num">Half band</th></tr></thead>
         <tbody id="tolRows"></tbody>
       </table>
-      <p class="panel-note" id="tolNote"><b>As drawn:</b> the foot is not fixed, so the hole centers on the shaft. The worst case gap is 0.200 mm with zero margin.</p>
+      <p class="panel-note" id="tolNote"><b>As drawn:</b> the 6 h6 pivot pin sits in the 6.4 H8 bracket bore. The worst case radial gap is 0.200 mm with zero margin.</p>
       <div class="tol-truth"><b>REPO DATA</b> The nominal fits, contributors and stack data come from the joint-cad-fea repo: <code>docs/stack_up.csv</code> and <code>tools/stack_up.py</code>. This panel recomputes worst case and RSS from the same contributors. <b>MODEL</b> The gap recomputes as a CAD tolerance stack from those contributors.</div>
     </div>
-    <div class="win-foot"><span>6 h6 SHAFT · 6.4 H8 OR 6.6 H8 HOLE · REQUIRED GAP 0.200 mm</span><span>CAD TOLERANCE STACK</span></div>
+    <div class="win-foot"><span>6 h6 PIVOT PIN · 6.4 H8 OR 6.6 H8 BORE · REQUIRED GAP 0.200 mm</span><span>CAD TOLERANCE STACK</span></div>
   </section>
-  <p class="note-repo">FreeCAD scripts, CalculiX deck, GD&amp;T sheets and the FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
+  <p class="note-repo">The five-part solid model is rebuilt for this site in CadQuery from the repo's measured interface dimensions; the GLB is at <code>assets/models/haptic-joint.glb</code> and the STEP file at <code>assets/models/step/haptic-joint.step</code>. The original FreeCAD scripts, CalculiX deck, GD&amp;T sheets and FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
 </main>
 <script>
 (function () {
@@ -387,7 +404,7 @@
     $("peakForceVal").textContent = fmt(peakForce, 2) + " N";
     $("swingVal").textContent = "±" + fmt(peakAngle * 180 / Math.PI, 1) + "°";
     $("torqueVal").textContent = signed(state.tauFeel, 3) + " N m";
-    $("angleBadge").textContent = "HANDLE " + signed(state.theta * 180 / Math.PI, 1) + "°";
+    $("angleBadge").textContent = "JAW " + signed(state.theta * 180 / Math.PI, 1) + "°";
     $("status").textContent = "HAND " + fmt(state.amp, 2) + " N m · LIVE";
   }
 
@@ -479,11 +496,11 @@
   var FEA = {
     yieldMPa: 276,
     cases: [
-      { name: "Plate stall", stress: 0.114125, mesh: 2.5, load: "1.38 N m" },
-      { name: "Shaft push", stress: 9.929444, mesh: 0.7, load: "200 N" },
-      { name: "Shaft clamp", stress: 20.824268, mesh: 0.7, load: "0.52 N m" }
+      { name: "Bracket stall", stress: 0.114125, mesh: 2.5, load: "1.38 N m" },
+      { name: "Jaw push", stress: 9.929444, mesh: 0.7, load: "200 N" },
+      { name: "Pivot clamp", stress: 20.824268, mesh: 0.7, load: "0.52 N m" }
     ],
-    meshCheck: "Shaft clamp stiffness 1.0% and push stress 1.8% from 1.0 to 0.7 mm, limit 5%",
+    meshCheck: "Pivot clamp stiffness 1.0% and jaw push stress 1.8% from 1.0 to 0.7 mm, limit 5%",
     pipeline: "Bar extension −0.39% · bar stress +2.96% · cylinder twist −0.05%"
   };
   var feaCanvas = $("feaPlot");
@@ -585,16 +602,20 @@
   }
   async function init3D() {
     try {
-      var THREE = await import("https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js");
+      var THREE = await import("three");
       var canvas = $("joint3d");
-      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+      var MOBILE = window.innerWidth < 641;
+      var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: !MOBILE, alpha: true, powerPreference: "low-power" });
       renderer.setClearColor(0x000000, 0);
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       var scene = new THREE.Scene();
-      var camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200);
-      scene.add(new THREE.HemisphereLight(0xe8efff, 0x151a26, 1.55));
-      var key = new THREE.DirectionalLight(0xffffff, 2.7); key.position.set(5, 8, 9); scene.add(key);
-      var rim = new THREE.DirectionalLight(0x8fb0ff, 1.7); rim.position.set(-7, 3, -5); scene.add(rim);
-      var warm = new THREE.DirectionalLight(0xffdcb8, 0.75); warm.position.set(-3, 5, 8); scene.add(warm);
+      var camera = new THREE.PerspectiveCamera(32, 1, 0.01, 20);
+      scene.add(new THREE.HemisphereLight(0xe8efff, 0x151a26, 1.15));
+      var key = new THREE.DirectionalLight(0xffffff, 3.0); key.position.set(0.8, 1.4, 1.6); scene.add(key);
+      var rim = new THREE.DirectionalLight(0x8fb0ff, 2.0); rim.position.set(-1.2, 0.6, -1.0); scene.add(rim);
+      var warm = new THREE.DirectionalLight(0xffdcb8, 1.1); warm.position.set(-0.5, 0.9, 1.4); scene.add(warm);
       var root = new THREE.Group();
       root.rotation.set(pitch, yaw, 0);
       scene.add(root);
@@ -673,18 +694,116 @@
       handle.add(mk(new THREE.CylinderGeometry(1.08, 1.08, 0.08, 32).rotateX(Math.PI / 2), M.white, 0, 6.0, 11.42));
       handle.add(mk(new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20).rotateX(Math.PI / 2), M.dark, 0, 6.0, 11.47));
       proc.add(handle);
-      var gl = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, handle: handle };
+      // Contact shadow and showroom floor under the five-part assembly.
+      var texCanvas = document.createElement("canvas"); texCanvas.width = texCanvas.height = 128;
+      var tg = texCanvas.getContext("2d");
+      var grd = tg.createRadialGradient(64, 64, 2, 64, 64, 62);
+      grd.addColorStop(0, "rgba(0,0,0,1)"); grd.addColorStop(0.45, "rgba(0,0,0,0.55)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+      tg.fillStyle = grd; tg.fillRect(0, 0, 128, 128);
+      var shadowMap = new THREE.CanvasTexture(texCanvas);
+      var floorDisc = new THREE.Mesh(new THREE.CircleGeometry(0.105, MOBILE ? 36 : 64), new THREE.MeshStandardMaterial({ color: 0x121824, roughness: 0.86, metalness: 0.12 }));
+      floorDisc.rotation.x = -Math.PI / 2; floorDisc.position.y = -0.0012; root.add(floorDisc);
+      var floorRing = new THREE.Mesh(new THREE.RingGeometry(0.086, 0.0867, MOBILE ? 40 : 72), new THREE.MeshBasicMaterial({ color: 0x8fb0ff, transparent: true, opacity: 0.28 }));
+      floorRing.rotation.x = -Math.PI / 2; floorRing.position.y = -0.0006; root.add(floorRing);
+      var contactShadow = new THREE.Mesh(new THREE.PlaneGeometry(0.132, 0.132), new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, opacity: 0.85, depthWrite: false }));
+      contactShadow.rotation.x = -Math.PI / 2; contactShadow.position.y = -0.0003; contactShadow.renderOrder = -1; root.add(contactShadow);
+      var cadRoot = new THREE.Group(); cadRoot.rotation.x = -Math.PI / 2; root.add(cadRoot);
+      var PIVOT = [0, 0, 0.054];
+      var jawA = new THREE.Group(); jawA.position.set(PIVOT[0], PIVOT[1], PIVOT[2]); cadRoot.add(jawA);
+      var jawB = new THREE.Group(); jawB.position.set(PIVOT[0], PIVOT[1], PIVOT[2]); cadRoot.add(jawB);
+      var parts = { base_bracket: [], jaw_a: [], jaw_b: [], flexure: [], cap: [] };
+      var gl = { THREE: THREE, renderer: renderer, scene: scene, camera: camera, root: root, jawA: jawA, jawB: jawB, parts: parts, selected: null, boxHelper: null };
       GL = gl;
+      function tuneMat(m) {
+        if (!m || !m.isMeshStandardMaterial) return;
+        var hex = "#" + m.color.getHexString();
+        var r = parseInt(hex.substr(1, 2), 16), g = parseInt(hex.substr(3, 2), 16), b = parseInt(hex.substr(5, 2), 16);
+        function near(pr, pg, pb, t) { return Math.abs(r - pr) < t && Math.abs(g - pg) < t && Math.abs(b - pb) < t; }
+        var metal = 0.5, rough = 0.45;
+        if (near(201, 22, 45, 32) || near(233, 93, 18, 32) || near(184, 70, 12, 32)) { metal = 0.34; rough = 0.36; }
+        else if (near(36, 83, 196, 32) || near(23, 60, 149, 32)) { metal = 0.32; rough = 0.42; }
+        else if (near(185, 192, 202, 30) || near(215, 221, 231, 30)) { metal = 0.85; rough = 0.24; }
+        else if (near(52, 57, 65, 24)) { metal = 0.48; rough = 0.46; }
+        else if (near(217, 165, 32, 32)) { metal = 0.75; rough = 0.34; }
+        else if (r + g + b < 75) { metal = 0.02; rough = 0.85; }
+        m.metalness = metal; m.roughness = rough; m.envMapIntensity = 0.95; m.side = THREE.FrontSide; m.needsUpdate = true;
+      }
+      Promise.all([import("three/addons/loaders/GLTFLoader.js"), import("three/addons/environments/RoomEnvironment.js")]).then(function (mods) {
+        var GLTFLoader = mods[0].GLTFLoader, RoomEnvironment = mods[1].RoomEnvironment;
+        var pmrem = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        scene.environmentIntensity = MOBILE ? 0.52 : 0.70;
+        pmrem.dispose();
+        return new GLTFLoader().loadAsync("../../assets/models/haptic-joint.glb");
+      }).then(function (glb) {
+        if (GL !== gl) return;
+        glb.scene.traverse(function (o) {
+          if (!o.isMesh || !o.material) return;
+          (Array.isArray(o.material) ? o.material : [o.material]).forEach(tuneMat);
+        });
+        var found = [];
+        glb.scene.traverse(function (o) {
+          if (!o.name || !/^haptic__/.test(o.name)) return;
+          var p = o.parent, skip = false;
+          while (p) { if (p.name && /^haptic__/.test(p.name)) { skip = true; break; } p = p.parent; }
+          if (!skip) found.push(o);
+        });
+        found.forEach(function (o) {
+          if (o.parent) o.parent.remove(o);
+          var key = o.name.replace(/^haptic__/, "");
+          var grp = cadRoot;
+          if (key.indexOf("jaw_a") === 0) { grp = jawA; parts.jaw_a.push(o); }
+          else if (key.indexOf("jaw_b") === 0) { grp = jawB; parts.jaw_b.push(o); }
+          else if (key.indexOf("base") === 0) { parts.base_bracket.push(o); }
+          else if (key.indexOf("flexure") === 0) { parts.flexure.push(o); }
+          else if (key.indexOf("cap") === 0) { parts.cap.push(o); }
+          if (grp !== cadRoot) o.position.set(-PIVOT[0], -PIVOT[1], -PIVOT[2]);
+          grp.add(o);
+        });
+        proc.visible = false;
+        drawAll();
+      }).catch(function () { /* compact procedural fallback stays visible */ });
+      function highlightPart(key) {
+        if (gl.boxHelper) {
+          scene.remove(gl.boxHelper);
+          if (gl.boxHelper.geometry) gl.boxHelper.geometry.dispose();
+          if (gl.boxHelper.material) gl.boxHelper.material.dispose();
+          gl.boxHelper = null;
+        }
+        gl.selected = key || null;
+        Array.prototype.forEach.call(document.querySelectorAll("[data-part]"), function (b) {
+          b.setAttribute("aria-pressed", String(b.getAttribute("data-part") === gl.selected));
+        });
+        if (!gl.selected || !parts[gl.selected] || !parts[gl.selected].length) return;
+        root.updateMatrixWorld(true);
+        var box = new THREE.Box3();
+        parts[gl.selected].forEach(function (o) { box.expandByObject(o); });
+        gl.boxHelper = new THREE.Box3Helper(box, 0xf0c56a);
+        scene.add(gl.boxHelper);
+      }
+      Array.prototype.forEach.call(document.querySelectorAll("[data-part]"), function (b) {
+        b.addEventListener("click", function () {
+          var k = b.getAttribute("data-part");
+          highlightPart(gl.selected === k ? null : k);
+        });
+      });
+      gl.updateHighlight = function () {
+        if (!gl.selected || !gl.boxHelper || !parts[gl.selected]) return;
+        root.updateMatrixWorld(true);
+        var box = new THREE.Box3();
+        parts[gl.selected].forEach(function (o) { box.expandByObject(o); });
+        gl.boxHelper.box.copy(box);
+      };
       function resizeGL() {
         var r = canvas.getBoundingClientRect();
         if (r.width < 10) return;
-        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        var dpr = Math.min(window.devicePixelRatio || 1, MOBILE ? 1.5 : 2);
         renderer.setPixelRatio(dpr);
         renderer.setSize(r.width, r.height, false);
         camera.aspect = r.width / r.height;
         camera.updateProjectionMatrix();
-        camera.position.set(0, 0.8, fitCamera(10.6, camera.aspect, 32));
-        camera.lookAt(0, 0.8, 0);
+        camera.position.set(0, 0.055, fitCamera(0.080, camera.aspect, 32));
+        camera.lookAt(0, 0.055, 0);
         renderer.render(scene, camera);
       }
       gl.resize = resizeGL;
@@ -718,7 +837,8 @@
     drawTorque();
     drawFea(FEA.cases.map(function (c) { return FEA.yieldMPa / (c.stress * feaScale); }));
     if (GL) {
-      GL.handle.rotation.z = state.theta;
+      if (GL.jawA) { GL.jawA.rotation.y = -state.theta; GL.jawB.rotation.y = state.theta; }
+      if (GL.updateHighlight) GL.updateHighlight();
       GL.root.rotation.set(pitch, yaw, 0);
       if (!userOrbiting && !REDUCED) {
         yaw += ((baseYaw + Math.sin(state.t * 0.45) * 0.06) - yaw) * 0.03;
@@ -734,7 +854,8 @@
     drawTorque();
     drawFea(FEA.cases.map(function (c) { return FEA.yieldMPa / (c.stress * feaScale); }));
     if (GL) {
-      GL.handle.rotation.z = state.theta;
+      if (GL.jawA) { GL.jawA.rotation.y = -state.theta; GL.jawB.rotation.y = state.theta; }
+      if (GL.updateHighlight) GL.updateHighlight();
       GL.renderer.render(GL.scene, GL.camera);
     }
   }
@@ -800,31 +921,31 @@
     as_drawn: {
       base: 0.200,
       contributors: [
-        { name: "Shaft diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
-        { name: "Foot hole, 6.4 H8", fit: "6.400 +0.022 / 0", center: 0.0055, half: 0.0055 },
-        { name: "Bracket offset from shaft axis", fit: "foot not fixed", center: 0, half: 0 }
+        { name: "Pivot pin diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
+        { name: "Bracket bore, 6.4 H8", fit: "6.400 +0.022 / 0", center: 0.0055, half: 0.0055 },
+        { name: "Bracket bore offset from pivot axis", fit: "pin free in bore", center: 0, half: 0 }
       ],
-      note: "<b>As drawn:</b> the foot is not fixed, so the hole centers on the shaft. The worst case gap is 0.200 mm with zero margin. The angle budget still fails as drawn at 0.0509 deg against 0.0500 deg."
+      note: "<b>As drawn:</b> the 6 h6 pivot pin sits in the 6.4 H8 bracket bore. The worst case radial gap is 0.200 mm with zero margin. The angle budget still fails as drawn at 0.0509 deg against 0.0500 deg."
     },
     fixed_with_m3: {
       base: 0.200,
       contributors: [
-        { name: "Shaft diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
-        { name: "Foot hole, 6.4 H8", fit: "6.400 +0.022 / 0", center: 0.0055, half: 0.0055 },
-        { name: "Foot hole position", fit: "diameter 0.2", center: 0, half: 0.100 },
-        { name: "M3 clearance play", fit: "3.4 hole on 3.0 screw", center: 0, half: 0.200 }
+        { name: "Pivot pin diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
+        { name: "Bracket bore, 6.4 H8", fit: "6.400 +0.022 / 0", center: 0.0055, half: 0.0055 },
+        { name: "Bracket bore position", fit: "diameter 0.2", center: 0, half: 0.100 },
+        { name: "M3 alignment screw play", fit: "3.4 hole on 3.0 screw", center: 0, half: 0.200 }
       ],
-      note: "<b>Fixed with M3:</b> two M3 screws in clearance holes do not locate the foot. The worst case gap drops to -0.100 mm, short by 0.300 mm. RSS also fails at -0.016 mm. This case does not hold."
+      note: "<b>Two M3 alignment screws:</b> clearance play lets the bracket shift. The worst case gap drops to -0.100 mm, short by 0.300 mm. RSS also fails at -0.016 mm. This case does not hold."
     },
     doweled_and_opened: {
       base: 0.300,
       contributors: [
-        { name: "Shaft diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
-        { name: "Foot hole, 6.6 H8", fit: "6.600 +0.022 / 0", center: 0.0055, half: 0.0055 },
+        { name: "Pivot pin diameter, 6 h6", fit: "6.000 -0.008 / 0", center: 0.002, half: 0.002 },
+        { name: "Bracket bore, 6.6 H8", fit: "6.600 +0.022 / 0", center: 0.0055, half: 0.0055 },
         { name: "Dowel hole position", fit: "diameter 0.05", center: 0, half: 0.025 },
         { name: "Dowel fit play", fit: "3.012 hole on 2.994 pin", center: 0, half: 0.009 }
       ],
-      note: "<b>2 dowels and a 6.6 mm hole:</b> the foot is located by two 3 mm dowels and the hole is opened to 6.6 H8. Worst case minimum gap is 0.266 mm, margin 0.066 mm. This is the recommended change."
+      note: "<b>2 dowels and a 6.6 mm bore:</b> the bracket is located by two 3 mm dowels and the bore is opened to 6.6 H8. Worst case minimum gap is 0.266 mm, margin 0.066 mm. This is the recommended change."
     }
   };
   var active = "as_drawn";

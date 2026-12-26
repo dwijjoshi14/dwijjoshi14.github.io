@@ -4,6 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"}}</script>
 <title>BLDC Driver Board rev B: board viewer, copper width and loss calculation</title>
 <meta name="description" content="KiCad BLDC driver board rev B viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus an IPC 2221 copper width table, conduction loss and junction temperature calculation." />
 <style>
@@ -48,6 +49,9 @@
   .card-head span:last-child { color: var(--dim); }
   .board-wrap { position: relative; width: 100%; background: #000; border: 1px solid rgba(134,170,255,.25); overflow: visible; }
   .board-wrap img { display: block; width: 100%; height: auto; }
+  .board-wrap canvas#board3d { display: none; width: 100%; aspect-ratio: 11 / 9; height: auto; background: #070b16; touch-action: pan-y; cursor: grab; }
+  .board-wrap.view-3d canvas#board3d { display: block; }
+  .board-wrap.view-3d img, .board-wrap.view-3d .hot { display: none; }
   .board-tools { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
   .tool-btn { font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.18); padding: 5px 9px; cursor: pointer; }
   .tool-btn[aria-pressed="true"] { color: #050817; background: var(--gold); border-color: var(--gold); }
@@ -136,7 +140,7 @@
 
   <div class="grid">
     <section class="card" aria-label="Board viewer">
-      <div class="card-head"><span>Board render · hover or tap a marker</span><span id="viewName">Top side</span></div>
+      <div class="card-head"><span>Board render or 3D CAD · hover or tap a marker</span><span id="viewName">Top side</span></div>
       <div class="board-wrap" id="boardWrap">
         <img id="boardImg" src="board_top.png" alt="Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
         <button class="hot" style="left:21.2%;top:31.9%" data-side="left" aria-label="Input: XT60 connector and reverse protection">
@@ -166,12 +170,14 @@
         <button class="hot" style="left:73.1%;top:85.3%" data-side="right" aria-label="Connector: UART header">
           <span class="tip"><b>UART · J4</b>1x4 header with 5 V, GND, TX and RX for a host controller or radio.</span>
         </button>
+        <canvas id="board3d" role="img" aria-label="3D CAD model of the 110 by 90 mm six-layer BLDC driver board with XT60 input, six MOSFETs, gate driver, MCU, shunts, motor terminal and headers"></canvas>
       </div>
-      <div class="board-tools" role="group" aria-label="Board side">
+      <div class="board-tools" role="group" aria-label="Board view">
         <button type="button" class="tool-btn" id="btnTop" aria-pressed="true">Top render</button>
         <button type="button" class="tool-btn" id="btnBottom" aria-pressed="false">Bottom render</button>
+        <button type="button" class="tool-btn" id="btn3d" aria-pressed="false">3D CAD board</button>
       </div>
-      <p class="board-cap" id="boardCap">Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details.</p>
+      <p class="board-cap" id="boardCap">Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details, or press 3D CAD board for the 110 x 90 mm six-layer model.</p>
     </section>
 
     <section class="card" aria-label="Copper width, loss and temperature calculation">
@@ -279,18 +285,55 @@
   [cur, fsw, duty].forEach(function (el) { el.addEventListener("input", update); });
   update();
 
-  var btnTop = $("btnTop"), btnBottom = $("btnBottom"), img = $("boardImg");
+  var btnTop = $("btnTop"), btnBottom = $("btnBottom"), btn3d = $("btn3d"), boardWrap = $("boardWrap"), img = $("boardImg");
+  var boardBottom = false, board3dOn = false, viewer3d = null, viewerPromise = null;
   function setSide(bottom) {
+    boardBottom = bottom;
     btnTop.setAttribute("aria-pressed", String(!bottom));
     btnBottom.setAttribute("aria-pressed", String(bottom));
+    if (board3dOn) return;
     document.body.classList.toggle("view-bottom", bottom);
     img.src = bottom ? "board_bottom.png" : "board_top.png";
     img.alt = bottom ? "Rev B bottom render of the BLDC driver board: wide 4.6 mm phase and input buses on B.Cu, stitching vias and signal routing" : "Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom";
     $("viewName").textContent = bottom ? "Bottom side" : "Top side";
-    $("boardCap").textContent = bottom ? "Bottom side. Copper routing, vias and pours. Markers describe the top side parts, so switch back to Top render to use them." : "Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details.";
+    $("boardCap").textContent = bottom ? "Bottom side. Copper routing, vias and pours. Markers describe the top side parts, so switch back to Top render to use them." : "Top side. KiCad render of the real board file. All parts are on the top side; the bottom is routing and planes. Hover or tap a marker for details, or press 3D CAD board for the 110 x 90 mm six-layer model.";
   }
-  btnTop.addEventListener("click", function () { setSide(false); });
-  btnBottom.addEventListener("click", function () { setSide(true); });
+  function ensure3d() {
+    if (viewer3d) return Promise.resolve(viewer3d);
+    if (!viewerPromise) {
+      viewerPromise = import("../../assets/models/model-viewer.js?v=1").then(function (mod) {
+        return mod.mountModelViewer({ canvas: $("board3d"), src: "../../assets/models/bldc-driver-board.glb", radius: 0.083, center: [0, 0.007, 0], yaw: 0.42, pitch: 1.02, spin: 0.16, arc: 0.42 });
+      }).then(function (v) { viewer3d = v; return v; }).catch(function (err) { viewerPromise = null; throw err; });
+    }
+    return viewerPromise;
+  }
+  function set3d(on) {
+    if (on) {
+      board3dOn = true;
+      document.body.classList.remove("view-bottom");
+      boardWrap.classList.add("view-3d");
+      btn3d.setAttribute("aria-pressed", "true");
+      btnTop.setAttribute("aria-pressed", "false");
+      btnBottom.setAttribute("aria-pressed", "false");
+      $("viewName").textContent = "3D CAD assembly";
+      $("boardCap").textContent = "3D CAD assembly built in CadQuery: 110 x 90 mm, 1.6 mm six-layer FR4, 2 oz outer copper, top and bottom copper, six D2PAK MOSFETs, gate driver, MCU, shunts, XT60 and connectors. Drag to orbit.";
+      ensure3d().then(function (v) { v.resize(); }).catch(function () {
+        board3dOn = false; boardWrap.classList.remove("view-3d"); btn3d.setAttribute("aria-pressed", "false");
+        $("viewName").textContent = "Top side";
+        $("boardCap").textContent = "The 3D CAD view could not load in this browser. The KiCad board renders and calculations above still run.";
+        img.src = "board_top.png";
+      });
+      return;
+    }
+    if (!board3dOn) return;
+    board3dOn = false;
+    boardWrap.classList.remove("view-3d");
+    btn3d.setAttribute("aria-pressed", "false");
+    setSide(boardBottom);
+  }
+  btnTop.addEventListener("click", function () { if (board3dOn) set3d(false); setSide(false); });
+  btnBottom.addEventListener("click", function () { if (board3dOn) set3d(false); setSide(true); });
+  btn3d.addEventListener("click", function () { set3d(!board3dOn); });
 
   var hots = document.querySelectorAll(".hot");
   hots.forEach(function (h) {
