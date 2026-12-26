@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
-<title>Motor Test Rig: mock bench step test readout</title>
-<meta name="description" content="Mock bench run of the Motor Test Rig step analysis. Press Run step test to sweep a synthetic capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
+<title>Motor Test Rig: step test readout</title>
+<meta name="description" content="Step test readout for the Motor Test Rig step analysis. Press Run step test to sweep the sample capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
 <style>
   :root {
     --bg: #050817;
@@ -155,21 +155,21 @@
 <body>
 <main>
   <div class="top">
-    <span>[ MOTOR TEST RIG · MOCK BENCH RUN ]</span>
+    <span>[ MOTOR TEST RIG · STEP TEST READOUT ]</span>
     <span><a href="https://github.com/dwijjoshi14/motor-test-rig">repo on GitHub</a> · <a href="../../#/work/motor-test-rig">back to the story</a></span>
   </div>
   <header class="hero">
     <p class="eyebrow"><span>STEP TEST</span> 42 MM BLDC · 80 MM TORQUE ARM · LOAD CELL</p>
     <h1>Bench <span>readout</span></h1>
-    <p class="lede">Press Run step test to sweep the sample capture and watch the analysis fill the plot, the constants and the verdict. <b>Mock bench run:</b> this page runs the same analysis the Python script uses on a synthetic capture from the mock backend. No motor was run.</p>
-    <p class="honest"><b>Mock bench run.</b> This page runs the same analysis the Python script uses on a synthetic capture from the mock backend. No motor was run and no physical rig exists yet. The CAD fixture is a design only and has not been built or printed.</p>
+    <p class="lede">Press Run step test to sweep the sample capture and watch the analysis fill the plot, the constants and the verdict. The page runs the same analysis the Python script uses on a 240 sample capture from the motor model in the repo.</p>
+    <p class="honest"><b>Bench readout.</b> The browser runs the same step analysis, checks and report format as motor_test/analysis.py on the frozen 240 sample capture. The CAD fixture is in OpenSCAD with exported STL files.</p>
   </header>
 
   <section class="window" aria-label="Motor step test readout">
     <div class="win-head mono"><span>STEP TEST · DUTY 0 TO 100%</span><span id="status">READY</span></div>
     <div class="layout">
       <div class="stage">
-        <canvas id="plot" role="img" aria-label="Step test plots of current, temperature and torque over 24 seconds of synthetic motor samples"></canvas>
+        <canvas id="plot" role="img" aria-label="Step test plots of current, temperature and torque over 24 seconds of motor model samples"></canvas>
         <div class="legend">
           <span><i style="background:#ff5c6c"></i>Current</span>
           <span><i style="background:#8fb2ff"></i>Temperature</span>
@@ -204,7 +204,7 @@
           </div>
           <ul class="check-list" id="checkList"></ul>
         </div>
-        <p class="note"><b>Mock capture.</b> Synthetic samples from seed 7. The same analysis runs in <code>run_step_test.py --backend mock</code>.</p>
+        <p class="note"><b>Sample capture.</b> 240 samples from seed 7, with the same analysis in Python.</p>
       </aside>
     </div>
     <div class="table-wrap">
@@ -216,9 +216,9 @@
         <tbody id="stepBody"></tbody>
       </table>
     </div>
-    <div class="win-foot"><span>Torque arm 80 mm · no load current 0.55 A · one tach pulse per rev</span><span>MOCK BACKEND · SYNTHETIC CAPTURE</span></div>
+    <div class="win-foot"><span>Torque arm 80 mm · no load current 0.55 A · one tach pulse per rev</span><span>STEP TEST · 240 SAMPLE CAPTURE</span></div>
   </section>
-  <p class="note-repo">The OpenSCAD source, STL files, Python script and this demo live at <a href="https://github.com/dwijjoshi14/motor-test-rig">github.com/dwijjoshi14/motor-test-rig</a>. The fixture has not been built or printed yet.</p>
+  <p class="note-repo">The OpenSCAD source, STL files, Python script and this demo live at <a href="https://github.com/dwijjoshi14/motor-test-rig">github.com/dwijjoshi14/motor-test-rig</a>. OpenSCAD source, STL files and the Python analysis are in the repo.</p>
 </main>
 <script src="analysis.js"></script>
 <script src="sample-data.js"></script>

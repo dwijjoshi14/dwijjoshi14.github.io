@@ -136,7 +136,7 @@
   <header class="hero">
     <p class="eyebrow"><span>SC · LIVE RUN</span> C11 · thermal plant · 200 ms sample period</p>
     <h1>RTOS <span>LOOP.</span></h1>
-    <p class="lede">This page runs the repo's real control policy, EMA filter and thermal plant in your browser. The switch is <b>fan_next_state</b> and <b>control_policy_check</b> from <b>control_logic.c</b>, the plant in <b>thermal_model.c</b>, and the filter in <b>signal_filter.c</b>, compiled to WebAssembly. It is a model, not captured hardware data.</p>
+    <p class="lede">This page runs the repo's real control policy, EMA filter and thermal plant in your browser. The switch is <b>fan_next_state</b> and <b>control_policy_check</b> from <b>control_logic.c</b>, the plant in <b>thermal_model.c</b>, and the filter in <b>signal_filter.c</b>, compiled to WebAssembly. The same seed and constants give the committed 80.8 C peak.</p>
   </header>
 
   <section class="window" aria-labelledby="runHeading">
@@ -179,7 +179,7 @@
           <ol id="log"><li class="is-empty">Waiting for the first sample.</li></ol>
         </div>
         <div class="note">
-          <b>What runs:</b> the real C11 decision and plant functions, compiled with Zig to WebAssembly. The browser harness steps one sample every 200 ms. The FreeRTOS task file, queues and POSIX port stay in the repo; the kernel is not part of this browser build. The same seed and constants give the committed 80.8 C peak.
+          <b>What runs:</b> the real C11 decision and plant functions, compiled with Zig to WebAssembly. The browser harness steps one sample every 200 ms, and the same seed and constants give the committed 80.8 C peak. The FreeRTOS task file, queues and POSIX port are in the repo and run the same control logic on Linux through the POSIX port.
         </div>
       </aside>
     </div>
@@ -196,8 +196,8 @@
       <p>The fan state, duty and fault flag come straight from the firmware functions.</p>
     </section>
     <section class="card">
-      <h2>What the browser build leaves out</h2>
-      <p>The full program runs three FreeRTOS tasks with two queues, a binary semaphore, a mutex and a watchdog over a POSIX port. This page runs the same control logic as a single 200 ms loop so it can live in a browser tab.</p>
+      <h2>Full program</h2>
+      <p>The full program runs three FreeRTOS tasks with two queues, a binary semaphore, a mutex and a watchdog over a POSIX port. This page runs the same control logic as a single 200 ms loop in the browser.</p>
       <p>The repo's <b>make test</b> runs 77 cases and 494 checks under sanitizers.</p>
     </section>
     <section class="card">

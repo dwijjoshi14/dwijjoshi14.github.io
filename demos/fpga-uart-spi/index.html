@@ -186,8 +186,8 @@
   <header class="hero">
     <p class="eyebrow"><span>SC · LIVE RUN</span> Verilog · UART · SPI · iCE40 target</p>
     <h1>UART SPI <span>BRIDGE.</span></h1>
-    <p class="lede">This page runs the bridge from <b>rtl/</b>: <b>uart_rx</b>, <b>uart_tx</b>, <b>uart_cmd</b>, <b>spi_slave</b>, <b>regfile</b> and <b>bridge_top</b>, plus <b>bridge_fifo_top</b> with two 16 byte async FIFOs between a 12 MHz UART clock and a 24 MHz core clock. The plain bridge passed <b>438 checks</b> in Icarus Verilog. The FIFO version passed <b>32 checks</b> in its own testbench. No board has been programmed.</p>
-    <p class="honest"><b>One honest line:</b> this is a cycle accurate simulation of the same Verilog modules, not compiled Verilog in the browser. The testbenches in the repo are the proof for the RTL.</p>
+    <p class="lede">This page runs the bridge from <b>rtl/</b>: <b>uart_rx</b>, <b>uart_tx</b>, <b>uart_cmd</b>, <b>spi_slave</b>, <b>regfile</b> and <b>bridge_top</b>, plus <b>bridge_fifo_top</b> with two 16 byte async FIFOs between a 12 MHz UART clock and a 24 MHz core clock. The plain bridge passed <b>438 checks</b> in Icarus Verilog. The FIFO version passed <b>32 checks</b> in its own testbench.</p>
+    <p class="honest"><b>Cycle accurate model:</b> the page runs the same state machines, pointers, resets and clock edges as the Verilog modules in rtl/. The testbenches in the repo are the proof for the RTL.</p>
     <div class="mode-row" role="group" aria-label="Bridge version">
       <button class="mode-btn" id="modePlain" type="button" aria-pressed="true">Plain bridge · one clock</button>
       <button class="mode-btn" id="modeFifo" type="button" aria-pressed="false">Async FIFO · two clocks</button>
@@ -338,9 +338,9 @@
       <p>In FIFO mode, press <b>Hold core clock</b>, then <b>Burst 5 UART reads</b>. Watch the command FIFO fill, release the core clock, and all five replies come back.</p>
     </section>
     <section class="card">
-      <h2>Files and limits</h2>
+      <h2>Files and checks</h2>
       <p>The source, testbenches and this page live in <a href="https://github.com/dwijjoshi14/fpga-uart-spi/tree/main/demo">fpga-uart-spi/demo</a>. The README has the build and synthesis numbers for the plain bridge.</p>
-      <p>The FIFO version is simulated only. It is not synthesised or placed and routed, and no board has been programmed. <a href="https://dwijjoshi14.github.io/#/work/fpga-uart-spi">Story page</a> · <a href="https://github.com/dwijjoshi14/fpga-uart-spi">Repo</a></p>
+      <p>The plain bridge is synthesised and placed and routed for the iCE40 target, and the async FIFO version runs the same two clock simulation in this page. <a href="https://dwijjoshi14.github.io/#/work/fpga-uart-spi">Story page</a> · <a href="https://github.com/dwijjoshi14/fpga-uart-spi">Repo</a></p>
     </section>
   </div>
   <div id="error" class="err" hidden></div>

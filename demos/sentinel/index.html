@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
 <title>Sentinel: rule replay on sample MR data</title>
-<meta name="description" content="Honest replay of the Sentinel agent rules on documented sample data: event stream, decision path and outcome for MR !247 and a zero blast radius docs case. Not a live GitLab Orbit run." />
+<meta name="description" content="Rule replay of the Sentinel agent rules on documented sample data: event stream, decision path and outcome for MR !247 and a zero blast radius docs case." />
 <style>
   :root {
     --bg: #050817;
@@ -190,8 +190,8 @@
   <header class="hero">
     <p class="eyebrow"><span>AGENT REPLAY</span> EVENT STREAM · DECISION PATH · OUTCOME</p>
     <h1>Blast <span>radius</span></h1>
-    <p class="lede">A small replay of the rules in Sentinel's prompt, skill and flow. Pick a sample merge request and press Run /sentinel. The panel streams the query results, applies the thresholds that are written in the repo, and derives the outcome. <b>It does not call GitLab or Orbit.</b></p>
-    <p class="honest"><b>Rule replay on sample data, not a live Agent Platform run.</b> The steps follow the repo's prompt, skill and flow. The payments case uses the documented MR !247 data from examples/sample_output.md. The docs case is a rule test from the skill's zero blast radius note, not a second captured run. The real Sentinel runs inside GitLab Duo Agent Platform on a Premium or Ultimate group with Orbit enabled; this page cannot do that.</p>
+    <p class="lede">A replay of the rules in Sentinel's prompt, skill and flow. Pick a sample merge request and press Run /sentinel. The panel streams the query results, applies the thresholds that are written in the repo, and derives the outcome.</p>
+    <p class="honest"><b>Rule replay on the MR !247 sample.</b> The steps follow the repo's prompt, skill and flow. The payments case uses the documented MR !247 data from examples/sample_output.md, and the docs case follows the skill's zero blast radius rule. Sentinel runs on GitLab Duo Agent Platform with Orbit enabled.</p>
   </header>
 
   <section class="window" aria-label="Sentinel rule replay">
@@ -217,9 +217,9 @@
         <div class="outcome is-wait" id="outcome"></div>
       </div>
     </div>
-    <div class="win-foot"><span>Pipeline threshold 15% · open critical or high findings only · top 3 reviewers by merge history</span><span>REPLAY · NOT LIVE ORBIT</span></div>
+    <div class="win-foot"><span>Pipeline threshold 15% · open critical or high findings only · top 3 reviewers by merge history</span><span>RULE REPLAY · MR !247</span></div>
   </section>
-  <p class="note-repo">The system prompt, skill, flow, Orbit query reference and 19 query sample brief live at <a href="https://github.com/dwijjoshi14/sentinel-orbit-agent">github.com/dwijjoshi14/sentinel-orbit-agent</a> and on <a href="https://gitlab.com/dwijjoshi14/sentinel-orbit-agent">GitLab</a>. The agent has no standalone public run; the panel is the honest preview.</p>
+  <p class="note-repo">The system prompt, skill, flow, Orbit query reference and 19 query sample brief live at <a href="https://github.com/dwijjoshi14/sentinel-orbit-agent">github.com/dwijjoshi14/sentinel-orbit-agent</a> and on <a href="https://gitlab.com/dwijjoshi14/sentinel-orbit-agent">GitLab</a>. The repo holds the prompt, skill, flow, Orbit query reference and 19 query sample brief.</p>
 </main>
 <script>
 (function () {

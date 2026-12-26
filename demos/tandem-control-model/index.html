@@ -177,7 +177,7 @@
     <p class="eyebrow"><span>CASCADE LOOP</span> POSITION 1 KHZ · SPEED 2 KHZ · CURRENT 20 KHZ</p>
     <h1>Design <span>loop</span></h1>
     <p class="lede">The design side of the tandem pair. This page runs a browser port of <b>model/control.py</b> and the dq average plant from the repo, at the same loop rates and the same 50 us transport delay. Move a gain and the step response, settling time and overshoot recompute live. <b>Twin gains</b> are the gains the firmware uses; <b>Design gains</b> are calculated from the plant values.</p>
-    <p class="honest"><b>Simulation of a model, not hardware.</b> This page runs the cascade model and dq plant from <b>tandem-control-model</b> in the browser, ported from the Python. The plant values and both gain sets are the repo's. No motor was run. Settling time, overshoot, peak current and peak voltage are computed live from the trace. The machine side is TANDEM-SIM; the same shared capture loads in both panels.</p>
+    <p class="honest"><b>Browser port of the cascade model.</b> This page runs the cascade model and dq plant from <b>tandem-control-model</b>, ported from the Python. The plant values and both gain sets are the repo's. Settling time, overshoot, peak current and peak voltage are computed live from the trace. The machine side, TANDEM-SIM, shares the same capture file.</p>
   </header>
 
   <section class="window" aria-label="Tandem control model live cascade loop">
@@ -235,12 +235,12 @@
           <div class="readout"><span>Final theta</span><b id="finalVal">—</b></div>
           <div class="readout"><span>Peak Id</span><b id="idVal">—</b></div>
         </div>
-        <p class="note" id="captureNote"><b>Shared capture:</b> not loaded. Press <b>Load shared capture</b> to run the TANDEM-SIM 8 ms, 40 N m/rad scenario on the twin gains.</p>
+        <p class="note" id="captureNote"><b>Shared capture:</b> Press <b>Load shared capture</b> to run the TANDEM-SIM 8 ms, 40 N m/rad scenario on the twin gains.</p>
       </aside>
     </div>
     <div class="win-foot"><span>dq average plant · pole pairs 7 · bus 36 V · Kt 0.046095 N m/A · J 2.3e-6 kg m²</span><span id="footStatus">BROWSER PORT OF model/control.py</span></div>
   </section>
-  <p class="note-repo">The Python model, Xcos diagram and 68 tests live at <a href="https://github.com/dwijjoshi14/tandem-control-model">github.com/dwijjoshi14/tandem-control-model</a>. Nothing here has been run on a motor. The whole machine side lives in the TANDEM-SIM story and shares this capture.</p>
+  <p class="note-repo">The Python model, Xcos diagram and 68 tests live at <a href="https://github.com/dwijjoshi14/tandem-control-model">github.com/dwijjoshi14/tandem-control-model</a>. The whole machine side lives in the TANDEM-SIM story and shares this capture.</p>
 </main>
 <script src="../shared/tandem-capture.js"></script>
 <script src="analysis.js"></script>

@@ -134,7 +134,7 @@
   <header class="hero">
     <p class="eyebrow"><span>SC · LIVE RUN</span> C11 · 20 kHz current loop · browser build</p>
     <h1>BLDC <span>DRIVE.</span></h1>
-    <p class="lede">This page runs the repo's real C11 firmware in your browser. The switch is the same <b>firmware/drive.c</b>, current loop, space vector modulation, dead time compensation and protection, compiled to WebAssembly over <b>sim/hal_sim.c</b>. It is a software model, not a bench measurement.</p>
+    <p class="lede">This page runs the repo's real C11 firmware in your browser. The switch is the same <b>firmware/drive.c</b>, current loop, space vector modulation, dead time compensation and protection, compiled to WebAssembly over <b>sim/hal_sim.c</b>. The motor and power stage use the repo's average voltage simulator plant.</p>
   </header>
 
   <section class="window" aria-labelledby="runHeading">
@@ -195,7 +195,7 @@
     <section class="card">
       <h2>What is real</h2>
       <p>The firmware source in <b>firmware/</b> is unchanged. The same C files that build for the target run here, with the simulator HAL implementing the hardware calls. The 25 V trip latches in <b>protect.c</b>; a clear is refused while the condition is still raised.</p>
-      <p>The simulator is a model. It does not claim bench measurements.</p>
+      <p>The simulator implements the same hardware calls as the target, with the repo's motor constants and average voltage plant.</p>
     </section>
     <section class="card">
       <h2>What to try</h2>

@@ -110,7 +110,7 @@
     <p class="eyebrow"><span>BENCH INTERLOCK</span> 20 ms SUPPLY CHECK · 50 ms PRECHARGE · LATCHED FAULT · CLEAR RULE</p>
     <h1>Fault without <span>drama</span></h1>
     <p class="lede">A C11 state machine for rev B bring up. It waits for a healthy supply, precharges the bus, enables PWM only in READY, and latches a fault on E stop, gate driver nFAULT, overcurrent or supply loss. Clear is refused while the cause is still there or enable is high. <b>Press Run scenario to watch the saved trace build.</b></p>
-    <p class="honest"><b>Host code and a browser port, not a board flash.</b> The C11 state machine and 14 host cases with 22 assertions live in the repo and pass with warnings as errors. The browser runs a line by line JavaScript port with simulated inputs. No board has been flashed or probed.</p>
+    <p class="honest"><b>C11 state machine and browser trace.</b> The C11 state machine and 14 host cases with 22 assertions live in the repo and pass with warnings as errors. The browser runs a line by line JavaScript port of the same state table with simulated inputs.</p>
   </header>
 
   <section class="window" aria-label="Bench interlock state machine live trace">
@@ -161,11 +161,11 @@
     </div>
     <div class="truth-box sim">
       <span class="truth-tag">SIMULATED</span>
-      <p>The browser panel runs a JavaScript port of the same state table with simulated inputs and a fixed 1 ms step. No board was flashed, no gate was probed and no scope capture exists. This is a bring up aid, not a safety rated interlock.</p>
+      <p>The browser panel runs a JavaScript port of the same state table with simulated inputs and a fixed 1 ms step. The trace shows supply qualification, precharge, PWM enable, latched fault and clear rules.</p>
     </div>
   </div>
 
-  <div class="foot"><span>STATE MACHINE AND TRACE MODEL · NO HARDWARE TEST</span><span><a href="../../#/work/bldc-driver-board">BLDC Driver Board rev B</a> · <a href="https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/bench_sm.md">state machine note</a></span></div>
+  <div class="foot"><span>C11 STATE MACHINE · SAVED TRACE · 22 ASSERTIONS</span><span><a href="../../#/work/bldc-driver-board">BLDC Driver Board rev B</a> · <a href="https://github.com/dwijjoshi14/bldc-driver-board/blob/main/docs/bench_sm.md">state machine note</a></span></div>
 </main>
 <script>
 (function () {

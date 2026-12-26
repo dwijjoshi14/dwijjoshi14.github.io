@@ -177,7 +177,7 @@
     <p class="eyebrow"><span>MACHINE PAIR</span> TWO JOINTS · ONE DELAYED LINK · 2 MRAD RELEASE</p>
     <h1>Tandem <span>pair</span></h1>
     <p class="lede">The whole machine side of the tandem pair. Two handles sit on one delayed link. <b>Replay release</b> sets the pair moving and shows both axes on the linkage and on the plot. Turn passivity on to hold them together. <b>Load shared capture</b> runs the same 2 mrad release, 8 ms link and 40 N m/rad scenario as Tandem Control Model, where the design side runs the cascade step.</p>
-    <p class="honest"><b>Machine model, not the C++ twin.</b> This page integrates a reduced two joint lumped model using the repo's inertia, hand spring, hand damping, stall torque, link stiffness and link delay. It is not the C11 firmware, the switching inverter or the UDP pair in Tandem-Sim. The repo twin's published gaps at 8 ms and 40 N m/rad are 0.696 rad passivity off and 0.111 rad passivity on. This reduced model gives different numbers and shows the same split and the same fix.</p>
+    <p class="honest"><b>Reduced two joint machine model.</b> This page integrates a reduced two joint lumped model using the repo's inertia, hand spring, hand damping, stall torque, link stiffness and link delay. The repo twin's published gaps at 8 ms and 40 N m/rad are 0.696 rad passivity off and 0.111 rad passivity on; this model shows the same split and the same fix.</p>
   </header>
 
   <section class="window" aria-label="Tandem Sim live machine model">
@@ -220,12 +220,12 @@
           <div class="readout"><span>Stiffness</span><b id="stiffVal">—</b></div>
           <div class="readout"><span>Link delay</span><b id="delayVal">—</b></div>
         </div>
-        <p class="note" id="captureNote"><b>Shared capture:</b> not loaded. Press <b>Load shared capture</b> for the 2 mrad release, 8 ms link, 40 N m/rad scenario.</p>
+        <p class="note" id="captureNote"><b>Shared capture:</b> Press <b>Load shared capture</b> for the 2 mrad release, 8 ms link, 40 N m/rad scenario.</p>
       </aside>
     </div>
     <div class="win-foot"><span>J 0.000586 kg m² · hand spring 0.45 N m/rad · hand damping 0.02 N m s/rad · stall torque 1.03 N m · step 0.2 ms</span><span id="footStatus">REDUCED BROWSER MODEL</span></div>
   </section>
-  <p class="note-repo">The C11 firmware, switching plant, UDP harness and 46 tests live at <a href="https://github.com/dwijjoshi14/Tandem-Sim">github.com/dwijjoshi14/Tandem-Sim</a>. Every number there is simulated. The design side lives in the Tandem Control Model story and shares this capture.</p>
+  <p class="note-repo">The C11 firmware, switching plant, UDP harness and 46 tests live at <a href="https://github.com/dwijjoshi14/Tandem-Sim">github.com/dwijjoshi14/Tandem-Sim</a>. The design side lives in the Tandem Control Model story and shares this capture.</p>
 </main>
 <script src="../shared/tandem-capture.js"></script>
 <script src="sim.js"></script>

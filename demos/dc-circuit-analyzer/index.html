@@ -130,7 +130,7 @@
   <header class="hero">
     <p class="eyebrow"><span>SC · LIVE RUN</span> C++17 · modified nodal analysis · browser build</p>
     <h1>DC <span>SOLVER.</span></h1>
-    <p class="lede">Type a resistor netlist and press solve. This page runs the repo's real <b>C++17 solver</b> in your browser, not a rewrite. The MNA code, parser, report and units files compile to WebAssembly, so the node voltages, KCL residual and power check come straight from the same tool the tests cover.</p>
+    <p class="lede">Type a resistor netlist and press solve. This page runs the repo's real <b>C++17 solver</b> in your browser. The MNA code, parser, report and units files compile to WebAssembly, so the node voltages, KCL residual and power check come straight from the same tool the tests cover.</p>
   </header>
 
   <section class="window" aria-labelledby="runHeading">
@@ -171,9 +171,8 @@
       <p>The report text is printed by the same <code>report.cpp</code> function that the command line tool calls.</p>
     </section>
     <section class="card">
-      <h2>What is left out</h2>
-      <p>The command line shell and the legacy interactive series and parallel mode in <code>main.cpp</code> are not part of this page. This build covers the netlist path: arbitrary resistor networks with independent voltage sources.</p>
-      <p>Results are direct current only, same as the repo tool.</p>
+      <h2>Scope</h2>
+      <p>This page covers the netlist path: arbitrary resistor networks with independent voltage sources, solved as direct current circuits by the same C++17 code as the repo tool.</p>
     </section>
     <section class="card">
       <h2>Files and build</h2>

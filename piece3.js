@@ -26,7 +26,7 @@ function initBackdrop() {
   let lastT = 0;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
     W = window.innerWidth;
     H = window.innerHeight;
     c.width = Math.round(W * dpr);
@@ -45,7 +45,7 @@ function initBackdrop() {
     b.fillRect(0, 0, W, H);
 
     // halftone dot grid
-    b.fillStyle = "rgba(245,240,226,0.04)";
+    b.fillStyle = "rgba(245,240,226,0.03)";
     const step = 30;
     let row = 0;
     for (let y = step / 2; y < H + step; y += step, row++) {
@@ -57,17 +57,17 @@ function initBackdrop() {
     }
     // Star Stream washes: midnight blue below, a little red above, pale gold at the top
     const warm = b.createRadialGradient(W * 0.84, H * 0.06, 0, W * 0.84, H * 0.06, Math.max(W, H) * 0.58);
-    warm.addColorStop(0, "rgba(217,20,44,0.12)");
+    warm.addColorStop(0, "rgba(217,20,44,0.08)");
     warm.addColorStop(1, "rgba(217,20,44,0)");
     b.fillStyle = warm;
     b.fillRect(0, 0, W, H);
     const cool = b.createRadialGradient(W * 0.08, H * 0.9, 0, W * 0.08, H * 0.9, Math.max(W, H) * 0.58);
-    cool.addColorStop(0, "rgba(42,84,224,0.2)");
+    cool.addColorStop(0, "rgba(42,84,224,0.14)");
     cool.addColorStop(1, "rgba(42,84,224,0)");
     b.fillStyle = cool;
     b.fillRect(0, 0, W, H);
     const pale = b.createRadialGradient(W * 0.5, -H * 0.08, 0, W * 0.5, -H * 0.08, Math.max(W, H) * 0.62);
-    pale.addColorStop(0, "rgba(255,231,173,0.08)");
+    pale.addColorStop(0, "rgba(255,231,173,0.05)");
     pale.addColorStop(1, "rgba(255,231,173,0)");
     b.fillStyle = pale;
     b.fillRect(0, 0, W, H);
@@ -98,7 +98,7 @@ function initBackdrop() {
       });
       for (let k = 0; k < ids.length; k++) edges.push([ids[k], ids[(k + 1) % ids.length]]);
     });
-    const dustCount = Math.round(clamp((W * H) / 42000, 16, 40));
+    const dustCount = Math.round(clamp((W * H) / 52000, 12, 30));
     for (let i = 0; i < dustCount; i++) {
       nodes.push({
         x: Math.random() * W,
@@ -146,7 +146,7 @@ function initBackdrop() {
       const a = nodes[i];
       const b = nodes[j];
       if (!a || !b) continue;
-      const al = 0.1 + 0.05 * Math.sin(ts * 0.0007 + a.ph);
+      const al = 0.075 + 0.035 * Math.sin(ts * 0.0007 + a.ph);
       ctx.strokeStyle = "rgba(255,231,173," + al.toFixed(3) + ")";
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
@@ -160,8 +160,8 @@ function initBackdrop() {
         const dx = n.x - px;
         const dy = n.y - py;
         const d = Math.hypot(dx, dy);
-        if (d > 190) continue;
-        const al = (1 - d / 190) * 0.32;
+        if (d > 145) continue;
+        const al = (1 - d / 145) * 0.2;
         ctx.strokeStyle = "rgba(255,64,88," + al.toFixed(3) + ")";
         ctx.beginPath();
         ctx.moveTo(px, py);
@@ -184,7 +184,7 @@ function initBackdrop() {
   function frame(ts) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-    if (ts - (frame.t || 0) < 33) return;
+    if (ts - (frame.t || 0) < 50) return;
     frame.t = ts;
     draw(ts);
   }
@@ -740,11 +740,11 @@ function initGuide() {
   const TIPS = {
     hero: {
       where: "SC 00 · PROLOGUE",
-      tip: "Seventeen builds wait in the Star Stream. Pick a star to open its scenario.",
+      tip: "Eighteen projects are in the Star Stream. Pick a star to open it.",
     },
     work: {
       where: "SC 01 · SELECTED WORK",
-      tip: "Pick any star. The window shows the build; open the story for the full build.",
+      tip: "Pick a star to see the build. Open the story for the full detail.",
     },
     operator: {
       where: "SC 02 · OPERATOR",
@@ -752,7 +752,7 @@ function initGuide() {
     },
     track: {
       where: "SC 03 · TRACK RECORD",
-      tip: "Open any row for detail. Eleven roles, four awards.",
+      tip: "Open any row for detail. Eleven roles and three awards.",
     },
     contact: {
       where: "SC 04 · EPILOGUE",

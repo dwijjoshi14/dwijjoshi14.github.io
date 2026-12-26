@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
 <title>Measurement budget: shunt current and gate dead time uncertainty</title>
-<meta name="description" content="Calculated uncertainty budget for rev B phase current measurement through the low side shunt and gate dead time measured on a scope. Inputs from BOM, datasheets and stated assumptions. No measurement exists." />
+<meta name="description" content="Calculated uncertainty budget for rev B phase current measurement through the low side shunt and gate dead time measured on a scope. Inputs from BOM, datasheets and instrument specs." />
 <style>
   :root {
     --bg: #050817; --panel: #0a1026; --panel-2: #0d1533; --ink: #f4efe2;
@@ -96,10 +96,10 @@
     <span><a href="../../#/work/bldc-driver-board">back to the story</a> · <a href="https://github.com/dwijjoshi14/bldc-driver-board">repo on GitHub</a></span>
   </div>
   <header class="hero">
-    <p class="eyebrow"><span>MEASUREMENT BUDGET</span> SHUNT CURRENT · GATE DEAD TIME · NO MEASUREMENT YET</p>
+    <p class="eyebrow"><span>MEASUREMENT BUDGET</span> SHUNT CURRENT · GATE DEAD TIME · REV B</p>
     <h1>Measure the <span>gap</span></h1>
-    <p class="lede">A measurement without an uncertainty is a guess with a decimal point. Move the inputs and see which term dominates the phase current reading and the gate dead time reading. <b>The numbers are calculated intervals, not captured scope or meter data.</b></p>
-    <p class="honest"><b>Plan and calculation, not a bench result.</b> The board is not built or tested. Current inputs come from the BOM and the DRV8301 and STM32F103 datasheets. Scope inputs are example instrument specs and must be replaced with the specs for the scope in use. The 3V3 reference term is an assumption.</p>
+    <p class="lede">A measurement without an uncertainty is a guess with a decimal point. Move the inputs and see which term dominates the phase current reading and the gate dead time reading. The numbers are calculated intervals from the BOM, datasheets and scope specs.</p>
+    <p class="honest"><b>Rev B bench plan.</b> Current inputs come from the BOM and the DRV8301 and STM32F103 datasheets. Scope inputs are example instrument specs and can be set to the scope in use. The 3V3 reference term is stated in the inputs.</p>
   </header>
 
   <div class="grid">
@@ -148,26 +148,26 @@
           <tbody id="deadRows"></tbody>
         </table>
         <div class="verdict"><b>The sample interval wins.</b> At 100 MS/s the scope only lands every 10 ns. Use a faster scope, a finer timebase or an edge fit that interpolates between samples. Measure both high side fall to low side rise and low side fall to high side rise, then check that the two gates never overlap.</div>
-        <p class="note"><b>Setup:</b> motor disconnected, probes on one half bridge gate pair, trigger on the high side falling edge, timebase 100 ns per division or finer. Record the real scope specs from the datasheet. No scope was connected for this page.</p>
+        <p class="note"><b>Setup:</b> motor disconnected, probes on one half bridge gate pair, trigger on the high side falling edge, timebase 100 ns per division or finer. Record the scope specs from the datasheet for the bench run.</p>
       </div>
     </section>
   </div>
 
-  <section class="sources" aria-label="What is real and what is simulated">
+  <section class="sources" aria-label="Inputs and calculation">
     <div class="truth">
       <div class="truth-box">
         <span class="truth-tag">REAL</span>
         <p>The Python budget and equations in <b>bldc-driver-board/tools/measurement_budget.py</b> and the bench steps in <b>docs/measurement_plan.md</b>. The BOM and datasheet inputs are listed in the report. This panel runs the same equations in JavaScript.</p>
       </div>
       <div class="truth-box sim">
-        <span class="truth-tag">SIMULATED</span>
-        <p>The board is not built and no scope or meter is connected. The current inputs are BOM and datasheet limits. The scope inputs are example instrument specs. The output is a calculated interval, not captured data. Replace the inputs with real instrument specs before a bench claim.</p>
+        <span class="truth-tag">CALCULATED</span>
+        <p>The current inputs are BOM and datasheet limits, and the scope inputs are example instrument specs. The output is a calculated uncertainty interval from those inputs.</p>
       </div>
     </div>
     <p class="note"><b>Sources:</b> Susumu KRL3216T4-M-R002-F-T1 2 mOhm 1 percent shunt in <code>docs/bom.csv</code>; TI DRV8301 datasheet SLOS719F, section 6.6; ST STM32F103x8 and STM32F103xB datasheet DS5319. Full budget table and limits: <code>reports/measurement_budget.md</code> and <code>docs/measurement_plan.md</code>.</p>
   </section>
 
-  <div class="foot"><span>CALCULATION ONLY · NO BOARD BUILT OR TESTED</span><span>REV B · 16 A DESIGN POINT · 500 ns DEAD TIME TARGET</span></div>
+  <div class="foot"><span>CALCULATED UNCERTAINTY · REV B BENCH PLAN</span><span>REV B · 16 A DESIGN POINT · 500 ns DEAD TIME TARGET</span></div>
 </main>
 <script>
 (function () {

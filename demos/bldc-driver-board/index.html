@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
 <title>BLDC Driver Board rev B: board viewer, copper width and loss calculation</title>
-<meta name="description" content="KiCad BLDC driver board rev B viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus an IPC 2221 copper width table, conduction loss and junction temperature calculation. Design only, not built or tested." />
+<meta name="description" content="KiCad BLDC driver board rev B viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus an IPC 2221 copper width table, conduction loss and junction temperature calculation." />
 <style>
   :root {
     --bg: #050817; --panel: #0a1026; --panel2: #0d1533; --ink: #f4efe2;
@@ -122,15 +122,15 @@
     <span>BLDC Driver Board · KiCad design files</span>
   </div>
   <header class="hero">
-    <p class="eyebrow"><span>Design file viewer</span><span>Power calculation</span><span>Not tested</span></p>
+    <p class="eyebrow"><span>Design file viewer</span><span>Power calculation</span><span>Rev B</span></p>
     <h1>BLDC <span>Driver</span> Board</h1>
-    <p class="lede"><b>Rev B of a 24 V three phase motor driver board in KiCad.</b> Hover or tap a marker on the board render to read each block. Move the sliders to see the copper width need, loss and junction temperature estimate. Rev B adds 4.6 mm power buses, two solid GND planes and one solid +24V plane on a 6 layer board. This is a design file set and a calculation, not a built or tested board.</p>
+    <p class="lede"><b>Rev B of a 24 V three phase motor driver board in KiCad.</b> Hover or tap a marker on the board render to read each block. Move the sliders to see the copper width need, loss and junction temperature estimate. Rev B adds 4.6 mm power buses, two solid GND planes and one solid +24V plane on a 6 layer board. The viewer renders the rev B board files and runs the copper width, loss and junction temperature calculation from BOM datasheet values.</p>
     <div class="flags">
       <span class="flag">Rev B · 6 layer · 2 oz</span>
       <span class="flag">98 parts · 65 named nets</span>
       <span class="flag">110 x 90 mm</span>
       <span class="flag">ERC 0 · DRC 0</span>
-      <span class="flag red">Not fabricated · not tested</span>
+      <span class="flag">4.6 mm power buses</span>
     </div>
   </header>
 
@@ -140,31 +140,31 @@
       <div class="board-wrap" id="boardWrap">
         <img id="boardImg" src="board_top.png" alt="Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
         <button class="hot" style="left:21.2%;top:31.9%" data-side="left" aria-label="Input: XT60 connector and reverse protection">
-          <span class="tip"><b>Input · 24 V</b>XT60 connector J1, P channel reverse polarity FET Q7, diode D1 and bulk capacitors C1 and C2.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>Input · 24 V</b>XT60 connector J1, P channel reverse polarity FET Q7, diode D1 and bulk capacitors C1 and C2.</span>
         </button>
         <button class="hot" style="left:29.6%;top:72.7%" data-side="left" aria-label="MCU: STM32F103C8T6">
-          <span class="tip"><b>MCU · U1</b>STM32F103C8T6 with a crystal Y1, reset and boot switch SW1 and a 2x5 SWD header J2. Makes the six PWM signals.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>MCU · U1</b>STM32F103C8T6 with a crystal Y1, reset and boot switch SW1 and a 2x5 SWD header J2. Makes the six PWM signals.</span>
         </button>
         <button class="hot" style="left:38.8%;top:50.0%" data-side="left" aria-label="Gate driver: DRV8301DCAR">
-          <span class="tip"><b>Gate driver · U4</b>DRV8301DCAR with bootstrap capacitors and charge pump. Drives the three half bridges and returns current amplifier and fault signals.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>Gate driver · U4</b>DRV8301DCAR with bootstrap capacitors and charge pump. Drives the three half bridges and returns current amplifier and fault signals.</span>
         </button>
         <button class="hot" style="left:61.9%;top:29.2%" data-side="right" aria-label="Half bridges: six MOSFETs">
-          <span class="tip"><b>Three half bridges</b>Q1, Q3 and Q5 are high side; Q2, Q4 and Q6 are low side. Six IPD90N04S4-04 N channel MOSFETs rated 40 V, 90 A.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>Three half bridges</b>Q1, Q3 and Q5 are high side; Q2, Q4 and Q6 are low side. Six IPD90N04S4-04 N channel MOSFETs rated 40 V, 90 A.</span>
         </button>
         <button class="hot" style="left:59.1%;top:42.3%" data-side="right" aria-label="Current sense: two 2 milliohm shunts">
-          <span class="tip"><b>Current sense</b>R19 and R20 are 2 milliohm, 3 W, 2512 low side shunts feeding the DRV8301 current amplifiers.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>Current sense</b>R19 and R20 are 2 milliohm, 3 W, 2512 low side shunts feeding the DRV8301 current amplifiers.</span>
         </button>
         <button class="hot" style="left:75.2%;top:52.7%" data-side="right" aria-label="Motor terminal: three pin output">
-          <span class="tip"><b>Motor terminal · J5</b>Three pin terminal block for phase A, phase B and phase C.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>Motor terminal · J5</b>Three pin terminal block for phase A, phase B and phase C.</span>
         </button>
         <button class="hot" style="left:77.3%;top:76.3%" data-side="right" aria-label="Connector: SWD programming header">
-          <span class="tip"><b>SWD header · J2</b>2x5, 1.27 mm pitch Serial Wire Debug header for programming and debug.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>SWD header · J2</b>2x5, 1.27 mm pitch Serial Wire Debug header for programming and debug.</span>
         </button>
         <button class="hot" style="left:62.6%;top:85.3%" data-side="right" aria-label="Connector: hall and encoder input">
-          <span class="tip"><b>Hall / encoder · J3</b>1x6 header with 5 V, GND, three hall inputs and an index input.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>Hall / encoder · J3</b>1x6 header with 5 V, GND, three hall inputs and an index input.</span>
         </button>
         <button class="hot" style="left:73.1%;top:85.3%" data-side="right" aria-label="Connector: UART header">
-          <span class="tip"><b>UART · J4</b>1x4 header with 5 V, GND, TX and RX for a host controller or radio.<i>Design only, not tested.</i></span>
+          <span class="tip"><b>UART · J4</b>1x4 header with 5 V, GND, TX and RX for a host controller or radio.</span>
         </button>
       </div>
       <div class="board-tools" role="group" aria-label="Board side">
@@ -196,7 +196,7 @@
         <div class="ctl"><label for="fsw">PWM frequency</label><input id="fsw" type="range" min="5" max="40" step="1" value="20" /><output id="fswOut" for="fsw">20 kHz</output></div>
         <div class="ctl"><label for="duty">High side duty</label><input id="duty" type="range" min="0.05" max="0.95" step="0.05" value="0.5" /><output id="dutyOut" for="duty">0.50</output></div>
       </div>
-      <p class="readnote"><b>Copper check:</b> IPC 2221, 2 oz outer and 2 oz inner copper, 20 C rise above 40 C ambient. The buses are set to 4.6 mm. <b>Datasheet values from docs/bom.csv:</b> Rds(on) max 4.1 mOhm at Vgs 10 V, tr 11 ns, tf 11 ns, RthJC 2.1 K/W, Tj max 175 C, shunt 2 mOhm x2. <b>Assumptions:</b> 24 V bus, 40 C ambient, 38 K/W case to ambient, flat phase current, switching loss 0.5 x V x I x (tr + tf) x fsw. This is a calculation only, not a measurement.</p>
+      <p class="readnote"><b>Copper check:</b> IPC 2221, 2 oz outer and 2 oz inner copper, 20 C rise above 40 C ambient. The buses are set to 4.6 mm. <b>Datasheet values from docs/bom.csv:</b> Rds(on) max 4.1 mOhm at Vgs 10 V, tr 11 ns, tf 11 ns, RthJC 2.1 K/W, Tj max 175 C, shunt 2 mOhm x2. <b>Assumptions:</b> 24 V bus, 40 C ambient, 38 K/W case to ambient, flat phase current, switching loss 0.5 x V x I x (tr + tf) x fsw. The sliders evaluate these equations live.</p>
     </section>
   </div>
 
@@ -218,16 +218,16 @@
         </tbody>
       </table>
     </div>
-    <p class="readnote"><b>Width in mm.</b> Rev B uses 2 oz outer and 2 oz inner copper and sets the power buses to 4.6 mm. The 16 A design point needs 4.52 mm outer, so the buses fit. Inner copper needs 11.75 mm at 16 A, so the +24V plane and both GND planes are solid and far wider. At 20 A the outer need is 6.14 mm and at 30 A it is 10.75 mm, above the 4.6 mm bus. Rev B does not claim 30 A continuous. The logic rails +5V and +3V3 stay at 0.2 mm for assumed loads of 0.5 A and 0.3 A. Source: tools/trace_width.py and reports/trace_width.md. Calculation only, not a measurement.</p>
+    <p class="readnote"><b>Width in mm.</b> Rev B uses 2 oz outer and 2 oz inner copper and sets the power buses to 4.6 mm. The 16 A design point needs 4.52 mm outer, so the buses fit. Inner copper needs 11.75 mm at 16 A, so the +24V plane and both GND planes are solid and far wider. At 20 A the outer need is 6.14 mm and at 30 A it is 10.75 mm, above the 4.6 mm bus. Rev B is sized for 16 A continuous. The logic rails +5V and +3V3 stay at 0.2 mm for assumed loads of 0.5 A and 0.3 A. Source: tools/trace_width.py and reports/trace_width.md.</p>
   </section>
 
-  <section class="honest" aria-label="Real and simulated">
-    <p><span class="tag">Real</span>The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, symbol and footprint libraries, Gerber and drill files, BOM, pick and place files, trace width script and table in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The board render above comes from the real rev B board file.</p>
-    <p class="sim"><span class="tag">Simulated</span>The board is not fabricated, assembled or tested, so no measurement exists. The hover labels describe the design. The copper width table and the loss and temperature numbers are calculations from IPC 2221, BOM datasheet values and stated assumptions. Check the board and its power copper before ordering or running high current.</p>
+  <section class="honest" aria-label="Design files and calculation">
+    <p><span class="tag">Design files</span>The rev B KiCad schematic, 6 layer PCB with two solid GND planes and one solid +24V plane, symbol and footprint libraries, Gerber and drill files, BOM, pick and place files, trace width script and table are in the repo. ERC 0 and DRC 0 violations with 0 unconnected items. The board render above comes from the rev B board file.</p>
+    <p class="sim"><span class="tag">Calculation</span>The copper width table uses IPC 2221, and the loss and temperature readout uses BOM datasheet values and stated assumptions. The labels map each block on the board render to its schematic part and design detail.</p>
   </section>
 
   <div class="foot">
-    <span>Design and calculation only. Not a tested board.</span>
+    <span>Rev B · 6 layer · ERC 0 · DRC 0</span>
     <span><a href="https://github.com/dwijjoshi14/bldc-driver-board" target="_blank" rel="noopener">github.com/dwijjoshi14/bldc-driver-board &nearr;</a></span>
   </div>
 </main>

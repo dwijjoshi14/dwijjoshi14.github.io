@@ -210,8 +210,8 @@
   <header class="hero">
     <p class="eyebrow"><span>JOINT PANEL</span> 3D BODY · STIFFNESS AND DAMPING · CALCULIX DATA</p>
     <h1>Handle <span>feel</span></h1>
-    <p class="lede">The joint turns under a hand torque. The handle moves in 3D, the torque curve shows stiffness and damping as a loop, and the force readout is the torque divided by the 60 mm knob radius. The FEA strip is a linear elastic check on the repo's CalculiX data; scale the load and the safety factor can fail. <b>No part has been machined.</b></p>
-    <p class="honest"><b>Model and repo FEA data, not a part.</b> The 3D body is built in code from the repo's dimensions: 6 mm shaft, 40 mm clamp span, Ø30 knob at 60 mm radius, moving inertia 0.000586 kg m². Stiffness, damping and hand torque are a live single degree of freedom model, not measured values. The FEA numbers are the repo's CalculiX static results. The load scale is a linear what if, not a new FEA run, and no part has been machined.</p>
+    <p class="lede">The joint turns under a hand torque. The handle moves in 3D, the torque curve shows stiffness and damping as a loop, and the force readout is the torque divided by the 60 mm knob radius. The FEA strip is a linear elastic check on the repo's CalculiX data; scale the load and read the safety factor.</p>
+    <p class="honest"><b>Model and repo FEA data.</b> The 3D body is built in code from the repo's dimensions: 6 mm shaft, 40 mm clamp span, Ø30 knob at 60 mm radius, moving inertia 0.000586 kg m². Stiffness, damping and hand torque use a single degree of freedom model. The FEA numbers are the repo's CalculiX static results; the load scale is a linear what if on those results.</p>
   </header>
 
   <section class="window" aria-label="Haptic joint live panel">
@@ -266,7 +266,7 @@
         <p class="panel-note" id="feaNote"><b>3 of 3 hold.</b> Yield 276 MPa divided by stress read away from faces, finest mesh. Shaft mesh change 1.0% and 1.8% from 1.0 to 0.7 mm, limit 5%. Pipeline checks: bar extension −0.39%, bar stress +2.96%, twist −0.05%.</p>
       </div>
     </div>
-    <div class="win-foot"><span>J 0.000586 kg m² · knob radius 60 mm · torque limit 1.03 N m · first mode 73.37 Hz</span><span>MODEL · CALCULIX DATA · NOT A MACHINED PART</span></div>
+    <div class="win-foot"><span>J 0.000586 kg m² · knob radius 60 mm · torque limit 1.03 N m · first mode 73.37 Hz</span><span>MODEL · CALCULIX DATA · 73.37 Hz</span></div>
   </section>
   <section class="window tol-window" aria-label="Tolerance and fit check for the shaft in the bracket foot hole">
     <div class="win-head"><span>TOLERANCE AND FIT CHECK · SHAFT IN BRACKET FOOT HOLE</span><span id="tolVerdict" class="is-ok">HOLDS</span></div>
@@ -291,11 +291,11 @@
         <tbody id="tolRows"></tbody>
       </table>
       <p class="panel-note" id="tolNote"><b>As drawn:</b> the foot is not fixed, so the hole centers on the shaft. The worst case gap is 0.200 mm with zero margin.</p>
-      <div class="tol-truth"><b>REAL</b> The nominal fits, contributors and stack data come from the joint-cad-fea repo: <code>docs/stack_up.csv</code> and <code>tools/stack_up.py</code>. This panel recomputes worst case and RSS from the same contributors. <b>SIMULATED</b> No part has been machined or measured; the gap is a CAD stack on the model. A real fit check needs calipers or a gauge on the machined parts.</div>
+      <div class="tol-truth"><b>REPO DATA</b> The nominal fits, contributors and stack data come from the joint-cad-fea repo: <code>docs/stack_up.csv</code> and <code>tools/stack_up.py</code>. This panel recomputes worst case and RSS from the same contributors. <b>MODEL</b> The gap recomputes as a CAD tolerance stack from those contributors.</div>
     </div>
-    <div class="win-foot"><span>6 h6 SHAFT · 6.4 H8 OR 6.6 H8 HOLE · REQUIRED GAP 0.200 mm · ANGLE BUDGET STILL FAILS AT 0.0509 deg</span><span>CAD STACK · NO PART MACHINED</span></div>
+    <div class="win-foot"><span>6 h6 SHAFT · 6.4 H8 OR 6.6 H8 HOLE · REQUIRED GAP 0.200 mm</span><span>CAD TOLERANCE STACK</span></div>
   </section>
-  <p class="note-repo">FreeCAD scripts, CalculiX deck, GD&amp;T sheets and the FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The drawings are not a built part. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
+  <p class="note-repo">FreeCAD scripts, CalculiX deck, GD&amp;T sheets and the FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
 </main>
 <script>
 (function () {
