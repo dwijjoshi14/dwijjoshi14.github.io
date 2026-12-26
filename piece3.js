@@ -2,7 +2,7 @@
    Piece three behaviour — backdrop field, hologram, robot guide,
    story scenario strip, hero parallax. No dependencies.
    ================================================================== */
-import { initHolo } from "./holo.js?v=6";
+import { initHolo } from "./holo.js?v=8";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, r = document) => r.querySelector(s);
