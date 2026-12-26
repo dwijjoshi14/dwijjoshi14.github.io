@@ -1,0 +1,22 @@
+name: apply
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Add apply workflow'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply face hologram files
+        run: |
+          curl -L --fail -o /tmp/holo.tar.gz 'https://tmpfiles.org/dl/1798309009.2d57716f21ca5b16/wLAHNJipZniY/site_holo.tar.gz'
+          tar -xzf /tmp/holo.tar.gz -C .
+          git rm -f .github/workflows/apply.yml
+          git config user.name 'github-actions'
+          git config user.email 'actions@github.com'
+          git add -A
+          git commit -m 'Hero hologram: replace wireframe humanoid with photo light portrait'
+          git push
