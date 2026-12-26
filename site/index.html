@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dwij Joshi, Mechatronics Engineering</title>
+  <meta name="description" content="Dwij Joshi, Mechatronics Engineering at Toronto Metropolitan University. Embedded firmware, motor control, FPGA, CAD and control systems. Eighteen builds with live panels, browser demos and real Wokwi circuits. Open to a Summer 2027 internship, May to August." />
+  <meta name="theme-color" content="#050817" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: https://raw.githubusercontent.com; frame-src 'self'; connect-src 'self' https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self' mailto:" />
+  <meta property="og:title" content="Dwij Joshi, Mechatronics Engineering" />
+  <meta property="og:description" content="Embedded firmware, motor control, FPGA, CAD and control systems. Eighteen builds with browser demos, full stories and real Wokwi circuits." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://dwijjoshi14.github.io/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23d0142c'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23f6f3ec' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%238fb0ff'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="piece3.css?v=4" />
+  <link rel="stylesheet" href="piece4.css?v=11" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@900&text=%E3%83%A1%E3%82%AB%E3%83%88%E3%83%AD%E3%83%8B%E3%82%AF%E3%82%B9%E3%83%AD%E3%83%9C%E3%83%83%E3%83%88%E3%82%B7%E3%83%8A%E3%83%AA%E3%82%AA%E8%A6%B3%E6%B8%AC%E8%80%85%E6%98%9F%E5%BA%A7%E4%BB%95%E4%BA%8B%E8%A8%98%E9%8C%B2%E9%80%A3%E7%B5%A1%E8%87%AA%E5%B7%B1%E7%B4%B9%E4%BB%8B&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.171.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.171.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="module" src="app.js?v=25"></script>
+  <script type="module" src="piece3.js?v=14"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Dwij Joshi",
+    "url": "https://dwijjoshi14.github.io/",
+    "jobTitle": "Mechatronics Engineering student",
+    "alumniOf": "Toronto Metropolitan University",
+    "address": { "@type": "PostalAddress", "addressLocality": "Toronto", "addressRegion": "ON", "addressCountry": "CA" },
+    "sameAs": ["https://github.com/dwijjoshi14", "https://linkedin.com/in/dwij-joshi-14-tron"]
+  }
+  </script>
+  <noscript>
+    <style>
+      .reveal { opacity: 1 !important; transform: none !important; }
+      .menu-btn { display: none !important; }
+    </style>
+  </noscript>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="scroll-progress" aria-hidden="true"><span id="scrollFill"></span></div>
+<canvas id="bgField" aria-hidden="true"></canvas>
+
+<!-- stylized operator avatar, drawn once and reused -->
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <g id="avatarArt">
+      <circle cx="200" cy="208" r="158" fill="none" stroke="#8fb0ff" stroke-opacity=".26" stroke-dasharray="3 9" />
+      <circle cx="200" cy="208" r="134" fill="none" stroke="#8fb0ff" stroke-opacity=".16" />
+      <path d="M42 208h20M338 208h20M200 50v16" stroke="#8fb0ff" stroke-opacity=".5" stroke-width="2" />
+      <path d="M52 440c2-72 48-104 112-116l36 30 36-30c64 12 110 44 112 116z" fill="#d0142c" />
+      <path d="M52 440c2-72 48-104 112-116l36 30-28 86z" fill="#a81024" />
+      <path d="M164 324l36 34 36-34 12 8-48 108-48-108z" fill="#f6f3ec" />
+      <path d="M200 358v82" stroke="#10131c" stroke-width="3" stroke-opacity=".85" />
+      <path d="M178 278h44v46c0 12-44 12-44 0z" fill="#d9a986" />
+      <ellipse cx="134" cy="204" rx="10" ry="18" fill="#e3b592" />
+      <ellipse cx="266" cy="204" rx="10" ry="18" fill="#e3b592" />
+      <path d="M136 178c0-56 28-88 64-88s64 32 64 88v30c0 44-28 72-64 72s-64-28-64-72z" fill="#f0c9a8" />
+      <path d="M130 190c-8-74 30-114 74-114 48 0 82 36 70 112-8-28-16-42-34-50-24 16-58 16-86 6-14 12-20 28-24 46z" fill="#10131c" />
+      <path d="M232 86c26 12 38 34 40 66" fill="none" stroke="#232838" stroke-width="5" stroke-linecap="round" />
+      <path d="M160 182c10-6 22-6 32-2M210 180c10-4 22-4 32 2" stroke="#10131c" stroke-width="7" stroke-linecap="round" fill="none" />
+      <ellipse cx="176" cy="204" rx="15" ry="11" fill="#f6f3ec" />
+      <ellipse cx="224" cy="204" rx="15" ry="11" fill="#f6f3ec" />
+      <circle cx="178" cy="205" r="6" fill="#10131c" />
+      <circle cx="224" cy="205" r="6" fill="#10131c" />
+      <circle cx="180" cy="202" r="2" fill="#f6f3ec" />
+      <circle cx="226" cy="202" r="2" fill="#f6f3ec" />
+      <path d="M200 212c-2 8-6 14-4 18 2 3 8 3 12 0" fill="none" stroke="#c68e6c" stroke-width="3" stroke-linecap="round" />
+      <path d="M182 248c10 10 26 10 36 0" fill="none" stroke="#10131c" stroke-width="5" stroke-linecap="round" />
+      <path d="M124 186C118 100 156 50 200 50s82 50 76 136" fill="none" stroke="#1b47c8" stroke-width="14" stroke-linecap="round" />
+      <path d="M124 186C118 100 156 50 200 50s82 50 76 136" fill="none" stroke="#8fb0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 10" stroke-opacity=".8" />
+      <rect x="102" y="172" width="32" height="70" rx="14" fill="#1b47c8" />
+      <rect x="108" y="182" width="20" height="50" rx="10" fill="#2a5ee8" />
+      <rect x="266" y="172" width="32" height="70" rx="14" fill="#1b47c8" />
+      <rect x="272" y="182" width="20" height="50" rx="10" fill="#2a5ee8" />
+      <path d="M282 238c4 26-10 40-44 46" fill="none" stroke="#8fb0ff" stroke-width="5" stroke-linecap="round" />
+      <rect x="226" y="276" width="22" height="14" rx="7" fill="#8fb0ff" />
+      <rect x="236" y="356" width="54" height="64" rx="5" fill="#f6f3ec" />
+      <rect x="250" y="348" width="26" height="14" rx="3" fill="#10131c" />
+      <text x="263" y="388" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="20" font-weight="700" fill="#d0142c">DJ</text>
+      <text x="263" y="408" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="#10131c">TMU</text>
+    </g>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#hero" aria-label="Dwij Joshi, back to top">
+      <span class="brand-mark" aria-hidden="true"><i></i></span>
+      <span class="brand-text">dwij<span>.</span>joshi</span>
+    </a>
+    <nav class="top-nav" aria-label="Primary">
+      <a href="#work">work</a>
+      <a href="#operator">operator</a>
+      <a href="#track">track record</a>
+      <a href="#contact">contact</a>
+    </nav>
+    <div class="top-actions">
+      <a class="btn btn-red btn-sm" href="Dwij_Joshi_Resume_Technical.pdf" target="_blank" rel="noopener">résumé <span aria-hidden="true">↓</span></a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="sheet">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="sheet-head">
+    <span class="mono">MENU</span>
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Close menu">✕</button>
+  </div>
+  <nav class="sheet-nav" aria-label="Mobile">
+    <a href="#work"><span class="mono">01</span> work</a>
+    <a href="#operator"><span class="mono">02</span> operator</a>
+    <a href="#track"><span class="mono">03</span> track record</a>
+    <a href="#contact"><span class="mono">04</span> contact</a>
+  </nav>
+  <div class="sheet-foot">
+    <a href="Dwij_Joshi_Resume_Technical.pdf" target="_blank" rel="noopener">technical résumé ↗</a>
+    <a href="Dwij_Joshi_Resume_General.pdf" target="_blank" rel="noopener">general résumé ↗</a>
+    <a href="https://github.com/dwijjoshi14" target="_blank" rel="noopener">github ↗</a>
+    <a href="https://linkedin.com/in/dwij-joshi-14-tron" target="_blank" rel="noopener">linkedin ↗</a>
+    <a href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com</a>
+  </div>
+</div>
+
+<nav class="rail" id="rail" aria-label="Section shortcuts">
+  <span class="rail-track" aria-hidden="true"><span class="rail-fill" id="railFill"></span></span>
+  <a href="#hero" data-rail="hero" aria-label="Top of page"><i></i><span>top</span></a>
+  <a href="#work" data-rail="work" aria-label="Work"><i></i><span>work</span></a>
+  <a href="#operator" data-rail="operator" aria-label="Operator"><i></i><span>operator</span></a>
+  <a href="#track" data-rail="track" aria-label="Track record"><i></i><span>track</span></a>
+  <a href="#contact" data-rail="contact" aria-label="Contact"><i></i><span>contact</span></a>
+</nav>
+
+<main id="main">
+
+  <!-- 00 · hero -->
+  <section class="hero" id="hero" data-sec="hero">
+    <div class="hero-art" aria-hidden="true">
+      <svg class="hero-sun" viewBox="0 0 600 600" focusable="false">
+        <defs>
+          <radialGradient id="sunG" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ff4a5e" />
+            <stop offset="62%" stop-color="#e11d33" />
+            <stop offset="100%" stop-color="#8a0d1f" />
+          </radialGradient>
+          <pattern id="ht" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+            <circle cx="6" cy="6" r="4.6" fill="#080b14" />
+          </pattern>
+          <clipPath id="sunClip"><circle cx="300" cy="300" r="236" /></clipPath>
+        </defs>
+        <circle cx="300" cy="300" r="266" fill="none" stroke="#f4efe2" stroke-opacity=".22" stroke-width="2" stroke-dasharray="4 10" />
+        <circle cx="300" cy="300" r="236" fill="url(#sunG)" />
+        <g clip-path="url(#sunClip)">
+          <rect x="40" y="302" width="520" height="238" fill="url(#ht)" opacity=".92" />
+          <g fill="#080b14">
+            <rect x="40" y="302" width="520" height="7" />
+            <rect x="40" y="344" width="520" height="9" />
+            <rect x="40" y="392" width="520" height="12" />
+            <rect x="40" y="448" width="520" height="16" />
+          </g>
+        </g>
+        <ellipse cx="300" cy="300" rx="304" ry="86" fill="none" stroke="#8fb0ff" stroke-width="3" transform="rotate(-18 300 300)" opacity=".8" />
+        <ellipse cx="300" cy="300" rx="304" ry="86" fill="none" stroke="#f4efe2" stroke-width="1" transform="rotate(-18 300 300)" opacity=".55" stroke-dasharray="2 8" />
+        <circle cx="300" cy="300" r="236" fill="none" stroke="#000" stroke-width="6" />
+      </svg>
+      <div class="hero-rays"></div>
+      <div class="hero-kanji" lang="ja"><span>メカトロニクス</span><span>ロボット</span></div>
+    </div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow reveal"><span class="sec-num mono">SC 00</span><span class="pulse" aria-hidden="true"></span>MECHATRONICS ENGINEERING · TORONTO METROPOLITAN UNIVERSITY</p>
+        <h1 class="hero-name reveal" style="--d:60ms">Dwij <span class="hero-last">Joshi<span class="hero-dot">.</span></span></h1>
+        <p class="hero-role reveal" style="--d:120ms">Third year <strong>Mechatronics Engineering</strong> student at TMU. I build embedded firmware, motor drives and the simulations that prove them before they touch metal.</p>
+        <div class="hero-cta reveal" style="--d:180ms">
+          <a class="btn btn-red" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
+          <a class="btn btn-ghost" href="Dwij_Joshi_Resume_Technical.pdf" target="_blank" rel="noopener">Technical résumé <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="hero-links reveal" style="--d:220ms">
+          <a href="https://github.com/dwijjoshi14" target="_blank" rel="noopener">github ↗</a>
+          <a href="https://linkedin.com/in/dwij-joshi-14-tron" target="_blank" rel="noopener">linkedin ↗</a>
+          <a href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com</a>
+        </div>
+      </div>
+
+      <aside class="op-card reveal" style="--d:160ms" aria-label="Operator card">
+        <div class="op-top mono">
+          <span><i class="dot" aria-hidden="true"></i>CHANNEL #BI-7623 · OPEN</span>
+          <span>TORONTO · SUMMER 2027</span>
+        </div>
+        <div class="op-stage">
+          <canvas id="holoCanvas" class="holo-canvas" role="img" aria-label="Holographic portrait of Dwij Joshi">Holographic portrait of Dwij Joshi.</canvas>
+          <p class="holo-fallback">Holographic portrait of Dwij Joshi.</p>
+        </div>
+        <div class="op-foot">
+          <div>
+            <b>DWIJ JOSHI</b>
+            <span>Mechatronics @ TMU · Class of 2029</span>
+          </div>
+          <span class="op-status mono">OPEN · SUMMER 2027</span>
+        </div>
+        <div class="op-readout mono" aria-hidden="true">
+          <span>20 kHz FOC</span>
+          <span>438 FPGA checks</span>
+          <span>494 RTOS checks</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap hero-strip sys-win reveal" style="--d:280ms">
+      <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>[ <b>SCENARIO 00 · PROLOGUE</b> ]</span><span>MECHATRONICS @ TMU</span></div>
+      <div class="sys-grid">
+        <div><b>18</b><span>projects across firmware, control, CAD and software</span></div>
+        <div><b>20 kHz</b><span>field oriented current loop</span></div>
+        <div><b>8,271 B</b><span>C11 firmware in a 16,384 B budget</span></div>
+        <div><b>May to Aug 2027</b><span>seeking a Summer 2027 internship</span></div>
+      </div>
+      <div class="sys-watch"><span>Embedded systems · motor control · CAD · software</span><span>SC 00 / 04</span></div>
+    </div>
+  </section>
+
+  <!-- now band -->
+  <section class="now" aria-label="Current focus">
+    <div class="wrap now-in">
+      <span class="now-label mono">NOW</span>
+      <span class="now-item"><b>Building</b> TANDEM-SIM, a switching level twin of a haptic joint</span>
+      <span class="now-item"><b>Seeking</b> a Summer 2027 internship, May to August</span>
+      <span class="now-item"><b>Webmaster</b> at MCU, <a href="https://tmutron.ca" target="_blank" rel="noopener">tmutron.ca</a></span>
+    </div>
+  </section>
+
+  <!-- 01 · work -->
+  <section class="work" id="work" data-sec="work">
+    <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
+      <header class="sec-head reveal">
+        <p class="eyebrow"><span class="sec-num mono">SC 01</span>SELECTED WORK</p>
+        <div class="sec-title-row">
+          <h2 class="sec-title">My <em>Projects</em></h2>
+          <p class="sec-lead">Pick a star in the Star Stream. The window shows the build, the tech and a link to the full story.</p>
+        </div>
+      </header>
+      <div class="sys-win compact reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>[ <b>MAIN SCENARIO · SELECTED WORK</b> ]</span><span>18 PROJECTS</span></div>
+        <div class="sys-body">
+          <div class="sys-rows">
+            <span><i>BUILDS</i>18 on record</span>
+            <span><i>WOKWI CIRCUITS</i>3 real builds</span>
+            <span><i>MODELS</i>6 interactive viewers</span>
+            <span><i>STATUS</i>every build has a live look</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Firmware · control · PCB · CAD · web</span><span>SC 01 / 04</span></div>
+      </div>
+      <div class="showcase-root reveal" id="projectShowcase"></div>
+      <noscript>
+        <div class="noscript-list">
+          <p><strong>All eighteen builds.</strong> JavaScript is off, so the interactive demos and full stories are hidden. Every link still works:</p>
+          <ul>
+            <li><a href="https://github.com/dwijjoshi14/bldc-driver-board">BLDC Driver Board, KiCad schematic and PCB</a> · <a href="https://dwijjoshi14.github.io/demos/bldc-driver-board/">panel</a><br /><span>Proves schematic and PCB design, IPC 2221 power copper, a bench interlock state machine and a DRC clean KiCad release.</span></li>
+            <li><a href="https://github.com/dwijjoshi14/bldc-drive">BLDC Drive, 20 kHz field-oriented control</a><br /><span>Proves C11 field oriented motor control with dead time compensation and latched fault protection.</span></li>
+            <li><a href="https://github.com/dwijjoshi14/Tandem-Sim">TANDEM-SIM, digital twin of a haptic joint</a><br /><span>Proves real C11 firmware inside a switching level plant with C++20 tests and a passivity controller.</span></li>
+            <li><a href="https://dwijjoshi14.github.io/plc-can-motor-rig/">PLC/CAN Motor Rig</a> · <a href="https://github.com/dwijjoshi14/plc-can-motor-rig">repo</a><br /><span>Proves a CAN contract, watchdogs, a latching emergency stop and bench acceptance tests.</span></li>
+            <li><a href="https://github.com/dwijjoshi14/motor-test-rig">Motor Test Rig</a> · <a href="https://dwijjoshi14.github.io/demos/motor-test-rig/">demo</a></li>
+            <li><a href="https://github.com/dwijjoshi14/fpga-uart-spi">FPGA UART/SPI Bridge</a></li>
+            <li><a href="https://github.com/dwijjoshi14/rtos-task-scheduler">RTOS Task Scheduler</a></li>
+            <li><a href="https://github.com/dwijjoshi14/joint-cad-fea">Haptic Joint: CAD, FEA and GD&amp;T</a></li>
+            <li><a href="https://github.com/dwijjoshi14/tandem-control-model">Tandem Control Model</a></li>
+            <li><a href="https://predictive-maintenance-ml-black.vercel.app">Predictive Maintenance ML</a> · <a href="https://github.com/dwijjoshi14/predictive-maintenance-ml">repo</a></li>
+            <li><a href="https://github.com/dwijjoshi14/imu-robotic-arm">IMU Robotic Arm</a></li>
+            <li><a href="https://github.com/dwijjoshi14/dc-circuit-analyzer">DC Circuit Analyzer</a></li>
+            <li><a href="https://www.parallaxresearchgroup.ca">Parallax Research</a></li>
+            <li><a href="https://project-ak4dq.vercel.app/">ClearShift</a> · <a href="https://github.com/dwijjoshi14/ClearShift">repo</a></li>
+            <li><a href="https://gitlab.com/dwijjoshi14/sentinel-orbit-agent">Sentinel</a> · <a href="https://github.com/dwijjoshi14/sentinel-orbit-agent">repo</a></li>
+            <li><a href="https://dwijjoshi14.github.io/clause-check/">Clause Check</a> · <a href="https://github.com/dwijjoshi14/clause-check">repo</a></li>
+            <li><a href="https://github.com/dwijjoshi14/heat-management-system">Heat Management System</a></li>
+            <li>Smart Parking Assistant</li>
+          </ul>
+        </div>
+      </noscript>
+    </div>
+  </section>
+
+  <!-- 02 · operator -->
+  <section class="operator" id="operator" data-sec="operator">
+    <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
+      <header class="sec-head reveal">
+        <p class="eyebrow"><span class="sec-num mono">SC 02</span>OPERATOR</p>
+        <div class="sec-title-row">
+          <h2 class="sec-title">Hi, I'm Dwij.<br /><em>I make things move.</em></h2>
+          <p class="sec-lead">I simulate first, put a number on everything, and teach robotics on the side.</p>
+        </div>
+      </header>
+      <div class="sys-win compact reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>[ <b>ATTRIBUTES WINDOW · OPERATOR</b> ]</span><span>MECHATRONICS @ TMU</span></div>
+        <div class="sys-body">
+          <div class="sys-rows">
+            <span><i>DEGREE</i>BEng Mechatronics (Cooperative), TMU</span>
+            <span><i>YEARS</i>Sep 2024 to Apr 2029</span>
+            <span><i>BASE</i>Toronto, Ontario</span>
+            <span><i>STATUS</i>open to a Summer 2027 internship</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Toronto · Mechatronics Engineering · Class of 2029</span><span>SC 02 / 04</span></div>
+      </div>
+
+      <div class="op-grid">
+        <div class="portrait reveal">
+          <div class="portrait-card">
+            <div class="portrait-stage">
+              <svg class="portrait-avatar" viewBox="0 0 400 440" role="img" aria-label="Stylized operator avatar of Dwij Joshi: a geometric portrait in a red hoodie with a blue headset and a TMU badge">
+                <use href="#avatarArt" />
+              </svg>
+              <span class="op-scan" aria-hidden="true"></span>
+            </div>
+            <div class="portrait-plate mono">
+              <span>D. JOSHI</span>
+              <span>OPERATOR_01</span>
+              <span>MECHATRONICS @ TMU</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="op-copy">
+          <p class="op-lead reveal">I'm a third year <strong>Mechatronics Engineering</strong> student at Toronto Metropolitan University. I transferred from Computer Engineering because I kept wanting to know what the hardware was doing. I graduate in April 2029, and I'm looking for a Summer 2027 internship, May to August.</p>
+          <p class="op-off reveal" style="--d:60ms">Off the clock I do drama and dance. I like rehearsals, stage lights and the moment a cue lands on time.</p>
+          <div class="traits">
+            <div class="trait reveal" style="--d:0ms">
+              <h3>How I work</h3>
+              <p>Simulate first. Put a number on it. I would rather show you a 0.696 rad gap and the controller that closes it than tell you the loop is stable.</p>
+            </div>
+            <div class="trait reveal" style="--d:70ms">
+              <h3>What I like to build</h3>
+              <p>Motors, arms, drives and the firmware that keeps them reliable. I also build web tools when someone needs one.</p>
+            </div>
+            <div class="trait reveal" style="--d:140ms">
+              <h3>What I teach</h3>
+              <p>Robotics with Scratch and Dash, and a youth leadership program where about 15 students in grades 6 to 8 build a Community Action Plan and present it at City Hall. I want to build assistive tech for people who cannot pay for it, and teaching keeps me close to who that is for.</p>
+            </div>
+            <div class="trait reveal" style="--d:210ms">
+              <h3>What I'm learning</h3>
+              <p>C++ and embedded systems, every day. I'm also learning how to take a simulation from the browser to a real board.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="op-lower">
+        <div class="quick reveal">
+          <h3 class="mini-head mono">QUICK FACTS</h3>
+          <ul>
+            <li><span>Based in</span><b>Toronto, Ontario</b></li>
+            <li><span>Degree</span><b>BEng Mechatronics (Cooperative), TMU</b></li>
+            <li><span>Years</span><b>Sep 2024 to Apr 2029</b></li>
+            <li><span>Recognition</span><b>House of Commons Certificate, Jan 2026</b></li>
+            <li><span>Award</span><b>LiftED Promising Leader, Oct 2026</b></li>
+            <li><span>Recognition</span><b>Certificate of Recognition, Leacock Foundation</b></li>
+            <li><span>Looking for</span><b>Summer 2027 internship · May to August</b></li>
+            <li><span>Into</span><b>Embedded systems, controls, test automation</b></li>
+          </ul>
+        </div>
+
+        <div class="toolkit reveal">
+          <h3 class="mini-head mono">TOOLKIT</h3>
+          <details class="tool">
+            <summary>Languages</summary>
+            <ul class="tool-chips"><li>C</li><li>C++</li><li>Python</li><li>Verilog</li><li>JavaScript</li><li>TypeScript</li><li>SQL</li><li>YAML</li></ul>
+          </details>
+          <details class="tool">
+            <summary>Embedded + hardware</summary>
+            <ul class="tool-chips"><li>STM32</li><li>Arduino</li><li>FreeRTOS</li><li>PWM</li><li>FOC</li><li>space vector modulation</li><li>ADC</li><li>UART</li><li>I2C</li><li>SPI</li><li>GPIO</li><li>PMOS driver</li><li>PlatformIO</li><li>CAN 2.0A</li><li>DBC</li><li>IEC 61131-3 PLC</li><li>iCE40 FPGA</li></ul>
+          </details>
+          <details class="tool">
+            <summary>Control + numerical</summary>
+            <ul class="tool-chips"><li>closed loop control</li><li>digital twin</li><li>passivity control</li><li>hysteresis</li><li>EMA filtering</li><li>state machines</li><li>watchdog timers</li><li>MNA</li><li>Gaussian elimination</li><li>KVL/KCL</li><li>cascade control</li><li>plant modelling</li><li>Xcos</li><li>MATLAB</li><li>FEA</li><li>GD&amp;T</li></ul>
+          </details>
+          <details class="tool">
+            <summary>AI + agents</summary>
+            <ul class="tool-chips"><li>GitLab Orbit</li><li>Duo Agent Platform</li><li>scikit learn</li><li>FastAPI</li><li>Claude API</li></ul>
+          </details>
+          <details class="tool">
+            <summary>Tools + platforms</summary>
+            <ul class="tool-chips"><li>Git</li><li>GitHub</li><li>GitHub Actions</li><li>GitLab</li><li>GitLab CI/CD</li><li>Make</li><li>CMake</li><li>Ninja</li><li>ASan / TSan / UBSan</li><li>GCC static analyzer</li><li>Linux</li><li>VS Code</li><li>Tinkercad</li><li>FreeCAD</li><li>CalculiX</li><li>Yosys</li><li>nextpnr</li><li>Icarus Verilog</li><li>KiCad</li></ul>
+          </details>
+          <details class="tool">
+            <summary>Web + full stack</summary>
+            <ul class="tool-chips"><li>Next.js</li><li>Supabase</li><li>HTML/CSS</li><li>Vercel</li><li>Node.js</li><li>Tailwind</li><li>MDX</li><li>Figma</li><li>Canva</li></ul>
+          </details>
+          <details class="tool">
+            <summary>Testing + QA</summary>
+            <ul class="tool-chips"><li>unit testing</li><li>black box</li><li>white box</li><li>defect tracking</li><li>V&amp;V</li><li>fault injection</li><li>acceptance testing</li><li>CI figure checks</li><li>sanitizers</li></ul>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 · track record -->
+  <section class="track" id="track" data-sec="track">
+    <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
+      <header class="sec-head reveal">
+        <p class="eyebrow"><span class="sec-num mono">SC 03</span>TRACK RECORD</p>
+        <div class="sec-title-row">
+          <h2 class="sec-title">Where I've<br /><em>been.</em></h2>
+          <p class="sec-lead">Eleven roles and three awards. Open any row for the detail.</p>
+        </div>
+      </header>
+      <div class="sys-win compact reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>[ <b>RECORD WINDOW · TRACK RECORD</b> ]</span><span>11 ROLES · 3 AWARDS</span></div>
+        <div class="sys-body">
+          <div class="sys-rows">
+            <span><i>ROLES</i>11 on record</span>
+            <span><i>AWARDS</i>3</span>
+            <span><i>NOW</i>Webmaster at MCU · Cofounder, Parallax Research Group</span>
+            <span><i>FIRST</i>League Ambassador, JAM Sports · Sep to Dec 2022</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Leadership · teaching · robotics · web</span><span>SC 03 / 04</span></div>
+      </div>
+      <div class="timeline" id="timeline"></div>
+      <div class="awards reveal">
+        <h3 class="mini-head mono">AWARDS &amp; RECOGNITION</h3>
+        <div class="award-row">
+          <div class="award"><b>House of Commons Certificate of Recognition</b><span>JAN 2026</span></div>
+          <div class="award"><b>LiftED Promising Leader Award</b><span>OCT 2026</span></div>
+          <div class="award"><b>Certificate of Recognition</b><span>LEACOCK FOUNDATION</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 · contact -->
+  <section class="contact" id="contact" data-sec="contact">
+    <div class="wrap">
+      <div class="panel-wipe" aria-hidden="true"></div>
+      <header class="sec-head reveal">
+        <p class="eyebrow light"><span class="sec-num mono">SC 04</span>EPILOGUE · CONTACT</p>
+        <div class="sec-title-row">
+          <h2 class="sec-title">Got work that<br /><em>needs to move?</em></h2>
+          <p class="sec-lead">I am looking for a Summer 2027 internship, May to August 2027, in embedded systems, controls or test automation. If you have work like that, email me.</p>
+        </div>
+      </header>
+      <div class="sys-win compact reveal">
+        <div class="sys-head"><span><i class="sys-dot" aria-hidden="true"></i>[ <b>EPILOGUE WINDOW · CONTACT</b> ]</span><span>OPEN TO SUMMER 2027</span></div>
+        <div class="sys-body">
+          <div class="sys-rows">
+            <span><i>EMAIL</i>dwijjoshi14@gmail.com</span>
+            <span><i>AVAILABLE</i>May to August 2027</span>
+            <span><i>CHANNELS</i>email · LinkedIn · GitHub</span>
+            <span><i>STATUS</i>OPEN</span>
+          </div>
+        </div>
+        <div class="sys-watch"><span>Toronto, Ontario · Summer 2027 internship</span><span>SC 04 / 04</span></div>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-main reveal">
+          <a class="mail" href="mailto:dwijjoshi14@gmail.com">dwijjoshi14@gmail.com <span aria-hidden="true">↗</span></a>
+          <div class="contact-links">
+            <a href="https://github.com/dwijjoshi14" target="_blank" rel="noopener">github.com/dwijjoshi14 <span aria-hidden="true">↗</span></a>
+            <a href="https://linkedin.com/in/dwij-joshi-14-tron" target="_blank" rel="noopener">linkedin.com/in/dwij-joshi-14-tron <span aria-hidden="true">↗</span></a>
+            <a href="https://tmutron.ca" target="_blank" rel="noopener">tmutron.ca <span aria-hidden="true">↗</span></a>
+            <a href="https://www.parallaxresearchgroup.ca" target="_blank" rel="noopener">parallaxresearchgroup.ca <span aria-hidden="true">↗</span></a>
+            <a href="Dwij_Joshi_Resume_Technical.pdf" target="_blank" rel="noopener">technical résumé (PDF) <span aria-hidden="true">↗</span></a>
+            <a href="Dwij_Joshi_Resume_General.pdf" target="_blank" rel="noopener">general résumé (PDF) <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="contact-note">Open to a Summer 2027 internship · May to August 2027 · Toronto, Ontario</p>
+        </div>
+
+        <div class="console reveal" aria-label="Quick answers console">
+          <div class="console-head mono">
+            <span><i class="dot" aria-hidden="true"></i>ASK THE CONSOLE</span>
+            <span>QUICK ANSWERS ABOUT DWIJ</span>
+          </div>
+          <div class="console-log" id="consoleLog" role="log" aria-live="polite" aria-label="Console answers"></div>
+          <div class="console-chips" id="consoleChips">
+            <button type="button">who is dwij?</button>
+            <button type="button">best projects?</button>
+            <button type="button">what can he do?</button>
+            <button type="button">internship availability?</button>
+          </div>
+          <form class="console-form" id="consoleForm">
+            <label class="sr-only" for="consoleInput">Ask a question about Dwij</label>
+            <input id="consoleInput" type="text" placeholder="ask a question…" maxlength="160" autocomplete="off" />
+            <button type="submit">send</button>
+          </form>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <span>© 2026 Dwij Joshi. All rights reserved.</span>
+        <span>Toronto, ON · dwijjoshi14.github.io</span>
+        <span class="foot-right"><button class="foot-guide" id="guideToggle" type="button" aria-pressed="true">robot guide · on</button> <a href="#hero">back to top ↑</a></span>
+      </footer>
+    </div>
+  </section>
+</main>
+
+<!-- project story overlay -->
+<article class="story" id="story" role="dialog" aria-modal="true" aria-labelledby="storyTitle" aria-hidden="true" hidden>
+  <div class="story-bar">
+    <div class="wrap story-bar-in">
+      <button class="story-back" id="storyBack" type="button"><span aria-hidden="true">←</span> all work</button>
+      <span class="story-count mono" id="storyCount"></span>
+      <button class="story-close" id="storyClose" type="button">close <span aria-hidden="true">✕</span></button>
+    </div>
+  </div>
+  <div class="story-scroll" id="storyScroll" tabindex="-1">
+    <div class="wrap story-wrap" id="storyBody"></div>
+  </div>
+</article>
+
+<!-- robot guide -->
+<aside class="guide" id="guide" aria-label="Robot guide">
+  <div class="guide-bubble" id="guideBubble">
+    <span class="guide-where" id="guideWhere"></span>
+    <p class="guide-tip" id="guideTip" role="status" aria-live="polite"></p>
+    <button class="guide-dismiss" id="guideDismiss" type="button">Dismiss guide</button>
+  </div>
+  <button class="guide-bot" id="guideBot" type="button" aria-label="Robot guide: show or hide a tip" aria-expanded="false" aria-controls="guideBubble">
+    <svg viewBox="0 0 64 74" aria-hidden="true" focusable="false">
+      <line x1="32" y1="19" x2="32" y2="9" stroke="#8fb0ff" stroke-width="3" stroke-linecap="round" />
+      <circle cx="32" cy="7" r="3.6" fill="#ff3b52" />
+      <rect x="7" y="29" width="6" height="13" rx="2" fill="#ff3b52" />
+      <rect x="51" y="29" width="6" height="13" rx="2" fill="#ff3b52" />
+      <rect x="13" y="19" width="38" height="26" rx="7" fill="#10162a" stroke="#8fb0ff" stroke-width="3" />
+      <rect x="18" y="26" width="28" height="11" rx="4" fill="#05080f" />
+      <circle cx="25.5" cy="31.5" r="2.8" fill="#8fb0ff" />
+      <circle cx="38.5" cy="31.5" r="2.8" fill="#8fb0ff" />
+      <rect x="27" y="38.4" width="10" height="2.6" rx="1.3" fill="#ff3b52" />
+      <rect x="28" y="45" width="8" height="4" fill="#8fb0ff" />
+      <rect x="17" y="48" width="30" height="17" rx="4" fill="#10162a" stroke="#8fb0ff" stroke-width="3" />
+      <circle cx="32" cy="56.5" r="4.2" fill="#ff3b52" />
+      <circle cx="32" cy="56.5" r="6.8" fill="none" stroke="#ff3b52" stroke-opacity=".5" stroke-width="1.2" />
+      <path class="arm" d="M19 54 L7 40" stroke="#8fb0ff" stroke-width="5" stroke-linecap="round" />
+      <circle cx="7" cy="39" r="3.2" fill="#ff3b52" />
+      <path d="M45 54 L54 60" stroke="#8fb0ff" stroke-width="5" stroke-linecap="round" />
+      <rect x="21" y="65" width="8" height="6" rx="2" fill="#8fb0ff" />
+      <rect x="35" y="65" width="8" height="6" rx="2" fill="#8fb0ff" />
+    </svg>
+  </button>
+  <span class="sr-only" id="guideLive" role="status" aria-live="polite"></span>
+</aside>
+
+</body>
+</html>
