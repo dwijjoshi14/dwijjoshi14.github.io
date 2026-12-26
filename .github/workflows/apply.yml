@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply full site pass files
         run: |
-          curl -L --fail -o /tmp/site_pass.tar.gz 'https://tmpfiles.org/dl/wyAXNyIphzuw/site_pass.tar.gz'
+          curl -L --fail -o /tmp/site_pass.tar.gz 'https://tmpfiles.org/dl/1798311536.04ee485d8a412c37/wyAXNyIphzuw/site_pass.tar.gz'
           tar -xzf /tmp/site_pass.tar.gz -C .
           git rm -f .github/workflows/apply.yml
           git config user.name 'github-actions'
