@@ -1,8 +1,7 @@
 /* ==================================================================
-   Piece three behaviour — backdrop field, hologram, robot guide,
+   Piece three behaviour — backdrop field, robot guide,
    story scenario strip, hero parallax. No dependencies.
    ================================================================== */
-import { initHolo } from "./holo.js?v=8";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = (s, r = document) => r.querySelector(s);
@@ -227,9 +226,7 @@ function initBackdrop() {
   start();
 }
 
-/* ── 2. hologram: see holo.js ────────────────────────────────── */
-
-/* ── 3. scenario strip inside each story ──────────────────────── */
+/* ── 2. scenario strip inside each story ──────────────────────── */
 function initStoryStrip() {
   const storyBody = $("#storyBody");
   if (!storyBody) return;
@@ -590,7 +587,6 @@ function initGuide() {
 
 /* ── boot ─────────────────────────────────────────────────────── */
 initBackdrop();
-initHolo();
 initStoryStrip();
 initHeroParallax();
 initGuide();
