@@ -225,235 +225,207 @@ function initBackdrop() {
   start();
 }
 
-/* ── 2. holographic operator figure ───────────────────────────── */
+/* ── 2. holographic operator portrait ─────────────────────────── */
 function initHolo() {
   const c = $("#holoCanvas");
   const stage = c && c.closest(".op-stage");
   if (!c || !stage) return;
   const ctx = c.getContext("2d");
   if (!ctx) return;
-  stage.classList.add("is-holo");
 
-  const FOV = 5.2;
   let W = 0;
   let H = 0;
   let visible = true;
   let running = false;
   let raf = 0;
-  let lastT = 0;
   let tPrev = 0;
   let clock = 0;
-  let spin = 0.6;
-  let yaw = 0;
-  let pitch = 0;
-  let tyaw = 0;
-  let tpitch = 0;
-  let swapImg = null;
+  let face = null;
 
-  /* swap point: set "holo" in assets/models/index.json to a file under assets/ */
-  fetch("assets/models/index.json", { cache: "no-cache" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => {
-      const file = j && typeof j.holo === "string" ? j.holo.trim() : "";
-      if (!file) return;
-      const img = new Image();
-      img.onload = () => {
-        swapImg = img;
-        if (!running) draw(0);
-      };
-      img.src = "assets/" + file.replace(/^\/+/, "");
-    })
-    .catch(() => {});
-
-  /* ---- wireframe model, y up, z toward reader ---- */
-  const model = [];
-  const add = (pts, kind, w) => model.push({ pts, kind, w: w || 1 });
-
-  function loft(levels, n, kind, w, verts) {
-    for (const lv of levels) {
-      const pts = [];
-      for (let i = 0; i <= n; i++) {
-        const a = (i / n) * Math.PI * 2;
-        pts.push([Math.cos(a) * lv.rx, lv.y, Math.sin(a) * lv.rz + (lv.z || 0)]);
-      }
-      add(pts, kind, w || 1.2);
-    }
-    if (verts) {
-      for (let k = 0; k < verts; k++) {
-        const a = (k / verts) * Math.PI * 2;
-        const pts = levels.map((lv) => [
-          Math.cos(a) * lv.rx,
-          lv.y,
-          Math.sin(a) * lv.rz + (lv.z || 0),
-        ]);
-        add(pts, kind, 0.8);
-      }
-    }
-  }
-
-  function tube(a, b, r0, r1, n, kind, w) {
-    const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const len = Math.hypot(d[0], d[1], d[2]) || 1e-6;
-    d[0] /= len;
-    d[1] /= len;
-    d[2] /= len;
-    const ref = Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
-    let u = [d[1] * ref[2] - d[2] * ref[1], d[2] * ref[0] - d[0] * ref[2], d[0] * ref[1] - d[1] * ref[0]];
-    const ul = Math.hypot(u[0], u[1], u[2]) || 1;
-    u = u.map((v) => v / ul);
-    const v = [d[1] * u[2] - d[2] * u[1], d[2] * u[0] - d[0] * u[2], d[0] * u[1] - d[1] * u[0]];
-    const steps = 4;
-    for (let s = 0; s <= steps; s++) {
-      const t = s / steps;
-      const r = r0 + (r1 - r0) * t;
-      const cx = a[0] + d[0] * len * t;
-      const cy = a[1] + d[1] * len * t;
-      const cz = a[2] + d[2] * len * t;
-      const pts = [];
-      for (let i = 0; i <= n; i++) {
-        const ang = (i / n) * Math.PI * 2;
-        const ca = Math.cos(ang) * r;
-        const sa = Math.sin(ang) * r;
-        pts.push([cx + u[0] * ca + v[0] * sa, cy + u[1] * ca + v[1] * sa, cz + u[2] * ca + v[2] * sa]);
-      }
-      add(pts, kind, s === 0 || s === steps ? w || 1.5 : 0.75);
-    }
-    for (let k = 0; k < n; k += Math.max(1, Math.round(n / 4))) {
-      const ang = (k / n) * Math.PI * 2;
-      const ca = Math.cos(ang);
-      const sa = Math.sin(ang);
-      const o = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
-      const p0 = [a[0] + o[0] * r0, a[1] + o[1] * r0, a[2] + o[2] * r0];
-      const p1 = [b[0] + o[0] * r1, b[1] + o[1] * r1, b[2] + o[2] * r1];
-      add([p0, [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2], p1], kind, 0.75);
-    }
-  }
-
-  // legs
-  for (const s of [-1, 1]) {
-    tube([s * 0.15, 0.92, 0], [s * 0.17, 0.52, 0.03], 0.12, 0.085, 10, "body", 1.5);
-    tube([s * 0.17, 0.52, 0.03], [s * 0.16, 0.13, 0], 0.085, 0.065, 10, "body", 1.4);
-    tube([s * 0.16, 0.13, 0], [s * 0.16, 0.03, 0.1], 0.07, 0.075, 8, "accent", 1.3);
-  }
-  // pelvis
-  loft(
-    [
-      { y: 0.82, rx: 0.2, rz: 0.13 },
-      { y: 0.9, rx: 0.24, rz: 0.15 },
-      { y: 0.97, rx: 0.22, rz: 0.14 },
-    ],
-    18,
-    "body",
-    1.3,
-    8
-  );
-  // torso
-  loft(
-    [
-      { y: 0.97, rx: 0.22, rz: 0.14 },
-      { y: 1.06, rx: 0.23, rz: 0.15 },
-      { y: 1.15, rx: 0.28, rz: 0.17 },
-      { y: 1.24, rx: 0.34, rz: 0.185 },
-      { y: 1.32, rx: 0.39, rz: 0.19 },
-      { y: 1.38, rx: 0.3, rz: 0.16 },
-    ],
-    22,
-    "body",
-    1.4,
-    12
-  );
-  // chest diamond + core seat
-  add(
-    [
-      [0, 1.28, 0.19],
-      [0.12, 1.17, 0.2],
-      [0, 1.06, 0.19],
-      [-0.12, 1.17, 0.2],
-      [0, 1.28, 0.19],
-    ],
-    "accent",
-    1.4
-  );
-  // shoulders + arms + hands
-  for (const s of [-1, 1]) {
-    tube([s * 0.36, 1.34, 0], [s * 0.49, 1.28, 0], 0.11, 0.09, 10, "body", 1.5);
-    tube([s * 0.49, 1.28, 0], [s * 0.6, 0.99, 0.04], 0.085, 0.07, 10, "body", 1.4);
-    tube([s * 0.6, 0.99, 0.04], [s * 0.63, 0.69, 0.14], 0.07, 0.055, 10, "body", 1.3);
-    tube([s * 0.63, 0.69, 0.14], [s * 0.63, 0.57, 0.17], 0.055, 0.035, 8, "accent", 1.2);
-    for (const f of [-1, 0, 1]) {
-      add(
-        [
-          [s * 0.63 + f * 0.022, 0.57, 0.17],
-          [s * 0.63 + f * 0.045, 0.49, 0.2 + Math.abs(f) * 0.01],
-        ],
-        "inner",
-        1
-      );
-    }
-  }
-  // neck
-  tube([0, 1.37, 0], [0, 1.49, 0], 0.075, 0.07, 8, "body", 1.4);
-  // head: stacked latitude rings + longitude arcs
-  const HC = [0, 1.66, 0.01];
-  const HRX = 0.185;
-  const HRY = 0.225;
-  const HRZ = 0.2;
-  for (const lat of [-58, -30, 0, 30, 58]) {
-    const a = (lat * Math.PI) / 180;
-    const pts = [];
-    for (let i = 0; i <= 22; i++) {
-      const t = (i / 22) * Math.PI * 2;
-      pts.push([HC[0] + Math.cos(t) * HRX * Math.cos(a), HC[1] + Math.sin(a) * HRY, HC[2] + Math.sin(t) * HRZ * Math.cos(a)]);
-    }
-    add(pts, "body", lat === 0 ? 1.5 : 1.1);
-  }
-  for (let k = 0; k < 6; k++) {
-    const a = (k / 6) * Math.PI * 2;
-    const pts = [];
-    for (let i = 0; i <= 14; i++) {
-      const lat = -Math.PI / 2 + (i / 14) * Math.PI;
-      pts.push([HC[0] + Math.cos(a) * HRX * Math.cos(lat), HC[1] + Math.sin(lat) * HRY, HC[2] + Math.sin(a) * HRZ * Math.cos(lat)]);
-    }
-    add(pts, "inner", 0.85);
-  }
-  // visor line across the face
-  {
-    const pts = [];
-    for (let i = 0; i <= 12; i++) {
-      const t = -0.82 + (i / 12) * 1.64;
-      const a = Math.asin(t * Math.sin(1.02));
-      pts.push([HC[0] + Math.sin(t) * HRX * 0.95, HC[1] + 0.02, HC[2] + Math.cos(a) * HRZ * 0.99]);
-    }
-    add(pts, "accent", 1.6);
-  }
-  // orbit rings around the figure
-  const ORBITS = [
-    { r: 0.84, tx: 0.42, tz: 0.0, kind: "orbit", speed: 0.7, off: 0, sat: "#ffe7ad" },
-    { r: 0.74, tx: -0.6, tz: 0.34, kind: "orbit2", speed: 0.55, off: 2.1, sat: "#ff3b52" },
-    { r: 0.92, tx: 0.16, tz: -0.42, kind: "orbit", speed: 0.48, off: 4.2, sat: "#f5f0e2" },
-  ];
-  function orbitPoint(o, a, phase) {
-    const x0 = Math.cos(a + phase) * o.r;
-    const z0 = Math.sin(a + phase) * o.r;
-    const y1 = -z0 * Math.sin(o.tx);
-    const z1 = z0 * Math.cos(o.tx);
-    const x2 = x0 * Math.cos(o.tz) - y1 * Math.sin(o.tz);
-    const y2 = x0 * Math.sin(o.tz) + y1 * Math.cos(o.tz);
-    return [x2, y2 + 1.05, z1];
-  }
-  for (const o of ORBITS) {
-    const pts = [];
-    for (let i = 0; i <= 72; i++) pts.push(orbitPoint(o, (i / 72) * Math.PI * 2, 0));
-    add(pts, o.kind, 1);
-  }
-
-  const STYLE = {
-    body: { stroke: "rgba(143,176,255,0.95)", glow: "rgba(91,142,255,0.2)", w: 1.25, gw: 4 },
-    inner: { stroke: "rgba(143,176,255,0.42)", glow: null, w: 0.8, gw: 0 },
-    accent: { stroke: "rgba(255,59,82,0.96)", glow: "rgba(255,59,82,0.24)", w: 1.5, gw: 4.5 },
-    orbit: { stroke: "rgba(143,176,255,0.42)", glow: null, w: 1, gw: 0, dash: [3, 5] },
-    orbit2: { stroke: "rgba(255,59,82,0.5)", glow: null, w: 1, gw: 0, dash: [2, 4] },
+  const smooth = (a, b, x) => {
+    const t = clamp((x - a) / (b - a), 0, 1);
+    return t * t * (3 - 2 * t);
   };
+
+  /* drifting light points around the portrait, never over the face */
+  const SPECKS = [
+    { x: 0.12, y: 0.2, r: 1.5, ph: 0.4, sp: 0.21, tw: 1.8, amp: 0.018, red: false },
+    { x: 0.86, y: 0.17, r: 1.8, ph: 2.1, sp: 0.16, tw: 2.2, amp: 0.016, red: true },
+    { x: 0.08, y: 0.5, r: 1.2, ph: 4.0, sp: 0.19, tw: 2.6, amp: 0.014, red: false },
+    { x: 0.92, y: 0.44, r: 1.4, ph: 1.2, sp: 0.23, tw: 1.9, amp: 0.012, red: false },
+    { x: 0.16, y: 0.78, r: 1.7, ph: 3.1, sp: 0.17, tw: 2.4, amp: 0.02, red: false },
+    { x: 0.84, y: 0.76, r: 1.5, ph: 5.2, sp: 0.2, tw: 2.0, amp: 0.018, red: true },
+    { x: 0.42, y: 0.08, r: 1.1, ph: 0.9, sp: 0.24, tw: 2.8, amp: 0.015, red: false },
+    { x: 0.63, y: 0.07, r: 1.3, ph: 3.8, sp: 0.18, tw: 2.1, amp: 0.016, red: false },
+    { x: 0.26, y: 0.9, r: 1.2, ph: 2.7, sp: 0.22, tw: 2.5, amp: 0.014, red: false },
+    { x: 0.74, y: 0.9, r: 1.3, ph: 1.6, sp: 0.15, tw: 2.3, amp: 0.015, red: false },
+    { x: 0.3, y: 0.34, r: 1.0, ph: 5.9, sp: 0.27, tw: 3.0, amp: 0.01, red: false },
+    { x: 0.7, y: 0.57, r: 1.0, ph: 2.3, sp: 0.25, tw: 2.9, amp: 0.012, red: true },
+  ];
+
+  function makeLayer(iw, ih) {
+    const cv = document.createElement("canvas");
+    cv.width = iw;
+    cv.height = ih;
+    const cx = cv.getContext("2d");
+    const img = cx.createImageData(iw, ih);
+    return { cv, cx, img, d: img.data };
+  }
+
+  function blurLayer(source, px) {
+    const cv = document.createElement("canvas");
+    cv.width = source.width;
+    cv.height = source.height;
+    const cx = cv.getContext("2d");
+    if (!cx) return source;
+    cx.imageSmoothingEnabled = true;
+    cx.imageSmoothingQuality = "high";
+    if ("filter" in cx) cx.filter = "blur(" + px + "px)";
+    cx.drawImage(source, 0, 0);
+    return cv;
+  }
+
+  function buildFace(img) {
+    const iw = img.naturalWidth || img.width;
+    const ih = img.naturalHeight || img.height;
+    if (!iw || !ih) return null;
+
+    const src = document.createElement("canvas");
+    src.width = iw;
+    src.height = ih;
+    const sctx = src.getContext("2d", { willReadFrequently: true });
+    if (!sctx) return null;
+    sctx.imageSmoothingEnabled = true;
+    sctx.imageSmoothingQuality = "high";
+    sctx.drawImage(img, 0, 0, iw, ih);
+
+    let srcData;
+    try {
+      srcData = sctx.getImageData(0, 0, iw, ih).data;
+    } catch (e) {
+      return null;
+    }
+
+    const n = iw * ih;
+    const lum = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const k = i * 4;
+      const a = srcData[k + 3] / 255;
+      lum[i] = a > 0.01
+        ? (0.2126 * srcData[k] + 0.7152 * srcData[k + 1] + 0.0722 * srcData[k + 2]) / 255
+        : 0;
+    }
+
+    const base = makeLayer(iw, ih);
+    const edge = makeLayer(iw, ih);
+    const red = makeLayer(iw, ih);
+
+    for (let y = 0; y < ih; y++) {
+      for (let x = 0; x < iw; x++) {
+        const i = y * iw + x;
+        const k = i * 4;
+        const srcA = srcData[k + 3] / 255;
+        if (srcA <= 0.004) continue;
+
+        /* soft oval edge plus a thin feather hide the rectangular photo edge */
+        const nx = (x + 0.5) / iw;
+        const ny = (y + 0.5) / ih;
+        const dx = (nx - 0.5) / 0.54;
+        const dy = (ny - 0.48) / 0.58;
+        const oval = 1 - smooth(0.84, 1.02, Math.hypot(dx, dy));
+        const bx = smooth(0, 0.018, nx) * smooth(0, 0.018, 1 - nx);
+        const by = smooth(0, 0.014, ny) * smooth(0, 0.022, 1 - ny);
+        const mask = srcA * oval * bx * by;
+        if (mask <= 0.004) continue;
+
+        const note = lum[i];
+        const v = Math.pow(clamp((note - 0.06) / 0.78, 0, 1), 1.25);
+
+        /* Sobel edges pick out hair curls, glasses, mustache and chin detail */
+        let gx = 0;
+        let gy = 0;
+        if (x > 0 && x < iw - 1 && y > 0 && y < ih - 1) {
+          gx = (
+            lum[(y - 1) * iw + x + 1] + 2 * lum[y * iw + x + 1] + lum[(y + 1) * iw + x + 1]
+          ) - (
+            lum[(y - 1) * iw + x - 1] + 2 * lum[y * iw + x - 1] + lum[(y + 1) * iw + x - 1]
+          );
+          gy = (
+            lum[(y + 1) * iw + x - 1] + 2 * lum[(y + 1) * iw + x] + lum[(y + 1) * iw + x + 1]
+          ) - (
+            lum[(y - 1) * iw + x - 1] + 2 * lum[(y - 1) * iw + x] + lum[(y - 1) * iw + x + 1]
+          );
+        }
+        const edgeAmt = clamp((Math.sqrt(gx * gx + gy * gy) - 0.095) * 2.45, 0, 1);
+        const e = Math.pow(edgeAmt, 1.65);
+
+        /* base light map: deep navy through electric blue to icy cyan */
+        const kk = v;
+        base.d[k] = 5 + 72 * kk;
+        base.d[k + 1] = 20 + 156 * kk;
+        base.d[k + 2] = 68 + 186 * kk;
+        base.d[k + 3] = 255 * mask * (0.1 + 0.56 * kk);
+
+        /* sparse blue and cyan line map */
+        edge.d[k] = 34 + 85 * e;
+        edge.d[k + 1] = 140 + 95 * e;
+        edge.d[k + 2] = 255;
+        edge.d[k + 3] = 255 * mask * (e * 0.88 + 0.012 * kk);
+
+        /* red rim on one side */
+        const side = smooth(0.6, 0.98, nx);
+        const rim = side * (0.12 + 0.88 * e);
+        red.d[k] = 255;
+        red.d[k + 1] = 44 + 38 * e;
+        red.d[k + 2] = 68 + 20 * e;
+        red.d[k + 3] = 255 * mask * clamp(rim * 0.9, 0, 1);
+      }
+    }
+
+    for (const layer of [base, edge, red]) layer.cx.putImageData(layer.img, 0, 0);
+
+    return {
+      base: base.cv,
+      edgeGlow: blurLayer(edge.cv, 4.5),
+      edgeSoft: blurLayer(edge.cv, 1.1),
+      redGlow: blurLayer(red.cv, 4),
+      redSoft: blurLayer(red.cv, 1.2),
+      iw,
+      ih,
+    };
+  }
+
+  function failFace() {
+    face = null;
+    stage.classList.remove("is-holo");
+    if (W && H) ctx.clearRect(0, 0, W, H);
+  }
+
+  function loadPortrait() {
+    const img = new Image();
+    img.decoding = "async";
+    img.onload = () => {
+      const built = buildFace(img);
+      if (!built) {
+        failFace();
+        return;
+      }
+      face = built;
+      stage.classList.add("is-holo");
+      if (!running) draw(0);
+    };
+    img.onerror = failFace;
+
+    fetch("assets/models/index.json", { cache: "no-cache" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const file = j && typeof j.holo === "string" ? j.holo.trim() : "";
+        img.src = "assets/" + (file || "models/holo-face.webp").replace(/^\/+/, "");
+      })
+      .catch(() => {
+        img.src = "assets/models/holo-face.webp";
+      });
+  }
 
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -463,6 +435,8 @@ function initHolo() {
     c.width = Math.round(W * dpr);
     c.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     if (!running) draw(0);
   }
 
@@ -470,148 +444,148 @@ function initHolo() {
     if (!W || !H) return;
     const dt = tPrev && ts ? Math.min(50, ts - tPrev) : 16;
     tPrev = ts;
-    if (!REDUCED) {
-      clock += dt * 0.001;
-      spin += dt * 0.00034;
-    }
-    yaw += (tyaw - yaw) * (REDUCED ? 1 : 0.08);
-    pitch += (tpitch - pitch) * (REDUCED ? 1 : 0.08);
+    if (!REDUCED) clock += dt * 0.001;
 
     ctx.clearRect(0, 0, W, H);
+    if (!face) return;
 
+    const t = REDUCED ? 0 : clock;
     const cx = W / 2;
-    const scale = H * 0.4;
-    const bob = REDUCED ? 0 : Math.sin(clock * 1.35) * H * 0.012;
-    const cy = H * 0.93 + bob;
-    const yAngle = (REDUCED ? 0.55 : spin) + yaw;
-    const xAngle = pitch;
-    const cosY = Math.cos(yAngle);
-    const sinY = Math.sin(yAngle);
-    const cosX = Math.cos(xAngle);
-    const sinX = Math.sin(xAngle);
+    const bob = REDUCED ? 0 : Math.sin(t * 0.82) * H * 0.008;
+    const breathe = REDUCED ? 1 : 0.95 + 0.05 * Math.sin(t * 1.45);
+    const flicker = REDUCED
+      ? 1
+      : 0.955 + 0.03 * Math.sin(t * 19.7) + 0.015 * Math.sin(t * 31.3);
 
-    // halo behind the figure
-    const halo = ctx.createRadialGradient(cx, H * 0.46, 0, cx, H * 0.46, H * 0.46);
-    halo.addColorStop(0, "rgba(91,142,255,0.2)");
-    halo.addColorStop(0.55, "rgba(39,72,216,0.07)");
+    /* whole photo fits inside the stage: no hair or chin crop, no tilt */
+    const scale = Math.min((W * 0.96) / face.iw, (H * 0.94) / face.ih);
+    const dw = face.iw * scale;
+    const dh = face.ih * scale;
+    const left = (W - dw) / 2;
+    const top = (H - dh) / 2 + bob;
+
+    /* soft halo behind the portrait */
+    const halo = ctx.createRadialGradient(cx, H * 0.43, 0, cx, H * 0.43, Math.max(W, H) * 0.56);
+    halo.addColorStop(0, "rgba(88,150,255," + (0.2 * breathe).toFixed(3) + ")");
+    halo.addColorStop(0.45, "rgba(42,88,230," + (0.08 * breathe).toFixed(3) + ")");
+    halo.addColorStop(0.8, "rgba(20,34,92,0.04)");
     halo.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = halo;
     ctx.fillRect(0, 0, W, H);
 
-    // pedestal, screen-space ellipses
-    const pr = scale;
+    const rg = ctx.createRadialGradient(
+      cx, top + dh * 0.9, 0,
+      cx, top + dh * 0.9, W * 0.32
+    );
+    rg.addColorStop(0, "rgba(255,45,72," + (0.14 * breathe).toFixed(3) + ")");
+    rg.addColorStop(1, "rgba(255,45,72,0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
     ctx.save();
-    ctx.translate(cx, H * 0.93);
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = "rgba(143,176,255,0.5)";
-    for (const k of [0.72, 0.58, 0.44]) {
-      ctx.beginPath();
-      ctx.ellipse(0, 0, pr * k, pr * k * 0.26, 0, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.strokeStyle = "rgba(255,59,82,0.72)";
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.ellipse(0, 0, pr * 0.65, pr * 0.65 * 0.26, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.globalAlpha = breathe * flicker;
+    ctx.drawImage(face.base, left, top, dw, dh);
     ctx.restore();
 
-    const project = (p) => {
-      const x1 = p[0] * cosY - p[2] * sinY;
-      const z1 = p[0] * sinY + p[2] * cosY;
-      const y2 = p[1] * cosX - z1 * sinX;
-      const z2 = p[1] * sinX + z1 * cosX;
-      const d = FOV / (FOV - z2);
-      return [cx + x1 * scale * d, cy - y2 * scale * d];
-    };
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.globalAlpha = 0.28 * breathe * flicker;
+    ctx.drawImage(face.edgeGlow, left, top, dw, dh);
+    ctx.globalAlpha = 0.6 * flicker;
+    ctx.drawImage(face.edgeSoft, left, top, dw, dh);
+    ctx.globalAlpha = 0.42 * breathe * flicker;
+    ctx.drawImage(face.redGlow, left, top, dw, dh);
+    ctx.globalAlpha = 0.58 * flicker;
+    ctx.drawImage(face.redSoft, left, top, dw, dh);
+    ctx.restore();
 
-    if (swapImg) {
-      // real photo or model swap: fit inside the stage, keep the scan sweep and core
-      const ir = swapImg.width / swapImg.height;
-      const sr = W / H;
-      let dw = W;
-      let dh = H;
-      if (ir > sr) dh = W / ir;
-      else dw = H * ir;
-      ctx.save();
-      ctx.globalAlpha = 0.94;
-      ctx.drawImage(swapImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
-      ctx.restore();
-    } else {
-      // wireframe: glow pass then crisp pass
-      for (const item of model) {
-        const st = STYLE[item.kind] || STYLE.body;
-        ctx.beginPath();
-        for (let i = 0; i < item.pts.length; i++) {
-          const q = project(item.pts[i]);
-          if (i === 0) ctx.moveTo(q[0], q[1]);
-          else ctx.lineTo(q[0], q[1]);
-        }
-        if (st.dash) ctx.setLineDash(st.dash);
-        if (st.glow) {
-          ctx.lineWidth = Math.max(st.gw, item.w * 3);
-          ctx.strokeStyle = st.glow;
-          ctx.stroke();
-        }
-        ctx.setLineDash(st.dash || []);
-        ctx.lineWidth = item.w * st.w;
-        ctx.strokeStyle = st.stroke;
-        ctx.stroke();
+    /* drifting light specks */
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    for (const p of SPECKS) {
+      const sx = p.x * W + (REDUCED ? 0 : Math.sin(t * p.sp + p.ph) * W * p.amp);
+      const sy = p.y * H + (REDUCED ? 0 : Math.cos(t * p.sp * 0.77 + p.ph * 1.7) * H * p.amp * 0.8);
+      const tw = REDUCED ? 0.6 : 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * p.tw + p.ph * 3), 2);
+      const rad = p.r * (0.85 + 0.3 * tw);
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, rad * 4.5);
+      if (p.red) {
+        g.addColorStop(0, "rgba(255,110,125," + (0.9 * tw).toFixed(3) + ")");
+        g.addColorStop(0.3, "rgba(255,59,82," + (0.4 * tw).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(255,59,82,0)");
+      } else {
+        g.addColorStop(0, "rgba(200,235,255," + (0.85 * tw).toFixed(3) + ")");
+        g.addColorStop(0.3, "rgba(120,180,255," + (0.35 * tw).toFixed(3) + ")");
+        g.addColorStop(1, "rgba(91,142,255,0)");
       }
-      ctx.setLineDash([]);
-
-      // orbiting satellites
-      for (const o of ORBITS) {
-        const p = project(orbitPoint(o, 0, clock * o.speed + o.off));
-        ctx.fillStyle = o.sat;
-        ctx.globalAlpha = 0.28;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        ctx.arc(p[0], p[1], 2.2, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, rad * 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = p.red ? "rgba(255,190,200,0.85)" : "rgba(210,240,255,0.85)";
+      ctx.beginPath();
+      ctx.arc(sx, sy, Math.max(0.8, p.r * 0.55), 0, Math.PI * 2);
+      ctx.fill();
     }
+    ctx.restore();
 
-    // chest core, pulses red
+    /* pulsing red core point near the chest, below the chin */
     {
-      const core = project([0, 1.17, 0.2]);
-      const pulse = REDUCED ? 0.6 : 0.5 + 0.5 * Math.sin(clock * 2.6);
-      const rad = 3 + pulse * 3;
-      const cg = ctx.createRadialGradient(core[0], core[1], 0, core[0], core[1], rad * 3.4);
-      cg.addColorStop(0, "rgba(255,59,82,0.95)");
-      cg.addColorStop(0.35, "rgba(255,59,82,0.4)");
+      const coreT = REDUCED ? 0.55 : 0.5 + 0.5 * Math.sin(t * 2.5);
+      const coreX = cx;
+      const coreY = top + dh * 0.92;
+      const rad = Math.min(W, H) * (0.014 + 0.012 * coreT);
+      const cg = ctx.createRadialGradient(coreX, coreY, 0, coreX, coreY, rad * 6.5);
+      cg.addColorStop(0, "rgba(255,225,228,0.95)");
+      cg.addColorStop(0.12, "rgba(255,90,108,0.95)");
+      cg.addColorStop(0.35, "rgba(255,59,82,0.45)");
       cg.addColorStop(1, "rgba(255,59,82,0)");
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
       ctx.fillStyle = cg;
       ctx.beginPath();
-      ctx.arc(core[0], core[1], rad * 3.4, 0, Math.PI * 2);
+      ctx.arc(coreX, coreY, rad * 6.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = "#ffd2d7";
+      const fg = ctx.createLinearGradient(coreX - W * 0.18, coreY, coreX + W * 0.18, coreY);
+      fg.addColorStop(0, "rgba(255,59,82,0)");
+      fg.addColorStop(0.5, "rgba(255,90,108,0.35)");
+      fg.addColorStop(1, "rgba(255,59,82,0)");
+      ctx.strokeStyle = fg;
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.arc(core[0], core[1], 1.8, 0, Math.PI * 2);
+      ctx.moveTo(coreX - W * 0.18, coreY);
+      ctx.lineTo(coreX + W * 0.18, coreY);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255,235,238,0.95)";
+      ctx.beginPath();
+      ctx.arc(coreX, coreY, Math.max(1.4, rad * 0.42), 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
     }
 
-    // scan sweep line, top to bottom
+    /* scan sweep line, top to bottom */
     {
-      const t = REDUCED ? 0.42 : (clock * 0.18) % 1;
-      const sy = H * (0.08 + t * 0.84);
-      const sg = ctx.createLinearGradient(W * 0.08, 0, W * 0.92, 0);
+      const sweep = REDUCED ? 0.42 : (t * 0.16) % 1;
+      const sy = H * (0.06 + sweep * 0.88);
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      const trail = ctx.createLinearGradient(0, sy - H * 0.12, 0, sy);
+      trail.addColorStop(0, "rgba(91,142,255,0)");
+      trail.addColorStop(1, "rgba(91,142,255," + (0.09 * flicker).toFixed(3) + ")");
+      ctx.fillStyle = trail;
+      ctx.fillRect(W * 0.08, sy - H * 0.12, W * 0.84, H * 0.12);
+      const sg = ctx.createLinearGradient(W * 0.06, 0, W * 0.94, 0);
       sg.addColorStop(0, "rgba(143,176,255,0)");
-      sg.addColorStop(0.3, "rgba(143,176,255,0.7)");
+      sg.addColorStop(0.28, "rgba(120,180,255,0.62)");
       sg.addColorStop(0.5, "rgba(255,59,82,0.95)");
-      sg.addColorStop(0.7, "rgba(143,176,255,0.7)");
+      sg.addColorStop(0.72, "rgba(120,180,255,0.62)");
       sg.addColorStop(1, "rgba(143,176,255,0)");
       ctx.fillStyle = sg;
-      ctx.fillRect(W * 0.08, sy, W * 0.84, 1.6);
-      const trail = ctx.createLinearGradient(0, sy - 34, 0, sy);
-      trail.addColorStop(0, "rgba(91,142,255,0)");
-      trail.addColorStop(1, "rgba(91,142,255,0.1)");
-      ctx.fillStyle = trail;
-      ctx.fillRect(W * 0.08, sy - 34, W * 0.84, 34);
+      ctx.fillRect(W * 0.06, sy, W * 0.88, 1.5);
+      ctx.restore();
     }
   }
 
@@ -637,23 +611,6 @@ function initHolo() {
     raf = 0;
   }
 
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      if (REDUCED) return;
-      const r = stage.getBoundingClientRect();
-      const mx = r.left + r.width / 2;
-      const my = r.top + r.height / 2;
-      tyaw = clamp((e.clientX - mx) / (window.innerWidth * 0.5), -1, 1) * 0.85;
-      tpitch = clamp((e.clientY - my) / (window.innerHeight * 0.5), -1, 1) * -0.16;
-    },
-    { passive: true }
-  );
-  document.addEventListener("pointerleave", () => {
-    tyaw = 0;
-    tpitch = 0;
-  });
-
   if ("IntersectionObserver" in window) {
     new IntersectionObserver(
       (entries) => {
@@ -674,6 +631,7 @@ function initHolo() {
   if ("ResizeObserver" in window) new ResizeObserver(resize).observe(stage);
   window.addEventListener("resize", resize, { passive: true });
   resize();
+  loadPortrait();
   start();
 }
 

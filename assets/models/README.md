@@ -28,23 +28,18 @@ The loader normalises the model so it fits the viewer, and centres it on the ori
 
 Keep each file small, aim for under 1.5 MB. Export plain glTF or GLB without Draco or Meshopt compression: the loader does not enable a decoder. The import map in `index.html` maps `three` and `three/addons/` to jsDelivr, so `GLTFLoader` loads from the same CDN as Three.js.
 
-## Hologram swap point (hero operator card)
+## Hologram face (hero operator card)
 
-The hero hologram is drawn in code (`piece3.js`). To replace it with a real photo or a rendered model frame:
+The hero hologram draws `assets/models/holo-face.webp`, Dwij's real photo, through a blue and red light map in `piece3.js`. The top-level `holo` key in `index.json` sets the path after `assets/`:
 
-1. Put the image under `assets/`, for example `assets/holo.jpg` (a photo with the background tightly cropped works best).
-2. Set the top-level `holo` key in `index.json` to the path after `assets/`:
+```json
+{
+  "models": {},
+  "holo": "models/holo-face.webp"
+}
+```
 
-   ```json
-   {
-     "models": {},
-     "holo": "holo.jpg"
-   }
-   ```
-
-3. Commit and push. When `holo` is empty the wireframe figure runs. When it is set, the image is drawn inside the same scanning frame and the wireframe is skipped. If the file fails to load, the wireframe stays.
-
-The small print under the hologram ("Abstract hologram drawn from code geometry · no 3D scan or photo yet") is in `index.html`; update it when a real photo goes in.
+Keep the photo straight on, upright and uncropped. The canvas feathers the photo edge, keeps the face centered, and draws the scan sweep, chest core and halo. The small print under the hologram is in `index.html`.
 
 ## Related measurements
 
