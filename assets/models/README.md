@@ -28,19 +28,6 @@ The loader normalises the model so it fits the viewer, and centres it on the ori
 
 Keep each file small, aim for under 1.5 MB. Export plain glTF or GLB without Draco or Meshopt compression: the loader does not enable a decoder. The import map in `index.html` maps `three` and `three/addons/` to jsDelivr, so `GLTFLoader` loads from the same CDN as Three.js.
 
-## Hologram face (hero operator card)
-
-The hero hologram draws `assets/models/holo-face.webp`, Dwij's real photo, through a blue and red light map in `piece3.js`. The top-level `holo` key in `index.json` sets the path after `assets/`:
-
-```json
-{
-  "models": {},
-  "holo": "models/holo-face.webp"
-}
-```
-
-Keep the photo straight on, upright and uncropped. The canvas feathers the photo edge, keeps the face centered, and draws the scan sweep, chest core and halo. The small print under the hologram is in `index.html`.
-
 ## Related measurements
 
 The numeric readouts (masses, dimensions, foot gap) are stored in `app.js` under `VIEWERS` and in `viewers.js`. Update them when the CAD or measurement files change.

@@ -29,7 +29,7 @@ Every story opens with a short honest line in the same style: a **Real** tag for
 
 - **Piece one:** base page, project grid, stories, canvas demos, console.
 - **Piece two:** six interactive viewers loaded from `viewers.js`: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Haptic Joint, IMU Robotic Arm and Heat Management System. Three.js is loaded from jsDelivr only when a 3D viewer mounts. The legacy viewers stay for compact showcase previews and for the two projects without an embedded panel. Every viewer has a text fallback and a reduced motion path.
-- **Piece three:** scenario skin in `piece3.css` and behaviour in `piece3.js`: hologram, robot guide, backdrop field and system windows.
+- **Piece three:** scenario skin in `piece3.css` and behaviour in `piece3.js`: robot guide, backdrop field and system windows. The hero face hologram is drawn by `holo.js`.
 - **Piece four:** Star Stream showcase and ORV layer: `piece4.css` restyles the showcase, story panels, live demo panels, variable iframe heights and the honest line. The showcase map, star buttons, scenario window, story overlay, robot guide and reduced motion path stay in place.
 
 ## Files
@@ -37,12 +37,13 @@ Every story opens with a short honest line in the same style: a **Real** tag for
 - `index.html` — page shell, avatar SVG, hero art, robot guide, sections, story overlay
 - `style.css` — base design tokens and styles
 - `piece3.css`, `piece4.css` — scenario skin, Star Stream showcase overrides and story honest line
-- `piece3.js` — backdrop field, hologram, robot guide, story strip, hero parallax
+- `holo.js` — parametric wireframe face hologram for the hero operator card
+- `piece3.js` — backdrop field, robot guide, story strip, hero parallax
 - `app.js` — project data, canvas demos, viewer wiring (`VIEWERS`), Wokwi panels (`WOKWI`), live demo panels (`LIVEDEMOS`), honesty map (`HONEST`), model notes (`MODELWHY`), story router, timeline, console
 - `viewers.js` — one lazy loaded module with the six viewer factories and the mount manager
 - `tandem-sim.js`, `scene.js` — showcase support modules
 - `demos/` — hosted browser demos: `bldc-drive/`, `rtos-task-scheduler/`, `dc-circuit-analyzer/` with WASM files, `fpga-uart-spi/` with its cycle accurate simulator module and screenshot, `motor-test-rig/` with the step analysis port and a frozen mock capture, `tandem-control-model/` with the cascade port, `tandem-sim/` with the reduced machine model, `haptic-joint/` with the joint model and FEA plot, `sentinel/` with the rule replay, and `shared/tandem-capture.js`
-- `assets/models/` — `index.json` manifest (3D viewer GLBs plus the `holo` swap key) and swap-in folder
+- `assets/models/` — `index.json` manifest (3D viewer GLBs) and swap-in folder
 - Images — project figures plus live images and screenshots under `demos/`
 - Resumes — `Dwij_Joshi_Resume_Technical.pdf`, `Dwij_Joshi_Resume_General.pdf`
 

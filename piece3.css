@@ -262,10 +262,6 @@ main { position: relative; z-index: 1; }
 }
 .op-stage.is-holo .holo-fallback { display: none; }
 .op-stage .op-scan { z-index: 4; opacity: 0.55; }
-.holo-note {
-  margin: 10px 2px 0; font-family: var(--font-mono); font-size: 9.5px; line-height: 1.5;
-  letter-spacing: 0.08em; text-transform: uppercase; color: rgba(244, 239, 226, 0.56);
-}
 .op-foot { padding: 12px 2px 0; }
 .op-foot b { color: var(--paper); }
 .op-foot div > span { color: rgba(244, 239, 226, 0.66); }
