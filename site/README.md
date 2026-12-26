@@ -29,7 +29,7 @@ Every story opens with a short honest line in the same style: a **Real** tag for
 
 - **Piece one:** base page, project grid, stories, canvas demos, console.
 - **Piece two:** six interactive viewers loaded from `viewers.js`: TANDEM-SIM, BLDC Drive, PLC/CAN Motor Rig, Haptic Joint, IMU Robotic Arm and Heat Management System. Three.js is loaded from jsDelivr only when a 3D viewer mounts. The legacy viewers stay for compact showcase previews and for the two projects without an embedded panel. Every viewer has a text fallback and a reduced motion path.
-- **Piece three:** scenario skin in `piece3.css` and behaviour in `piece3.js`: robot guide, backdrop field and system windows. The hero face hologram is the static image `assets/holo-hero.jpg`.
+- **Piece three:** scenario skin in `piece3.css` and behaviour in `piece3.js`: robot guide, backdrop field and system windows. The hero face hologram is the exact image `assets/holo-hero.jpg` with an overlay-only projection layer in `hero-fx.js` and `piece4.css` (scanlines, sweep, aura, motes, tilt); the image file stays unchanged.
 - **Piece four:** Star Stream showcase and ORV layer: `piece4.css` restyles the showcase, story panels, live demo panels, variable iframe heights and the honest line. The showcase map, star buttons, scenario window, story overlay, robot guide and reduced motion path stay in place.
 
 ## Files
@@ -38,6 +38,7 @@ Every story opens with a short honest line in the same style: a **Real** tag for
 - `style.css` — base design tokens and styles
 - `piece3.css`, `piece4.css` — scenario skin, Star Stream showcase overrides and story honest line
 - `piece3.js` — backdrop field, robot guide, story strip, hero parallax
+- `hero-fx.js` — hero hologram overlay: pointer tilt on desktop and small rising-mote canvas; reduced motion path
 - `app.js` — project data, canvas demos, viewer wiring (`VIEWERS`), Wokwi panels (`WOKWI`), live demo panels (`LIVEDEMOS`), honesty map (`HONEST`), model notes (`MODELWHY`), story router, timeline, console
 - `viewers.js` — one lazy loaded module with the six viewer factories and the mount manager
 - `tandem-sim.js`, `scene.js` — showcase support modules

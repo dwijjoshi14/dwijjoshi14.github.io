@@ -218,18 +218,36 @@ main { position: relative; z-index: 1; }
   background: transparent;
 }
 .op-stage::before {
-  content: ""; position: absolute; inset: -6%; z-index: 0; pointer-events: none;
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background:
-    radial-gradient(46% 42% at 30% 58%, rgba(74, 164, 255, 0.16), transparent 72%),
-    radial-gradient(40% 38% at 72% 55%, rgba(255, 94, 114, 0.13), transparent 72%);
+    radial-gradient(40% 48% at 33% 58%, rgba(70, 168, 255, 0.22), transparent 72%),
+    radial-gradient(38% 44% at 68% 58%, rgba(255, 84, 114, 0.18), transparent 72%),
+    radial-gradient(44% 18% at 51% 90%, rgba(120, 205, 255, 0.22), transparent 74%);
   opacity: 0.75;
-  animation: holoBreathe 8s ease-in-out infinite;
+  animation: holoBreathe 7.4s ease-in-out infinite;
 }
-@keyframes holoBreathe { 0%, 100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+@keyframes holoBreathe { 0%, 100% { opacity: 0.52; } 50% { opacity: 0.95; } }
 .op-stage::after { display: none; }
-.holo-hero {
-  position: relative; z-index: 2; display: block; width: 100%; height: 100%;
-  object-fit: contain; object-position: center;
+
+/* hologram projection rig: overlay-only effects, image pixels untouched */
+.holo-rig { position: absolute; inset: 0; z-index: 2; transform: translate3d(0, 0, 0); }
+.holo-float {
+  position: absolute; inset: 0;
+  animation: holoFloat 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes holoFloat {
+  0%, 100% { transform: translate3d(0, -1.5px, 0); }
+  50% { transform: translate3d(0, 1.5px, 0); }
+}
+@media (hover: hover) and (pointer: fine) and (min-width: 901px) {
+  .holo-rig {
+    transform: perspective(900px) rotateX(var(--holo-rx, 0deg)) rotateY(var(--holo-ry, 0deg));
+    transition: transform 0.22s ease-out;
+    will-change: transform;
+  }
+}
+.holo-hero, .holo-fx {
   -webkit-mask-image:
     linear-gradient(to right, transparent 0, transparent 3%, #000 24%, #000 76%, transparent 98.5%, transparent 100%),
     linear-gradient(to bottom, transparent 0, transparent 1.3%, #000 3.6%, #000 98.55%, transparent 99.3%, transparent 100%);
@@ -241,6 +259,86 @@ main { position: relative; z-index: 1; }
   mask-composite: intersect;
   mask-repeat: no-repeat; mask-size: 100% 100%;
 }
+.holo-hero {
+  position: absolute; inset: 0; z-index: 2; display: block; width: 100%; height: 100%;
+  object-fit: contain; object-position: center;
+}
+.holo-fx {
+  position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden;
+  mix-blend-mode: screen;
+}
+.holo-cone {
+  position: absolute; left: 50%; bottom: 2%; width: 62%; height: 88%;
+  transform: translateX(-50%);
+  background: linear-gradient(to top, rgba(120, 205, 255, 0.22) 0%, rgba(120, 205, 255, 0.08) 36%, rgba(255, 120, 145, 0.04) 62%, transparent 88%);
+  clip-path: polygon(40% 100%, 60% 100%, 86% 12%, 14% 12%);
+  opacity: 0.55;
+  animation: holoCone 7.4s ease-in-out infinite;
+}
+@keyframes holoCone { 0%, 100% { opacity: 0.42; } 50% { opacity: 0.68; } }
+.holo-scanlines {
+  position: absolute; left: 0; right: 0; top: -6px; height: calc(100% + 12px);
+  background: repeating-linear-gradient(180deg, rgba(170, 220, 255, 0.10) 0 1px, transparent 1px 6px);
+  opacity: 0.45;
+  animation: holoScanShift 2.4s linear infinite;
+  will-change: transform;
+}
+@keyframes holoScanShift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, 6px, 0); }
+}
+.holo-sweep {
+  position: absolute; left: 0; right: 0; top: 0; height: 38%;
+  background: linear-gradient(to bottom, transparent 0%, rgba(120, 200, 255, 0.035) 18%, rgba(170, 225, 255, 0.075) 38%, rgba(230, 246, 255, 0.12) 50%, rgba(255, 150, 170, 0.065) 62%, rgba(120, 200, 255, 0.025) 82%, transparent 100%);
+  opacity: 0;
+  animation: holoSweep 7s cubic-bezier(0.35, 0, 0.65, 1) infinite;
+  will-change: transform, opacity;
+}
+@keyframes holoSweep {
+  0% { transform: translate3d(0, -40%, 0); opacity: 0; }
+  8% { opacity: 0.62; }
+  82% { transform: translate3d(0, 360%, 0); opacity: 0.5; }
+  92%, 100% { transform: translate3d(0, 360%, 0); opacity: 0; }
+}
+.holo-flicker {
+  position: absolute; inset: 0;
+  background: radial-gradient(55% 60% at 50% 46%, rgba(170, 220, 255, 0.10), transparent 78%);
+  opacity: 0.25;
+  animation: holoFlicker 4.8s steps(1, end) infinite;
+}
+@keyframes holoFlicker {
+  0%, 100% { opacity: 0.22; }
+  7% { opacity: 0.30; }
+  8% { opacity: 0.17; }
+  9% { opacity: 0.28; }
+  22% { opacity: 0.23; }
+  23% { opacity: 0.32; }
+  24% { opacity: 0.20; }
+  41% { opacity: 0.26; }
+  42% { opacity: 0.16; }
+  43% { opacity: 0.29; }
+  67% { opacity: 0.24; }
+  68% { opacity: 0.31; }
+  69% { opacity: 0.20; }
+  88% { opacity: 0.25; }
+}
+.holo-glitch {
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(90deg, transparent 0 9%, rgba(110, 220, 255, 0.26) 9% 37%, transparent 37% 100%) 0 41% / 100% 2px no-repeat,
+    linear-gradient(90deg, transparent 0 61%, rgba(255, 110, 140, 0.24) 61% 91%, transparent 91% 100%) 0 67% / 100% 2px no-repeat;
+  opacity: 0;
+  animation: holoGlitch 8.5s steps(1, end) infinite;
+}
+@keyframes holoGlitch {
+  0%, 70%, 76%, 100% { opacity: 0; transform: translate3d(0, 0, 0); }
+  71% { opacity: 0.34; transform: translate3d(-2px, 0, 0); }
+  72% { opacity: 0.2; transform: translate3d(2px, 0, 0); }
+  73% { opacity: 0.26; transform: translate3d(-1px, 0, 0); }
+  74% { opacity: 0.12; transform: translate3d(1px, 0, 0); }
+  75% { opacity: 0; }
+}
+.holo-motes { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .op-stage .op-scan { z-index: 4; opacity: 0.4; }
 .op-foot { padding: 11px 2px 0; }
 .op-foot b { color: var(--paper); }
@@ -850,6 +948,9 @@ button.story-link { font: inherit; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .now-track, .hero-rays, .panel-wipe, .guide-bot, .sys-dot, .star-glyph, .star-btn, .star-btn::before, .op-stage::before { animation: none !important; }
   .op-stage::before { opacity: 0.75; }
+  .holo-rig { transform: none !important; transition: none !important; }
+  .holo-float { animation: none !important; transform: none !important; }
+  .holo-fx { display: none !important; }
   .star-btn, .star-glyph, .story-top-next { transition: none !important; }
 }
 
