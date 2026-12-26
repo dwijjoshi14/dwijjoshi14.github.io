@@ -16,7 +16,7 @@ No MATLAB, Simulink or SolidWorks is available in this environment, so CadQuery 
 | `bldc-driver-board` | `demos/bldc-driver-board/` 3D CAD button | `bldc-driver-board.glb` | `step/bldc-driver-board.step` | 110 x 90 x 1.6 mm six-layer board, top and bottom copper, XT60, capacitors, six D2PAK MOSFETs, gate driver, MCU, shunts, terminal block, headers, passives |
 | `motor-test-rig` | `demos/motor-test-rig/` Test rig 3D button | `motor-test-rig.glb` | `step/motor-test-rig.step` | Bench fixture: base plate, 42 mm motor in orange split clamp sleeve, blue bearing uprights, steel shaft and collars, 80 mm gold torque arm, bar load cell, driver board mount, purple optical tach bracket |
 
-`index.json` lists the keys. `viewers.js` reads it for the story viewers (`imu-arm`, `haptic-joint`). The two small demos load their GLB directly through `model-viewer.js`, a shared orbit viewer with studio lighting, contact shadow and material tuning.
+`index.json` lists the keys. `project-model.js` is the shared viewer for all 18 site projects: it loads these four GLBs and builds procedural three.js models for the other fourteen. It imports three.js from the local `assets/vendor/three/` copy (no CDN). `demos/shared/demo-model.js` mounts the same models on the standalone demo pages. Legacy `model-viewer.js` still powers the in-page 3D tabs in `demos/bldc-driver-board/` and `demos/motor-test-rig/`.
 
 ## Build
 
@@ -30,6 +30,8 @@ cd site/assets/models/cad
 
 ## Viewer notes
 
+- `project-model.js` fits each model to a 2-unit view radius, adds a display disc, studio environment lighting, pointer drag orbit, gentle auto yaw, IntersectionObserver pause off screen and reduced-motion still rendering.
+- Three.js 0.171.0 and its addons live in `site/assets/vendor/three/`. The import maps on the home page and every demo page point there; no request goes to jsDelivr.
 - CadQuery glTF export carries the Z-up to Y-up rotation on the scene root. `viewers.js` reparents named arm nodes into pivot groups at the script's pivot offsets (yaw 162 mm, shoulder 310 mm, L1 340 mm, L2 300 mm, A0 -25 deg, B0 110 deg); `model-viewer.js` keeps the exported scene intact.
 - Haptic jaws pivot at `[0, 0, 0.054]` m in the demo; jaw A turns `-theta`, jaw B turns `+theta`.
 - Every viewer caps DPR, turns antialiasing off on mobile, pauses when off screen and on hidden tabs, and uses the GLB directly without a decoder (no Draco or Meshopt).

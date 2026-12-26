@@ -1432,11 +1432,27 @@ DEMOS["dc-circuit-analyzer"] = {
 DEMOS["parallax-research"] = {
   create(api) {
     const st = { tx: 0.5, ty: 0.5, x: 0.5, y: 0.5 };
+    let sx = null, sy = null;
+    if (api.ctrl) {
+      const mk = (label, key) => {
+        const d = document.createElement("label");
+        d.className = "ctl";
+        d.innerHTML = '<span class="ctl-head">' + label + ' <b>0.50</b></span><input type="range" min="0" max="1" step="0.01" value="0.5" aria-label="' + label + '" />';
+        const inp = d.querySelector("input"), out = d.querySelector("b");
+        inp.addEventListener("input", () => { st[key] = +inp.value; out.textContent = Number(inp.value).toFixed(2); api.redraw(); });
+        api.ctrl.append(d);
+        return { inp, out };
+      };
+      const a = mk("VIEW X", "tx"), b = mk("VIEW Y", "ty");
+      sx = a; sy = b;
+    }
     if (!api.mini) {
       api.el.addEventListener("pointermove", (e) => {
         const r = api.el.getBoundingClientRect();
         st.tx = clamp((e.clientX - r.left) / r.width, 0, 1);
         st.ty = clamp((e.clientY - r.top) / r.height, 0, 1);
+        if (sx) { sx.inp.value = String(st.tx); sx.out.textContent = st.tx.toFixed(2); sy.inp.value = String(st.ty); sy.out.textContent = st.ty.toFixed(2); }
+        api.redraw();
       });
       api.el.addEventListener("pointerleave", () => { st.tx = 0.5; st.ty = 0.5; });
     }
@@ -1481,7 +1497,7 @@ DEMOS["parallax-research"] = {
         ctx.stroke();
         txt(ctx, "PARALLAX RESEARCH GROUP", w * 0.06, 8 + fs * 1.3, { size: fs, color: C.white, weight: 600 });
         txt(ctx, "TECHNOLOGY DESK · DAILY BRIEF", w * 0.06, h - fs * 1.1, { size: fs * 0.84, color: C.blue, weight: 600 });
-        txt(ctx, api.mini ? "WHERE YOU STAND CHANGES THE VIEW" : "MOVE YOUR POINTER", w - w * 0.06, h - fs * 1.1, { size: fs * 0.8, color: C.dim, align: "right" });
+        txt(ctx, api.mini ? "WHERE YOU STAND CHANGES THE VIEW" : "MOVE POINTER OR SLIDERS", w - w * 0.06, h - fs * 1.1, { size: fs * 0.8, color: C.dim, align: "right" });
       },
     };
   },
@@ -2014,12 +2030,21 @@ DEMOS["motor-test-rig"] = {
       temp: [25.0, 27.1, 29.3, 32.3, 37.5, 47.1],
       torque: [0.0005, 0.0053, 0.0215, 0.0474, 0.0837, 0.1313],
     };
+    const st = { step: 5 };
+    if (api.ctrl) {
+      const d = document.createElement("label");
+      d.className = "ctl";
+      d.innerHTML = '<span class="ctl-head">DUTY STEP <b>100%</b></span><input type="range" min="0" max="5" step="1" value="5" aria-label="Duty step from 0 to 100 percent" />';
+      const inp = d.querySelector("input"), out = d.querySelector("b");
+      inp.addEventListener("input", () => { st.step = +inp.value; out.textContent = [0, 20, 40, 60, 80, 100][st.step] + "%"; api.redraw(); });
+      api.ctrl.append(d);
+    }
     let cycle = 0;
     return {
       draw(ctx, w, h, t, dt) {
         cycle = (cycle + dt) % 9.6;
-        const p = Math.min(1, cycle / 7.2);
-        const step = Math.min(5, Math.floor(p * 6));
+        const p = api.mini ? Math.min(1, cycle / 7.2) : (st.step + 1) / 6;
+        const step = api.mini ? Math.min(5, Math.floor(p * 6)) : st.step;
         screen(ctx, w, h);
         const pad = Math.max(16, w * 0.05);
         const fs = clamp(w * 0.025, 9, 13);
@@ -2061,12 +2086,107 @@ DEMOS["motor-test-rig"] = {
           ctx.stroke();
         }
         const footY = h - pad * 0.62;
-        txt(ctx, "MOCK RUN · " + (p >= 1 ? "PASS · 5 / 5 CHECKS" : "SWEEP · STEP " + (step + 1) + " / 6"), pad, footY, { size: fs * 0.7, color: p >= 1 ? C.white : C.dim, weight: 600 });
+        txt(ctx, "MOCK RUN · " + (p >= 0.999 ? "PASS · 5 / 5 CHECKS" : "SWEEP · STEP " + (step + 1) + " / 6"), pad, footY, { size: fs * 0.7, color: p >= 0.999 ? C.white : C.dim, weight: 600 });
         txt(ctx, "DUTY " + [0, 20, 40, 60, 80, 100][step] + "%", w - pad, footY, { size: fs * 0.7, color: C.dim, align: "right" });
       },
     };
   },
 };
+DEMOS["bldc-driver-board"] = {
+  create(api) {
+    const st = { current: 20, ambient: 25 };
+    if (api.ctrl) {
+      const s1 = document.createElement("label");
+      s1.className = "ctl";
+      s1.innerHTML = '<span class="ctl-head">PHASE CURRENT <b>20.0 A</b></span><input type="range" min="5" max="30" step="1" value="20" aria-label="Phase current in amps" />';
+      const i1 = s1.querySelector("input"), o1 = s1.querySelector("b");
+      i1.addEventListener("input", () => { st.current = +i1.value; o1.textContent = st.current.toFixed(1) + " A"; api.redraw(); });
+      const s2 = document.createElement("label");
+      s2.className = "ctl";
+      s2.innerHTML = '<span class="ctl-head">AMBIENT <b>25 °C</b></span><input type="range" min="20" max="60" step="1" value="25" aria-label="Ambient temperature in degrees Celsius" />';
+      const i2 = s2.querySelector("input"), o2 = s2.querySelector("b");
+      i2.addEventListener("input", () => { st.ambient = +i2.value; o2.textContent = st.ambient + " °C"; api.redraw(); });
+      api.ctrl.append(s1, s2);
+    }
+    // IPC-2221 external trace width (2 oz copper, 10 C rise) plus a small board thermal model.
+    const calc = (I, amb) => {
+      const area = Math.pow(I / (0.048 * Math.pow(10, 0.44)), 1 / 0.725);
+      const widthMm = (area / (1.378 * 2)) * 0.0254;
+      let Tj = amb, cond = 0, sw = 0, shunt = 0;
+      for (let k = 0; k < 12; k++) {
+        const rds = 0.0037 * (1 + 0.006 * (Tj - 25));
+        cond = I * I * rds * 1.5;
+        sw = 0.045 * I;
+        shunt = I * I * 0.002;
+        Tj = amb + (cond + sw + shunt) * 14;
+      }
+      const total = cond + sw + shunt;
+      const status = Tj > 120 || widthMm > 16 ? "OVER LIMIT" : Tj > 95 || widthMm > 14 ? "WARN" : "PASS";
+      return { widthMm, cond, sw, shunt, total, Tj, status };
+    };
+    return {
+      draw(ctx, w, h, t) {
+        screen(ctx, w, h);
+        const fs = fz(w), pad = w * 0.055;
+        const I = api.mini ? 9 + 21 * (0.5 - 0.5 * Math.cos(t * 0.55)) : st.current;
+        const amb = api.mini ? 25 : st.ambient;
+        const r = calc(I, amb);
+        const ok = r.status === "PASS", warn = r.status === "WARN";
+        txt(ctx, api.mini ? "BLDC DRIVER BOARD" : "BLDC DRIVER BOARD · 24 V · 20 kHz", pad, fs * 1.55, { size: fs, color: C.white, weight: 600 });
+        txt(ctx, r.status, w - pad, fs * 1.55, { size: fs, color: ok ? C.blue : warn ? "#f0c56a" : C.red, weight: 600, align: "right" });
+        // board top view
+        const bx = pad, by = fs * 2.5, bw = w * 0.46, bh = Math.max(56, h - by - fs * 2.3);
+        rr(ctx, bx, by, bw, bh, 4); ctx.fillStyle = "rgba(13,55,86,.92)"; ctx.fill(); ctx.strokeStyle = "rgba(240,197,106,.52)"; ctx.lineWidth = 1; ctx.stroke();
+        // XT60 input
+        rr(ctx, bx + bw * 0.04, by + bh * 0.34, bw * 0.12, bh * 0.3, 2); ctx.fillStyle = "#f0c56a"; ctx.fill();
+        txt(ctx, "24V", bx + bw * 0.1, by + bh * 0.52, { size: fs * 0.55, color: "#1a1408", weight: 600, align: "center" });
+        // six FETs, two rows of three half bridges
+        const fw = bw * 0.19, fh = Math.max(9, bh * 0.15), cw = bw * 0.06;
+        for (let row = 0; row < 2; row++) {
+          for (let col = 0; col < 3; col++) {
+            const fx = bx + bw * 0.24 + col * (fw + cw), fy = by + bh * (row ? 0.55 : 0.24);
+            rr(ctx, fx, fy, fw, fh, 2);
+            ctx.fillStyle = "#1d2638"; ctx.fill();
+            ctx.strokeStyle = "rgba(147,180,255,.45)"; ctx.stroke();
+            ctx.fillStyle = "rgba(240,197,106,.75)"; ctx.fillRect(fx + fw * 0.18, fy + fh * 0.16, fw * 0.64, Math.max(2, fh * 0.24));
+            txt(ctx, "Q" + (row * 3 + col + 1), fx + fw / 2, fy + fh + fs * 0.62, { size: fs * 0.48, color: "rgba(245,242,234,.5)", align: "center" });
+          }
+        }
+        // phase terminals
+        for (let k = 0; k < 3; k++) {
+          const py = by + bh * (0.18 + k * 0.24);
+          seg(ctx, bx + bw * 0.86, py, bx + bw * 0.95, py, "rgba(240,197,106,.75)", 1.4);
+          txt(ctx, "ABC"[k], bx + bw * 0.965, py + fs * 0.22, { size: fs * 0.55, color: "#f0c56a", weight: 600 });
+        }
+        // animated phase current along the DC bus
+        ctx.fillStyle = C.red;
+        for (let k = 0; k < 6; k++) {
+          const ph = (t * (0.25 + I / 34) + k / 6) % 1;
+          const px = bx + bw * 0.08 + ph * bw * 0.66, py = by + bh * 0.1;
+          ctx.beginPath(); ctx.arc(px, py, Math.max(1.6, fs * 0.16), 0, Math.PI * 2); ctx.fill();
+        }
+        // readouts
+        const lx = pad + w * 0.55, rowH = Math.max(11, fs * 1.42);
+        let ly = fs * 3.15;
+        const row = (k, v, col) => { txt(ctx, k, lx, ly, { size: fs * 0.66, color: C.dim }); txt(ctx, v, w - pad, ly, { size: fs * 0.72, color: col || C.white, weight: 600, align: "right" }); ly += rowH; };
+        row("I PHASE", I.toFixed(1) + " A");
+        row("P COND", r.cond.toFixed(2) + " W", C.blue);
+        row("P SWITCH", r.sw.toFixed(2) + " W", C.blue);
+        row("P SHUNT", r.shunt.toFixed(2) + " W", C.blue);
+        row("T JUNCTION", r.Tj.toFixed(0) + " °C", r.Tj > 120 ? C.red : r.Tj > 95 ? "#f0c56a" : C.white);
+        row("IPC WIDTH", r.widthMm.toFixed(1) + " / 14 mm", r.widthMm > 14 ? C.red : C.white);
+        // junction temperature bar
+        const barX = lx, barW = w - pad - lx, barY = ly + 2, barH = Math.max(3, fs * 0.34);
+        ctx.fillStyle = "rgba(147,180,255,.16)"; ctx.fillRect(barX, barY, barW, barH);
+        const frac = clamp(r.Tj / 130, 0, 1);
+        ctx.fillStyle = r.Tj > 120 ? C.red : r.Tj > 95 ? "#f0c56a" : C.blue; ctx.fillRect(barX, barY, barW * frac, barH);
+        txt(ctx, "P TOTAL " + r.total.toFixed(2) + " W", lx, barY + barH + fs * 0.95, { size: fs * 0.62, color: C.dim });
+        txt(ctx, api.mini ? "2 oz pour · 14 °C/W" : "2 oz outer copper · 14 mm pour · 14 °C/W · pass < 95 °C", pad, h - pad * 0.5, { size: fs * 0.62, color: C.dim });
+      },
+    };
+  },
+};
+
 /* ── demo mount ────────────────────────────────────────────────── */
 function mountDemo(slug, canvas, ctrlHost, mini) {
   const def = DEMOS[slug];
@@ -2883,6 +3003,74 @@ const SHOWCASE_GROUP_LABELS = {
 let showcaseActive = "bldc-driver-board";
 let showcaseDemo = null;
 
+/* Short model notes shown next to each live 3D view (kept in sync with project-model.js). */
+const MODEL_NOTE = {
+  "bldc-driver-board": { kind: "CAD · GLB", cap: "CadQuery solid CAD of the rev B 6-layer board: XT60 input, six MOSFETs, gate driver, MCU, shunts and motor terminal." },
+  "bldc-drive": { kind: "3D MODEL", cap: "Three-phase BLDC motor and FOC inverter board with a spinning rotor, six MOSFETs and three phase leads." },
+  "tandem-sim": { kind: "3D MODEL", cap: "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair." },
+  "plc-can-motor-rig": { kind: "3D MODEL", cap: "Bench rig with PLC, drive and I/O nodes on a CAN bus, plus the motor under test." },
+  "motor-test-rig": { kind: "CAD · GLB", cap: "CadQuery solid CAD of the bench fixture: 42 mm motor, blue bearing uprights, torque arm, load cell and tach bracket." },
+  "fpga-uart-spi": { kind: "3D MODEL", cap: "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs." },
+  "rtos-task-scheduler": { kind: "3D MODEL", cap: "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED." },
+  "joint-cad-fea": { kind: "CAD · GLB", cap: "CadQuery five-part parallel jaw joint: base bracket, jaws A and B, flexure, cap and pivot pin." },
+  "tandem-control-model": { kind: "3D MODEL", cap: "Cascade control blocks: position, velocity and current loops feeding the dq plant." },
+  "predictive-maintenance-ml": { kind: "3D MODEL", cap: "Machine spindle with vibration sensor, warning beacon and a live feature stream." },
+  "imu-robotic-arm": { kind: "CAD · GLB", cap: "CadQuery solid CAD of the three-axis SG90 arm: base plate, orange links, joint housings, gripper and IMU board." },
+  "dc-circuit-analyzer": { kind: "3D MODEL", cap: "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes." },
+  "parallax-research": { kind: "3D MODEL", cap: "Layered front pages around the daily brief ring: the same facts from different positions." },
+  "clearshift": { kind: "3D MODEL", cap: "Stacked shift handoff cards with the urgency flag and beacon." },
+  "sentinel": { kind: "3D MODEL", cap: "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths." },
+  "clause-check": { kind: "3D MODEL", cap: "Contract stack, moving clause scanner and a browser-only shield." },
+  "heat-management-system": { kind: "3D MODEL", cap: "Thermal rig with heater, fan, TMP36 sensor, LCD and NeoPixel strip." },
+  "smart-parking-assistant": { kind: "3D MODEL", cap: "Two-bay lot with HC-SR04 sensors, bay LEDs, two cars and a servo gate." },
+};
+
+/* Lazy local three.js model loader. The module imports the locally hosted three build. */
+let modelLibPromise = null;
+function loadModelLib() {
+  if (!modelLibPromise) {
+    modelLibPromise = import("./assets/models/project-model.js").catch((err) => { modelLibPromise = null; throw err; });
+  }
+  return modelLibPromise;
+}
+let showcaseModel = null, showcaseModelSeq = 0, storyModel = null, storyModelSeq = 0;
+function destroyShowcaseModel() {
+  showcaseModelSeq++;
+  if (showcaseModel) { try { showcaseModel.destroy(); } catch (err) {} showcaseModel = null; }
+}
+function destroyStoryModel() {
+  storyModelSeq++;
+  if (storyModel) { try { storyModel.destroy(); } catch (err) {} storyModel = null; }
+}
+function mountShowcaseModel(slug, root) {
+  destroyShowcaseModel();
+  const seq = ++showcaseModelSeq;
+  const canvas = $("#showcaseModel", root), fb = $("#showcaseModelFallback", root);
+  loadModelLib()
+    .then((lib) => lib.mountProjectModel(canvas, { slug, compact: true, reduced: REDUCED }))
+    .then((h) => {
+      if (seq !== showcaseModelSeq) { if (h) h.destroy(); return; }
+      if (!h) { if (fb) fb.hidden = false; return; }
+      showcaseModel = h;
+      if (fb) fb.hidden = true;
+    })
+    .catch(() => { if (seq === showcaseModelSeq && fb) fb.hidden = false; });
+}
+function mountStoryModel(slug, body) {
+  destroyStoryModel();
+  const seq = ++storyModelSeq;
+  const canvas = $("#storyModel", body), fb = $("#storyModelFallback", body);
+  loadModelLib()
+    .then((lib) => lib.mountProjectModel(canvas, { slug, reduced: REDUCED }))
+    .then((h) => {
+      if (seq !== storyModelSeq) { if (h) h.destroy(); return; }
+      if (!h) { if (fb) fb.hidden = false; return; }
+      storyModel = h;
+      if (fb) fb.hidden = true;
+    })
+    .catch(() => { if (seq === storyModelSeq && fb) fb.hidden = false; });
+}
+
 function groupForSlug(slug) {
   return SHOWCASE_GROUPS.find((g) => g.slugs.includes(slug)) || SHOWCASE_GROUPS[0];
 }
@@ -2922,21 +3110,40 @@ function showcaseProofHTML(pr) {
   );
 }
 
+function showcaseLabHTML(p) {
+  const note = MODEL_NOTE[p.slug] || { kind: "3D MODEL", cap: "Live 3D model of this build." };
+  return (
+    '<div class="showcase-lab">' +
+      '<div class="show-pane show-model">' +
+        '<div class="show-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="show-pane-tag">DRAG TO ORBIT</span></div>' +
+        '<div class="show-pane-body">' +
+          '<canvas class="project-model-canvas" id="showcaseModel" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap) + '"></canvas>' +
+          '<span class="lab-fallback mono" id="showcaseModelFallback" hidden>3D view needs WebGL in this browser.</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="show-pane show-sim">' +
+        '<div class="show-pane-head mono"><span>02 · LIVE SIMULATION · ' + esc(p.demoTag) + '</span><span class="show-pane-tag is-live">RUNNING</span></div>' +
+        '<div class="show-pane-body"><canvas id="showcaseSim" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
 function showcaseWindowHTML(p) {
   const g = groupForSlug(p.slug);
   const n = PROJECTS.length;
   const i = PROJECTS.findIndex((x) => x.slug === p.slug);
   const next = PROJECTS[(i + 1) % n];
   const ext = p.links.find((l) => l.live);
-  const proof = showcaseProof(p);
-  const kind = proof ? proof.kind : "INTERACTIVE MODEL";
+  const note = MODEL_NOTE[p.slug] || { kind: "3D MODEL" };
+  const kind = note.kind + " + LIVE SIM";
   const tech = p.stack.slice(0, 5).map((s) => "<li>" + esc(s) + "</li>").join("");
   const fact = p.facts[0] ? p.facts[0][0].toUpperCase() + " · " + p.facts[0][1] : "";
   return (
     '<article class="scenario-window" aria-labelledby="showcaseTitle">' +
       '<div class="sw-head mono"><span>[ ' + esc(g.tag) + " · " + esc(g.label) + ' ]</span><span class="sw-ctrl" aria-hidden="true">❐ ✖</span></div>' +
       '<div class="sw-meta mono"><span>' + esc(kind) + "</span><span>" + esc(p.year) + "</span></div>" +
-      '<div class="sw-stage" id="showcaseStage">' + (proof ? showcaseProofHTML(proof) : "") + "</div>" +
+      '<div class="sw-stage" id="showcaseStage">' + showcaseLabHTML(p) + "</div>" +
       '<div class="sw-body">' +
         '<p class="sw-overline mono">RECORD ' + pad2(i + 1) + " / " + pad2(n) + " · " + esc(p.kicker) + "</p>" +
         '<h3 class="sw-title" id="showcaseTitle">' + esc(p.title) + "</h3>" +
@@ -3012,19 +3219,8 @@ function mountShowcaseLive(p) {
   const stage = root ? $("#showcaseStage", root) : null;
   if (!stage) return;
   if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
-  const proof = showcaseProof(p);
-  if (proof) {
-    stage.innerHTML = showcaseProofHTML(proof);
-    return;
-  }
-  const v = VIEWERS[p.slug];
-  if (v) {
-    stage.innerHTML = '<div class="showcase-live" data-viewer="' + v.key + '" data-mode="compact"><canvas role="img" aria-label="' + esc(v.alt) + '"></canvas><p class="viewer-fallback viewer-fallback-sm"><b>' + esc(v.title) + "</b> " + esc(v.fallbackShort) + ' <span class="vf-status">Loading the interactive model…</span></p></div>';
-    initViewers(stage);
-  } else {
-    stage.innerHTML = '<div class="showcase-live showcase-sketch"><canvas data-showcase-canvas aria-hidden="true"></canvas></div>';
-    showcaseDemo = mountDemo(p.slug, $("canvas", stage), null, true);
-  }
+  mountShowcaseModel(p.slug, root);
+  showcaseDemo = mountDemo(p.slug, $("#showcaseSim", stage), null, true);
 }
 
 function selectShowcase(slug) {
@@ -3039,6 +3235,7 @@ function selectShowcase(slug) {
   if (win) {
     destroyViewers(win);
     if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
+    destroyShowcaseModel();
     win.innerHTML = showcaseWindowHTML(p);
   }
   mountShowcaseLive(p);
@@ -3047,6 +3244,38 @@ function selectShowcase(slug) {
   }
   const live = $("#showcaseLive", root);
   if (live) live.textContent = "Scenario window: " + p.title + ", " + p.subtitle + ".";
+}
+
+let deckDemos = [];
+function renderDeck() {
+  const grid = $("#projectDeckGrid");
+  if (!grid) return;
+  deckDemos.forEach((d) => { try { d.destroy(); } catch (err) {} });
+  deckDemos = [];
+  grid.innerHTML = PROJECTS.map((p, i) => {
+    return (
+      '<a class="lab-card" data-slug="' + p.slug + '" href="#/work/' + p.slug + '" aria-label="' + esc(p.title + ": open the 3D model and live simulation") + '">' +
+        '<span class="lab-card-head mono"><span>' + pad2(i + 1) + " · " + esc(p.title) + '</span><span>' + esc(p.year) + '</span></span>' +
+        '<span class="lab-card-sub">' + esc(p.subtitle) + '</span>' +
+        '<span class="lab-card-thumb"><canvas data-deck-canvas="' + p.slug + '" aria-hidden="true"></canvas></span>' +
+        '<span class="lab-card-foot mono"><span class="lab-card-badge">3D MODEL + LIVE SIM</span><span class="lab-card-go">Open 3D + sim <span aria-hidden="true">→</span></span></span>' +
+      "</a>"
+    );
+  }).join("");
+  const mountCard = (card) => {
+    const c = $("canvas", card);
+    if (!c || c.dataset.mounted) return;
+    c.dataset.mounted = "1";
+    const d = mountDemo(card.dataset.slug, c, null, true);
+    if (d) deckDemos.push(d);
+  };
+  const cards = $$(".lab-card", grid);
+  if ("IntersectionObserver" in window) {
+    const dio = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting) { mountCard(e.target); dio.unobserve(e.target); } });
+    }, { rootMargin: "320px 0px 320px 0px" });
+    cards.forEach((c) => dio.observe(c));
+  } else cards.forEach(mountCard);
 }
 
 function renderProjects() {
@@ -3063,6 +3292,7 @@ function renderProjects() {
   const g = groupForSlug(active.slug);
   $$(".map-lines polyline", root).forEach((line) => line.classList.toggle("is-on", line.dataset.line === g.key));
   mountShowcaseLive(active);
+  renderDeck();
 }
 
 /* ── project story ─────────────────────────────────────────────── */
@@ -3071,6 +3301,31 @@ let currentDemo = null;
 let lastFocus = null;
 let fromSite = false;
 
+function labPanelHTML(p, catLabel) {
+  const note = MODEL_NOTE[p.slug] || { kind: "3D MODEL", cap: "Live 3D model of this build." };
+  return (
+    '<section class="demo-panel project-lab" aria-label="3D model and live simulation">' +
+      '<div class="demo-head mono"><span>PROJECT LAB · 3D MODEL + LIVE SIMULATION</span><span>' + esc(catLabel) + " · " + esc(p.year) + '</span></div>' +
+      '<div class="lab-grid">' +
+        '<div class="lab-pane lab-model">' +
+          '<div class="lab-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="lab-tag">DRAG TO ORBIT</span></div>' +
+          '<div class="lab-stage">' +
+            '<canvas id="storyModel" class="project-model-canvas" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap) + '"></canvas>' +
+            '<span class="lab-fallback mono" id="storyModelFallback" hidden>3D view needs WebGL in this browser.</span>' +
+          '</div>' +
+          '<p class="lab-cap"><b>3D MODEL.</b> ' + esc(note.cap) + '</p>' +
+        '</div>' +
+        '<div class="lab-pane lab-sim">' +
+          '<div class="lab-pane-head mono"><span>02 · LIVE SIMULATION · ' + esc(p.demoTag) + '</span><span class="lab-tag is-live">LIVE</span></div>' +
+          '<div class="lab-stage"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
+          '<div class="demo-controls" id="storyControls"></div>' +
+          '<p class="lab-cap">' + p.demoCaption + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>'
+  );
+}
+
 function storyHTML(p, i) {
   const n = PROJECTS.length;
   const prevIdx = (i - 1 + n) % n;
@@ -3078,21 +3333,10 @@ function storyHTML(p, i) {
   const prev = PROJECTS[prevIdx];
   const next = PROJECTS[nextIdx];
   const catLabel = p.cats.map((c) => CATS[c].label).join(" · ");
-  const v = VIEWERS[p.slug];
   const wokwiPanel = wokwiPanelHTML(p.slug);
   const livePanel = liveDemoPanelHTML(p.slug);
-  const embeddedLive = LIVEDEMOS[p.slug] && LIVEDEMOS[p.slug].embed;
   const honesty = HONEST[p.slug];
-  const demoPanel = embeddedLive
-    ? ""
-    : v
-      ? viewerPanelHTML(p, v, catLabel)
-      : '<section class="demo-panel" aria-label="Interactive model">' +
-        '<div class="demo-head mono"><span>INTERACTIVE MODEL · ' + esc(p.demoTag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
-        '<div class="demo-canvas"><canvas id="storyCanvas" role="img" aria-label="' + esc(p.demoAlt) + '"></canvas></div>' +
-        '<div class="demo-controls" id="storyControls"></div>' +
-        '<p class="demo-caption">' + p.demoCaption + "</p>" +
-      "</section>";
+  const labPanel = labPanelHTML(p, catLabel);
   return (
     '<header class="story-head">' +
       '<div class="story-topline"><button type="button" class="story-top-next" data-go="' + next.slug + '" aria-label="Next project: ' + esc(next.title) + '"><span class="mono">Next project · ' + pad2(nextIdx + 1) + '</span><b>' + esc(next.title) + ' <span aria-hidden="true">→</span></b></button></div>' +
@@ -3102,10 +3346,10 @@ function storyHTML(p, i) {
     "</header>" +
     '<div class="story-layout">' +
       '<div class="story-main">' +
+        labPanel +
         (honesty ? '<p class="story-honesty" role="note" aria-label="Build and model"><span class="hon-tag">Real</span><span class="hon-real">' + esc(honesty.real) + '</span>' + (honesty.sim ? '<span class="hon-tag">Model</span><span class="hon-sim">' + esc(honesty.sim) + '</span>' : '') + '</p>' : '') +
         wokwiPanel +
         livePanel +
-        demoPanel +
         (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
         '<section class="story-sec"><h3>Problem</h3><p>' + esc(p.problem) + "</p></section>" +
         '<section class="story-sec"><h3>What I built</h3>' + p.build.map((x) => "<p>" + esc(x) + "</p>").join("") + "</section>" +
@@ -3134,6 +3378,7 @@ function openStory(slug, push) {
   const p = PROJECTS[i];
   if (currentDemo) currentDemo.destroy();
   destroyViewers(storyBody);
+  destroyStoryModel();
   storyBody.innerHTML = storyHTML(p, i);
   story.hidden = false;
   story.setAttribute("aria-hidden", "false");
@@ -3144,6 +3389,7 @@ function openStory(slug, push) {
   if (storyCount) storyCount.textContent = pad2(i + 1) + " / " + PROJECTS.length;
   if (storyScroll) storyScroll.scrollTop = 0;
   currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false);
+  mountStoryModel(slug, storyBody);
   initViewers(storyBody);
   if (push && location.hash !== "#/work/" + slug) history.replaceState(null, "", "#/work/" + slug);
   const title = $("#storyTitle", storyBody);
@@ -3165,6 +3411,7 @@ function closeStoryNow() {
   if (currentDemo) currentDemo.destroy();
   currentDemo = null;
   currentSlug = null;
+  destroyStoryModel();
   destroyViewers(storyBody);
   if (storyBody) storyBody.innerHTML = "";
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
