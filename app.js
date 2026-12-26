@@ -2674,7 +2674,7 @@ let viewerModPromise = null;
 const viewerState = new WeakMap();
 function loadViewerModule() {
   if (!viewerModPromise) {
-    viewerModPromise = import("./viewers.js?v=4").catch((err) => {
+    viewerModPromise = import("./viewers.js?v=5").catch((err) => {
       viewerModPromise = null;
       throw err;
     });

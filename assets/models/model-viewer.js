@@ -76,7 +76,7 @@ export async function mountModelViewer(opts) {
   // scene root, so keep the loaded scene intact and do not rotate it twice.
   const cadRoot = new THREE.Group();
   scene.add(cadRoot);
-  const gltf = await new GLTFLoader().loadAsync(opts.src);
+  const gltf = await new GLTFLoader().loadAsync(opts.src + (opts.src.includes("?") ? "&" : "?") + "v=1");
   tune(gltf.scene);
   gltf.scene.updateMatrixWorld(true);
   cadRoot.add(gltf.scene);

@@ -734,7 +734,7 @@
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
         scene.environmentIntensity = MOBILE ? 0.52 : 0.70;
         pmrem.dispose();
-        return new GLTFLoader().loadAsync("../../assets/models/haptic-joint.glb");
+        return new GLTFLoader().loadAsync("../../assets/models/haptic-joint.glb?v=1");
       }).then(function (glb) {
         if (GL !== gl) return;
         glb.scene.traverse(function (o) {

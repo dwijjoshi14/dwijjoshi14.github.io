@@ -1050,7 +1050,7 @@ async function getThree() {
 let manifestPromise = null;
 function getManifest() {
   if (!manifestPromise) {
-    manifestPromise = fetch("assets/models/index.json", { cache: "force-cache" })
+    manifestPromise = fetch("assets/models/index.json?v=2", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null);
   }
   return manifestPromise;
@@ -1063,7 +1063,7 @@ async function loadReplacementModel(THREE, name) {
   if (!file) return null;
   try {
     const mod = await import("three/addons/loaders/GLTFLoader.js");
-    const gltf = await new mod.GLTFLoader().loadAsync("assets/models/" + file);
+    const gltf = await new mod.GLTFLoader().loadAsync("assets/models/" + file + "?v=2");
     return gltf.scene || null;
   } catch (err) {
     console.warn("Model swap failed for " + name + "; keeping procedural geometry.", err);
