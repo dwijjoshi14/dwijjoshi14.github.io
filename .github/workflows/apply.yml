@@ -1,0 +1,26 @@
+name: apply-holo3
+on:
+  push:
+    paths:
+      - .github/workflows/apply.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Deploy shaded hologram hero to site root'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply hero files
+        run: |
+          set -e
+          curl -fsSL -o /tmp/x.tar.gz "https://tmpfiles.org/dl/1798321063.529da8b617ab3367/woAON8BPDuhP/holo-deploy3.tar.gz"
+          echo "0c212909660eeed78200c63fba5278c9  /tmp/x.tar.gz" | md5sum -c -
+          tar -xzf /tmp/x.tar.gz -C .
+          git rm -f .github/workflows/apply.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add holo.js piece3.js index.html site/holo.js site/piece3.js site/index.html
+          git diff --cached --quiet && exit 0
+          git commit -m "Deploy shaded hologram hero to site root"
+          git push origin HEAD:main
