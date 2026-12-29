@@ -3618,6 +3618,21 @@ function initChrome() {
   });
 
   const els = $$(".reveal");
+  /* Above-fold content shows immediately, before the hidden reveal
+     state is switched on, so the hero never waits for a scroll. */
+  const showInView = () => els.forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight && r.bottom > 0) el.classList.add("in");
+  });
+  showInView();
+  requestAnimationFrame(() => {
+    showInView();
+    document.documentElement.classList.add("reveal-ready");
+  });
+  setTimeout(() => {
+    $$(".hero .reveal").forEach((el) => el.classList.add("in"));
+    document.documentElement.classList.add("hero-shown");
+  }, 600);
   if (REDUCED || !("IntersectionObserver" in window)) {
     els.forEach((el) => el.classList.add("in"));
   } else {
