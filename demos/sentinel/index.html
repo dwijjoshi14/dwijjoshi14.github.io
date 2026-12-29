@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=2" data-slug="sentinel"></script>
+<script defer src="../shared/demo-model.js?v=3" data-slug="sentinel"></script>
 <title>Sentinel: rule replay on sample MR data</title>
 <meta name="description" content="Rule replay of the Sentinel agent rules on documented sample data: event stream, decision path and outcome for MR !247 and a zero blast radius docs case." />
 <style>
@@ -346,7 +346,7 @@
     });
 
     var path = [
-      { label: "Schema check", detail: "8 node types used", state: "OK", flag: false },
+      { label: "Schema check", detail: "five core node types", state: "OK", flag: false },
       { label: "Locate changed file", detail: "1 file found", state: "FOUND", flag: false },
       { label: "Downstream imports", detail: downstream.length + " projects", state: downstream.length ? "FLAG" : "NONE", flag: downstream.length > 0 },
       { label: "Changed definitions", detail: scenario.definitions.length + " changed", state: "OK", flag: false },
@@ -439,7 +439,7 @@
         "<div class=\"stat\"><span>Reviewers</span><b>" + reviewerText + "</b></div>" +
       "</div>" +
       "<p class=\"quote\"><b>Outcome:</b> " + s.advice + "</p>" +
-      "<p class=\"outcome-meta\">" + (scenario.key === "payments" ? "<b>Sample brief:</b> 19 queries across 8 node types. " : "<b>Docs case:</b> rule test from the skill's zero blast radius note. ") + "No GitLab or Orbit connection." + "</p>";
+      "<p class=\"outcome-meta\">" + (scenario.key === "payments" ? "<b>Sample brief:</b> 19 queries across five core node types, plus reviewer lookup. " : "<b>Docs case:</b> rule test from the skill's zero blast radius note. ") + "Rule replay over the documented sample." + "</p>";
     $("outcomeLabel").textContent = s.downstreamCount ? "brief posted" : "zero blast radius";
   }
 

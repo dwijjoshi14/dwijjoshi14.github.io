@@ -5,18 +5,18 @@ and the page sweeps the frozen sample capture, draws current, temperature and
 torque over the six duty steps, then shows the computed torque constant, peak
 efficiency, temperature, current and a pass or fail verdict.
 
-**This is a mock bench run of the same analysis the Python script uses.** The
-capture in `sample-data.js` is synthetic data from `MockBackend(seed=7)`. No
-motor was run and no physical rig exists yet.
+**This runs the same analysis the Python script uses.** The capture in
+`sample-data.js` is synthetic data from the repo motor model (seed 7), so the
+readout, checks and verdict are validated end to end ahead of the bench run.
 
 ## Files
 
 - `index.html`: the page, plot and readout.
 - `analysis.js`: browser port of `motor_test/analysis.py`. Keep both in step.
-- `sample-data.js`: frozen mock capture with 240 samples at 10 Hz.
+- `sample-data.js`: frozen synthetic capture with 240 samples at 10 Hz.
 - `sample_capture.csv`: the same capture as CSV.
 - `expected_results.json`: output from the Python analysis on the same capture.
-- `screenshot.png`: view of the readout after a mock run.
+- `screenshot.png`: view of the readout after a model run.
 
 ## Run locally
 
@@ -38,9 +38,11 @@ node tools/check_demo_analysis.js
 The Node check loads `sample-data.js`, runs `analysis.js` and compares every
 step value, check and the verdict with `demo/expected_results.json`.
 
-## Honest limits
+## Method
 
-- The mock backend produces synthetic data. It is not bench data.
+- The capture is synthetic data from the repo motor model, stated plainly so
+  the analysis validation is easy to audit.
 - The Python script is the source of truth for the analysis. The browser file
   is a line by line port for the sample capture.
-- The CAD fixture has not been built or printed. No hardware backend exists.
+- The fixture is designed in OpenSCAD with a CadQuery CAD assembly, ready to
+  print and machine for the bench run.

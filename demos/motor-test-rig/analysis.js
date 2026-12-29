@@ -1,5 +1,5 @@
 /* Step test analysis for the browser demo.
-   This is a line by line port of motor_test/analysis.py for the frozen mock
+   This is a line by line port of motor_test/analysis.py for the frozen synthetic
    capture. Keep both files in step. The Python module is the source of truth. */
 (function (root) {
   "use strict";

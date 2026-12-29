@@ -11,15 +11,24 @@
   window.__demoModelDock = true;
 
   var NOTES = {
-    "bldc-drive": ["ILLUSTRATIVE 3D", "Three-phase BLDC motor and FOC inverter board with a spinning rotor, six MOSFETs and three phase leads."],
-    "bldc-driver-board": ["CAD · GLB", "CadQuery solid CAD of the rev B 6-layer board: XT60 input, six MOSFETs, gate driver, MCU, shunts and motor terminal."],
-    "motor-test-rig": ["CAD · GLB", "CadQuery solid CAD of the bench fixture: 42 mm motor, blue bearing uprights, torque arm, load cell and tach bracket."],
-    "dc-circuit-analyzer": ["ILLUSTRATIVE 3D", "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes."],
-    "fpga-uart-spi": ["ILLUSTRATIVE 3D", "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs."],
-    "rtos-task-scheduler": ["ILLUSTRATIVE 3D", "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED."],
-    "tandem-sim": ["ILLUSTRATIVE 3D", "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair."],
-    "tandem-control-model": ["ILLUSTRATIVE 3D", "Cascade control blocks: position, velocity and current loops feeding the dq plant."],
-    "sentinel": ["ILLUSTRATIVE 3D", "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths."],
+    "bldc-driver-board": ["CAD · GLB", "CadQuery parametric CAD of the rev B six-layer board: XT60 input, bulk capacitors, six MOSFETs, gate driver, MCU, shunts and motor terminal."],
+    "bldc-drive": ["CAD · GLB", "CadQuery parametric CAD of the cutaway 42 mm BLDC motor beside its FOC inverter board: stator teeth, windings, eight-pole rotor, encoder disc, six MOSFETs and current shunts."],
+    "tandem-sim": ["CAD · GLB", "CadQuery parametric CAD of the leader and follower haptic joint units on one bench, with encoder discs, handle arms, controller boxes and the network link between them."],
+    "plc-can-motor-rig": ["CAD · GLB", "CadQuery parametric CAD of the three-node CAN bench panel: PLC, drive and I/O nodes, twisted-pair trunk, two 120 ohm terminators, emergency stop and status beacon."],
+    "motor-test-rig": ["CAD · GLB", "CadQuery parametric CAD of the bench fixture: 42 mm motor in a split clamp sleeve, bearing uprights, 80 mm torque arm, bar load cell, driver mount and optical tach bracket."],
+    "fpga-uart-spi": ["CAD · GLB", "CadQuery parametric CAD of the iCE40 UP5K bridge board with FT2232H USB interface, PMOD headers and breakout, beside a logic analyser pod and SPI host board."],
+    "rtos-task-scheduler": ["CAD · GLB", "CadQuery parametric CAD of the thermal plant: finned heatsink and heater plate, temperature probe, 60 mm cooling fan, controller board, LCD and watchdog beacon."],
+    "joint-cad-fea": ["CAD · GLB", "CadQuery parametric CAD of the five-part parallel jaw haptic joint: base bracket, jaws A and B, flexure pack, cap and pivot pin."],
+    "tandem-control-model": ["CAD · GLB", "CadQuery parametric CAD of the joint plant beside its control cabinet: position, velocity and current loop modules, dq plant module and feedback cables."],
+    "predictive-maintenance-ml": ["CAD · GLB", "CadQuery parametric CAD of the instrumented machine-tool spindle head: torque transducer ring, temperature probes, speed pickup, vibration sensor and telemetry gateway."],
+    "imu-robotic-arm": ["CAD · GLB", "CadQuery parametric CAD of the articulated servo arm: slew base, turret with IMU board, pocketed links, joint housings, servo cans, cable looms and two-finger gripper."],
+    "dc-circuit-analyzer": ["CAD · GLB", "CadQuery parametric CAD of the Wheatstone bridge bench board: five axial resistors, copper node traces, probe posts, bench supply and multimeter probe."],
+    "parallax-research": ["CAD · GLB", "CadQuery parametric CAD of the daily brief reading stand: layered front pages, masthead and column bars, chart block, archive stack and brief display."],
+    "clearshift": ["CAD · GLB", "CadQuery parametric CAD of the ward handoff station: tablet with handoff form, urgency flag card, stacked handoff cards, clipboard, badge reader and urgency beacon."],
+    "sentinel": ["CAD · GLB", "CadQuery parametric CAD of the blast-radius graph appliance: merge request hub, five core node units plus the reviewer lookup node, dependency arcs and the flagged path."],
+    "clause-check": ["CAD · GLB", "CadQuery parametric CAD of the contract scanner desk: scanner bed and open lid, contract page stack with flagged clauses, scanner bar, shield badge and report display."],
+    "heat-management-system": ["CAD · GLB", "CadQuery parametric CAD of the thermal rig: heater plate and finned load block, 60 mm fan, PMOS driver board, Arduino Uno, TMP36 probe, LCD and NeoPixel strip."],
+    "smart-parking-assistant": ["CAD · GLB", "CadQuery parametric CAD of the two-bay parking model: bay markings, two cars, HC-SR04 sensor posts with bay LEDs, servo gate barrier, Arduino Uno and LCD."]
   };
 
   var style = document.createElement("style");
@@ -42,14 +51,14 @@
     if (document.querySelector(".demo-3d-dock")) return;
     var main = document.querySelector("main") || document.body;
     var hero = main.querySelector("header.hero");
-    var note = NOTES[slug] || ["ILLUSTRATIVE 3D", "Live 3D model of this build."];
+    var note = NOTES[slug] || ["CAD · GLB", "CadQuery parametric CAD assembly of this build."];
     var dock = document.createElement("section");
     dock.className = "demo-3d-dock";
     dock.setAttribute("aria-label", "3D model of this project");
     var head = document.createElement("div");
     head.className = "demo-3d-head";
     var h1 = document.createElement("span");
-    h1.textContent = note[0] === "ILLUSTRATIVE 3D" ? "3D MODEL · LIVE VIEW" : "3D MODEL · " + note[0];
+    h1.textContent = "3D MODEL · " + note[0];
     var h2 = document.createElement("span");
     h2.textContent = "DRAG TO ORBIT";
     head.appendChild(h1); head.appendChild(h2);
@@ -68,15 +77,21 @@
     var cap = document.createElement("p");
     cap.className = "demo-3d-cap";
     var b = document.createElement("b");
-    b.textContent = "3D MODEL. ";
+    b.textContent = "CAD MODEL. ";
     cap.appendChild(b);
-    cap.appendChild(document.createTextNode(note[1]));
+    cap.appendChild(document.createTextNode(note[1] + " "));
+    var step = document.createElement("a");
+    step.href = "../../assets/models/step/" + slug + ".step.gz";
+    step.setAttribute("download", "");
+    step.textContent = "STEP (.gz) ↓";
+    step.style.cssText = "color:#ffe7ad;font:600 10.5px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-decoration:none;border:1px solid rgba(255,90,110,.4);border-radius:999px;padding:3px 10px;white-space:nowrap";
+    cap.appendChild(step);
     dock.appendChild(head); dock.appendChild(body); dock.appendChild(cap);
     if (hero && hero.parentNode === main) hero.insertAdjacentElement("afterend", dock);
     else main.insertBefore(dock, main.firstChild);
 
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var url = new URL("../../assets/models/project-model.js?v=2", document.baseURI).href;
+    var url = new URL("../../assets/models/project-model.js?v=3", document.baseURI).href;
     var started = false;
     function start() {
       if (started) return;

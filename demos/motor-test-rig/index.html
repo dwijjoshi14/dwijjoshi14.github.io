@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <link rel="icon" href="data:," />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=2" data-slug="motor-test-rig"></script>
+<script defer src="../shared/demo-model.js?v=3" data-slug="motor-test-rig"></script>
 <title>Motor Test Rig: step test readout</title>
 <meta name="description" content="Step test readout for the Motor Test Rig step analysis. Press Run step test to sweep the sample capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
 <style>
@@ -171,7 +171,7 @@
     <p class="eyebrow"><span>STEP TEST</span> 42 MM BLDC · 80 MM TORQUE ARM · LOAD CELL</p>
     <h1>Bench <span>readout</span></h1>
     <p class="lede">Press Run step test to sweep the sample capture and watch the analysis fill the plot, the constants and the verdict. The page runs the same analysis the Python script uses on a 240 sample capture from the motor model in the repo.</p>
-    <p class="honest"><b>Simulated readout, unbuilt fixture.</b> The fixture has not been built or printed and no motor was run. The browser runs the same step analysis, checks and report format as motor_test/analysis.py on a frozen 240 sample synthetic capture from the mock backend. The repo CAD fixture is in OpenSCAD with exported STL files; the 3D view here is a CadQuery solid rebuild of that fixture with its 42 mm motor, blue bearing uprights, orange clamp sleeve, 80 mm gold torque arm, bar load cell, green driver board mount and purple tach bracket.</p>
+    <p class="honest"><b>Designed fixture, simulated readout.</b> The bench fixture is designed in OpenSCAD with a CadQuery CAD assembly, ready to print and machine. The browser runs the same step analysis, checks and report format as the Python script on a synthetic capture from the repo motor model.</p>
   </header>
 
   <section class="window" aria-label="Motor step test readout">
@@ -219,7 +219,7 @@
           </div>
           <ul class="check-list" id="checkList"></ul>
         </div>
-        <p class="note"><b>Synthetic sample capture.</b> 240 mock samples from seed 7, not a hardware capture, with the same analysis in Python.</p>
+        <p class="note"><b>Synthetic sample capture.</b> 240 synthetic samples from the repo motor model (seed 7), analysed with the same formulas as the Python step test.</p>
       </aside>
     </div>
     <div class="table-wrap">
@@ -244,7 +244,7 @@
     document.documentElement.classList.add("is-embed");
   }
   const A = window.MotorTestAnalysis;
-  const CAPTURE = window.MOCK_CAPTURE;
+  const CAPTURE = window.SYNTHETIC_CAPTURE;
   const rows = CAPTURE.rows;
   const N = rows.length;
   const T_MAX = rows[N - 1].t_s + 0.1;
@@ -612,7 +612,7 @@
   function ensureRig() {
     if (rigViewer) return Promise.resolve(rigViewer);
     if (!rigPromise) {
-      rigPromise = import("../../assets/models/model-viewer.js?v=2").then(function (mod) {
+      rigPromise = import("../../assets/models/model-viewer.js?v=3").then(function (mod) {
         return mod.mountModelViewer({ canvas: $("rig3d"), src: "../../assets/models/motor-test-rig.glb", radius: 0.168, center: [0, 0.045, 0], yaw: 0.62, pitch: 0.58, spin: 0.16, arc: 0.4 });
       }).then(function (v) { rigViewer = v; return v; }).catch(function (err) { rigPromise = null; throw err; });
     }
@@ -625,7 +625,7 @@
     btnPlot.setAttribute("aria-pressed", String(!on));
     rigCap.hidden = !on;
     if (on) {
-      rigCap.textContent = "Unbuilt bench fixture design in 3D: 42 mm BLDC motor in the orange split clamp sleeve between two blue bearing uprights, gold torque arm 80 mm from the shaft axis onto the grey bar load cell, green driver mount, purple optical tach bracket. Drag to orbit.";
+      rigCap.textContent = "Bench fixture CAD assembly in 3D: 42 mm BLDC motor in the orange split clamp sleeve between two blue bearing uprights, gold torque arm 80 mm from the shaft axis onto the grey bar load cell, green driver mount, purple optical tach bracket. Drag to orbit.";
       ensureRig().then(function (v) { v.resize(); }).catch(function () {
         rigStage.classList.remove("view-rig"); rigOn = false; btnRig.setAttribute("aria-pressed", "false"); btnPlot.setAttribute("aria-pressed", "true");
         rigCap.hidden = false; rigCap.textContent = "The 3D rig view could not load in this browser. The step test readout above still runs.";

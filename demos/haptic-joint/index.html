@@ -312,7 +312,7 @@
     </div>
     <div class="win-foot"><span>6 h6 PIVOT PIN · 6.4 H8 OR 6.6 H8 BORE · REQUIRED GAP 0.200 mm</span><span>CAD TOLERANCE STACK</span></div>
   </section>
-  <p class="note-repo">The five-part solid model is rebuilt for this site in CadQuery from the repo's measured interface dimensions; the GLB is at <code>assets/models/haptic-joint.glb</code> and the STEP file at <code>assets/models/step/haptic-joint.step</code>. The original FreeCAD scripts, CalculiX deck, GD&amp;T sheets and FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
+  <p class="note-repo">The five-part solid model is rebuilt for this site in CadQuery from the repo's measured interface dimensions; the GLB is at <code>assets/models/joint-cad-fea.glb</code> and the STEP file at <code>assets/models/step/joint-cad-fea.step.gz</code>. The original FreeCAD scripts, CalculiX deck, GD&amp;T sheets and FEA tables live at <a href="https://github.com/dwijjoshi14/joint-cad-fea">github.com/dwijjoshi14/joint-cad-fea</a>. The control side is in the Tandem Control Model and Tandem Sim stories.</p>
 </main>
 <script>
 (function () {
@@ -734,7 +734,7 @@
         scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
         scene.environmentIntensity = MOBILE ? 0.52 : 0.70;
         pmrem.dispose();
-        return new GLTFLoader().loadAsync("../../assets/models/haptic-joint.glb?v=1");
+        return new GLTFLoader().loadAsync("../../assets/models/joint-cad-fea.glb?v=3");
       }).then(function (glb) {
         if (GL !== gl) return;
         glb.scene.traverse(function (o) {
@@ -757,12 +757,12 @@
           else if (key.indexOf("base") === 0) { parts.base_bracket.push(o); }
           else if (key.indexOf("flexure") === 0) { parts.flexure.push(o); }
           else if (key.indexOf("cap") === 0) { parts.cap.push(o); }
-          if (grp !== cadRoot) o.position.set(-PIVOT[0], -PIVOT[1], -PIVOT[2]);
+          if (grp !== cadRoot) { o.position.x -= PIVOT[0]; o.position.y -= PIVOT[1]; o.position.z -= PIVOT[2]; }
           grp.add(o);
         });
         proc.visible = false;
         drawAll();
-      }).catch(function () { /* compact procedural fallback stays visible */ });
+      }).catch(function () { /* compact fallback sketch stays visible */ });
       function highlightPart(key) {
         if (gl.boxHelper) {
           scene.remove(gl.boxHelper);

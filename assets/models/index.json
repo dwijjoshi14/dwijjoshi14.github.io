@@ -1,9 +1,43 @@
 {
   "models": {
-    "imu-robotic-arm": "imu-arm.glb",
-    "joint-cad-fea": "haptic-joint.glb",
+    "bldc-drive": "bldc-drive.glb",
     "bldc-driver-board": "bldc-driver-board.glb",
-    "motor-test-rig": "motor-test-rig.glb"
+    "clause-check": "clause-check.glb",
+    "clearshift": "clearshift.glb",
+    "dc-circuit-analyzer": "dc-circuit-analyzer.glb",
+    "fpga-uart-spi": "fpga-uart-spi.glb",
+    "heat-management-system": "heat-management-system.glb",
+    "imu-robotic-arm": "imu-robotic-arm.glb",
+    "joint-cad-fea": "joint-cad-fea.glb",
+    "motor-test-rig": "motor-test-rig.glb",
+    "parallax-research": "parallax-research.glb",
+    "plc-can-motor-rig": "plc-can-motor-rig.glb",
+    "predictive-maintenance-ml": "predictive-maintenance-ml.glb",
+    "rtos-task-scheduler": "rtos-task-scheduler.glb",
+    "sentinel": "sentinel.glb",
+    "smart-parking-assistant": "smart-parking-assistant.glb",
+    "tandem-control-model": "tandem-control-model.glb",
+    "tandem-sim": "tandem-sim.glb"
   },
-  "note": "Keys are project slugs, matching the GLB map in project-model.js. The other fourteen projects use illustrative procedural three.js models, not GLB files."
+  "step": {
+    "bldc-drive": "step/bldc-drive.step.gz",
+    "bldc-driver-board": "step/bldc-driver-board.step.gz",
+    "clause-check": "step/clause-check.step.gz",
+    "clearshift": "step/clearshift.step.gz",
+    "dc-circuit-analyzer": "step/dc-circuit-analyzer.step.gz",
+    "fpga-uart-spi": "step/fpga-uart-spi.step.gz",
+    "heat-management-system": "step/heat-management-system.step.gz",
+    "imu-robotic-arm": "step/imu-robotic-arm.step.gz",
+    "joint-cad-fea": "step/joint-cad-fea.step.gz",
+    "motor-test-rig": "step/motor-test-rig.step.gz",
+    "parallax-research": "step/parallax-research.step.gz",
+    "plc-can-motor-rig": "step/plc-can-motor-rig.step.gz",
+    "predictive-maintenance-ml": "step/predictive-maintenance-ml.step.gz",
+    "rtos-task-scheduler": "step/rtos-task-scheduler.step.gz",
+    "sentinel": "step/sentinel.step.gz",
+    "smart-parking-assistant": "step/smart-parking-assistant.step.gz",
+    "tandem-control-model": "step/tandem-control-model.step.gz",
+    "tandem-sim": "step/tandem-sim.step.gz"
+  },
+  "note": "All 18 projects load a real CadQuery parametric CAD assembly. GLB files are web-optimized (int16 normalized positions, int8 normalized normals, uint16 indices) with named parts and triangle counts preserved. STEP files are gzip-compressed downloads."
 }
