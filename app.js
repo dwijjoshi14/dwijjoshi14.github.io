@@ -3128,6 +3128,67 @@ let currentDemo = null;
 let lastFocus = null;
 let fromSite = false;
 
+function wokwiPanelHTML(slug) {
+  const d = WOKWI[slug];
+  if (!d) return "";
+  return (
+    '<section class="demo-panel wokwi-panel" aria-label="' + esc(d.title) + '">' +
+      '<div class="demo-head mono"><span>CIRCUIT SIMULATION · WOKWI</span><span>' + esc(d.tag) + '</span></div>' +
+      '<figure class="wokwi-figure"><img src="' + esc(d.img) + '"' +
+        (d.imgW ? ' width="' + d.imgW + '" height="' + d.imgH + '"' : '') +
+        ' alt="' + esc(d.alt) + '" loading="lazy" decoding="async" />' +
+        '<figcaption>' + esc(d.figcap) + '</figcaption></figure>' +
+      '<div class="wokwi-copy">' +
+        '<h3 class="wokwi-title">' + esc(d.title) + '</h3>' +
+        '<p>' + esc(d.lede) + '</p>' +
+        (d.what ? '<p class="wokwi-what"><span class="vn-tag mono">WHAT HAPPENS</span>' + esc(d.what) + '</p>' : '') +
+        '<ul class="wokwi-points">' + (d.points || []).map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul>' +
+        '<div class="wokwi-actions">' +
+          '<a class="story-link is-live" href="' + esc(d.runHref) + '" target="_blank" rel="noopener">' + esc(d.runLabel) + ' <span aria-hidden="true">↗</span></a>' +
+          '<a class="story-link" href="' + esc(d.filesHref) + '" target="_blank" rel="noopener">Circuit files on GitHub <span aria-hidden="true">↗</span></a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wokwi-notes">' +
+        (d.honest ? '<p><span class="vn-tag mono">METHOD</span> ' + esc(d.honest) + '</p>' : '') +
+        (d.steps ? '<p><b>Try it:</b> ' + esc(d.steps) + '</p>' : '') +
+        (d.publicNote ? '<p>' + esc(d.publicNote) + '</p>' : '') +
+      '</div>' +
+    '</section>'
+  );
+}
+
+function liveDemoPanelHTML(slug) {
+  const d = LIVEDEMOS[slug];
+  if (!d) return "";
+  const media = d.embed
+    ? '<div class="live-embed" style="--embed-h:' + (d.embedHeight || 760) + 'px;--embed-h-mobile:' + (d.embedHeightMobile || 1180) + 'px">' +
+        '<iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy"></iframe></div>'
+    : (d.img
+      ? '<figure class="wokwi-figure"><img src="' + esc(d.img) + '" alt="' + esc(d.alt || "") + '" loading="lazy" decoding="async" />' +
+        '<figcaption>' + esc(d.figcap || "") + '</figcaption></figure>'
+      : "");
+  return (
+    '<section class="demo-panel wokwi-panel live-panel" aria-label="' + esc(d.title) + '">' +
+      '<div class="demo-head mono"><span>' + esc(d.head || "LIVE DEMO") + '</span><span>' + esc(d.tag || "") + '</span></div>' +
+      media +
+      '<div class="wokwi-copy">' +
+        '<h3 class="wokwi-title">' + esc(d.title) + '</h3>' +
+        '<p>' + esc(d.lede) + '</p>' +
+        '<ul class="wokwi-points">' + (d.points || []).map((x) => '<li>' + esc(x) + '</li>').join("") + '</ul>' +
+        '<div class="wokwi-actions">' +
+          '<a class="story-link is-live" href="' + esc(d.runHref) + '" target="_blank" rel="noopener">' + esc(d.runLabel) + ' <span aria-hidden="true">↗</span></a>' +
+          '<a class="story-link" href="' + esc(d.filesHref) + '" target="_blank" rel="noopener">' + esc(d.filesLabel || "Files on GitHub") + ' <span aria-hidden="true">↗</span></a>' +
+        '</div>' +
+      '</div>' +
+      '<div class="wokwi-notes">' +
+        (d.real ? '<p><span class="vn-tag mono">IN THE REPO</span> ' + esc(d.real) + '</p>' : '') +
+        (d.honest ? '<p><span class="vn-tag mono">METHOD</span> ' + esc(d.honest) + '</p>' : '') +
+        (d.steps ? '<p><b>Try it:</b> ' + esc(d.steps) + '</p>' : '') +
+      '</div>' +
+    '</section>'
+  );
+}
+
 function labPanelHTML(p, catLabel) {
   const note = MODEL_NOTE[p.slug] || { kind: "CAD · GLB", cap: "CadQuery parametric CAD assembly of this build." };
   return (
@@ -3277,6 +3338,19 @@ function initStory() {
   $("#storyBack")?.addEventListener("click", requestClose);
   window.addEventListener("hashchange", () => route("hash"));
   window.addEventListener("popstate", () => route("pop"));
+  /* open directly on click too, so a same-hash click or a missed
+     hashchange can never leave the story closed */
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/work/"]');
+    if (!a) return;
+    const slug = a.getAttribute("href").slice("#/work/".length);
+    if (!PROJECTS.some((p) => p.slug === slug)) return;
+    e.preventDefault();
+    if (location.hash !== "#/work/" + slug) history.pushState(null, "", "#/work/" + slug);
+    fromSite = true;
+    lastFocus = a;
+    openStory(slug, false);
+  });
   document.addEventListener("keydown", (e) => {
     const story = $("#story");
     if (!story || story.hidden) return;
@@ -3589,10 +3663,10 @@ function initChrome() {
   update();
 }
 
-/* ── boot ──────────────────────────────────────────────────────── */
-renderProjects();
-renderTimeline();
-initConsole();
-initChrome();
-initStory();
-route("init");
+/* ── boot ────────────────────────────────────────────────────────
+   Each step is isolated: a failing demo or widget must never stop
+   navigation, reveals or the story router from starting. */
+[renderProjects, renderTimeline, initConsole, initChrome, initStory].forEach((step) => {
+  try { step(); } catch (err) { console.error(err); }
+});
+try { route("init"); } catch (err) { console.error(err); }

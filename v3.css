@@ -163,3 +163,63 @@ main, .top, .rail, .guide, .sheet { position: relative; z-index: 1; }
 @media (max-width: 420px) {
   .deck-filter { flex: 1 1 calc(50% - 8px); text-align: center; }
 }
+
+/* ── hero first viewport (Dec 28 fix) ─────────────────────────────
+   Heading, intro, CTA, operator card and stats must land in the
+   first viewport. The constellation/sun art stays a background
+   layer, hero reveals run on CSS alone so a JS hiccup can never
+   leave the landing blank, and the block is compact enough for
+   short desktop windows and phones. */
+.hero {
+  min-height: 0;
+  justify-content: flex-start;
+  padding: clamp(84px, 10vh, 104px) 0 30px;
+}
+.hero-art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero-grid { position: relative; z-index: 2; align-items: center; }
+.hero-strip { position: relative; z-index: 2; margin-top: 22px; }
+.hero-name { font-size: clamp(54px, 10vw, 102px); line-height: 0.86; }
+.hero-role { margin-top: 18px; }
+.hero-cta { margin-top: 18px; }
+.op-stage { max-height: 292px; }
+.hero .reveal {
+  opacity: 1; transform: none;
+  animation: v3-hero-in 0.85s var(--ease) both;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes v3-hero-in {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .reveal { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+@media (max-height: 720px) and (min-width: 901px) {
+  .hero { padding-top: 82px; }
+  .hero-name { font-size: clamp(48px, 7.4vw, 76px); }
+  .op-stage { max-height: 216px; }
+  .hero-strip { margin-top: 16px; }
+  .hero-role { padding: 12px 15px 11px; }
+}
+@media (max-width: 900px) {
+  .hero { padding-top: 86px; }
+  .hero-grid { gap: 22px; }
+  .op-card { max-width: 420px; }
+  .op-stage { max-height: 250px; }
+}
+@media (max-width: 720px) {
+  .hero { padding-top: 82px; padding-bottom: 24px; }
+  .hero-name { font-size: clamp(52px, 15vw, 72px); }
+  .hero-copy .eyebrow { font-size: 10px; }
+  .op-stage { max-height: 220px; }
+  .hero-strip { margin-top: 18px; }
+}
+
+/* featured panel labels: room to breathe, no clipped top edge */
+.show-pane-head, .lab-pane-head {
+  padding: 10px 12px;
+  line-height: 1.45;
+  min-height: 34px;
+  box-sizing: border-box;
+}
+.showcase-lab, .lab-grid { align-items: stretch; }
