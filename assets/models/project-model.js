@@ -15,17 +15,17 @@ export const MODEL_INFO = {
     alt: "3D CAD model of the rev B BLDC driver board with XT60 input, six MOSFETs, gate driver, MCU and terminal block",
   },
   "bldc-drive": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Three-phase BLDC motor and FOC inverter board with spinning rotor, six MOSFETs and three phase leads.",
     alt: "3D model of a three-phase BLDC motor with its FOC inverter board and spinning rotor",
   },
   "tandem-sim": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair.",
     alt: "3D model of two haptic joint handles coupled by a spring link",
   },
   "plc-can-motor-rig": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Bench rig with PLC, drive and I/O nodes on a CAN bus, plus the motor under test.",
     alt: "3D model of a PLC, CAN drive node and motor on a bench rig",
   },
@@ -35,12 +35,12 @@ export const MODEL_INFO = {
     alt: "3D CAD model of the motor test rig with motor, blue bearing uprights, torque arm and load cell",
   },
   "fpga-uart-spi": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs.",
     alt: "3D model of an iCE40 FPGA development board with chip, USB port and pin headers",
   },
   "rtos-task-scheduler": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED.",
     alt: "3D model of a thermal plant with heatsink, spinning fan and three RTOS task chips",
   },
@@ -50,12 +50,12 @@ export const MODEL_INFO = {
     alt: "3D CAD model of the five-part parallel jaw haptic joint",
   },
   "tandem-control-model": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Cascade control blocks: position, velocity and current loops feeding the dq plant.",
     alt: "3D model of three cascade control blocks connected to a motor plant",
   },
   "predictive-maintenance-ml": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Machine spindle with vibration sensor, warning beacon and a live feature stream.",
     alt: "3D model of a machine spindle with sensor ring and vibration bars",
   },
@@ -65,37 +65,37 @@ export const MODEL_INFO = {
     alt: "3D CAD model of the three-axis IMU robotic arm with orange links and gripper",
   },
   "dc-circuit-analyzer": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes.",
     alt: "3D model of a Wheatstone bridge resistor circuit with source and node probes",
   },
   "parallax-research": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Layered front pages around the daily brief ring: the same facts from different positions.",
     alt: "3D model of layered news pages floating around a brief ring",
   },
   "clearshift": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Stacked shift handoff cards with the urgency flag and beacon.",
     alt: "3D model of stacked clinical handoff cards with an urgency beacon",
   },
   "sentinel": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths.",
     alt: "3D model of a merge request node connected to a dependency graph of modules",
   },
   "clause-check": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Contract stack, moving clause scanner and a browser-only shield.",
     alt: "3D model of a contract stack with a scanner beam and shield",
   },
   "heat-management-system": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Thermal rig with heater, fan, TMP36 sensor, LCD and NeoPixel strip.",
     alt: "3D model of a heat management rig with heater, fan, LCD and LED strip",
   },
   "smart-parking-assistant": {
-    kind: "3D MODEL",
+    kind: "ILLUSTRATIVE 3D",
     caption: "Two-bay lot with HC-SR04 sensors, bay LEDs, two cars and a servo gate.",
     alt: "3D model of a two-bay parking lot with cars, sensors and a boom gate",
   },
@@ -1046,6 +1046,19 @@ export async function mountProjectModel(canvas, opts = {}) {
     if (!running) render();
   }
   function onUp() { dragging = false; last = null; lastInteract = performance.now(); canvas.classList.remove("is-dragging"); }
+  function onKey(e) {
+    const step = 0.14;
+    if (e.key === "ArrowLeft") yaw += step;
+    else if (e.key === "ArrowRight") yaw -= step;
+    else if (e.key === "ArrowUp") pitch = Math.min(1.2, pitch + step * 0.7);
+    else if (e.key === "ArrowDown") pitch = Math.max(0.08, pitch - step * 0.7);
+    else if (e.key === "Home") { yaw = baseYaw; pitch = basePitch; }
+    else return;
+    e.preventDefault();
+    lastInteract = performance.now();
+    if (!running) render();
+  }
+  canvas.addEventListener("keydown", onKey);
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
@@ -1076,6 +1089,9 @@ export async function mountProjectModel(canvas, opts = {}) {
       delete canvas.dataset.modelReady; delete canvas.dataset.modelSlug;
       if (ro) ro.disconnect();
       if (io) io.disconnect();
+      canvas.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", resize);
+      if (scene.environment) scene.environment.dispose();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);

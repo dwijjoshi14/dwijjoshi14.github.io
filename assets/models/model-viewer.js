@@ -119,6 +119,16 @@ export async function mountModelViewer(opts) {
   });
   function endDrag() { last = null; }
   canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
+  canvas.tabIndex = 0;
+  canvas.addEventListener("keydown", (e) => {
+    const step = 0.14;
+    if (e.key === "ArrowLeft") az += step;
+    else if (e.key === "ArrowRight") az -= step;
+    else if (e.key === "ArrowUp") el = Math.min(1.25, el + step * 0.7);
+    else if (e.key === "ArrowDown") el = Math.max(0.08, el - step * 0.7);
+    else return;
+    e.preventDefault(); userAz = true; render();
+  });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
 
   let inView = true;
@@ -136,7 +146,7 @@ export async function mountModelViewer(opts) {
     render();
   }
   resize();
-  loop();
+  if (opts.reduced) render(); else loop();
   return {
     render, resize,
     dispose() { running = false; cancelAnimationFrame(raf); renderer.dispose(); },

@@ -11,15 +11,15 @@
   window.__demoModelDock = true;
 
   var NOTES = {
-    "bldc-drive": ["3D MODEL", "Three-phase BLDC motor and FOC inverter board with a spinning rotor, six MOSFETs and three phase leads."],
+    "bldc-drive": ["ILLUSTRATIVE 3D", "Three-phase BLDC motor and FOC inverter board with a spinning rotor, six MOSFETs and three phase leads."],
     "bldc-driver-board": ["CAD · GLB", "CadQuery solid CAD of the rev B 6-layer board: XT60 input, six MOSFETs, gate driver, MCU, shunts and motor terminal."],
     "motor-test-rig": ["CAD · GLB", "CadQuery solid CAD of the bench fixture: 42 mm motor, blue bearing uprights, torque arm, load cell and tach bracket."],
-    "dc-circuit-analyzer": ["3D MODEL", "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes."],
-    "fpga-uart-spi": ["3D MODEL", "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs."],
-    "rtos-task-scheduler": ["3D MODEL", "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED."],
-    "tandem-sim": ["3D MODEL", "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair."],
-    "tandem-control-model": ["3D MODEL", "Cascade control blocks: position, velocity and current loops feeding the dq plant."],
-    "sentinel": ["3D MODEL", "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths."],
+    "dc-circuit-analyzer": ["ILLUSTRATIVE 3D", "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes."],
+    "fpga-uart-spi": ["ILLUSTRATIVE 3D", "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs."],
+    "rtos-task-scheduler": ["ILLUSTRATIVE 3D", "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED."],
+    "tandem-sim": ["ILLUSTRATIVE 3D", "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair."],
+    "tandem-control-model": ["ILLUSTRATIVE 3D", "Cascade control blocks: position, velocity and current loops feeding the dq plant."],
+    "sentinel": ["ILLUSTRATIVE 3D", "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths."],
   };
 
   var style = document.createElement("style");
@@ -42,14 +42,14 @@
     if (document.querySelector(".demo-3d-dock")) return;
     var main = document.querySelector("main") || document.body;
     var hero = main.querySelector("header.hero");
-    var note = NOTES[slug] || ["3D MODEL", "Live 3D model of this build."];
+    var note = NOTES[slug] || ["ILLUSTRATIVE 3D", "Live 3D model of this build."];
     var dock = document.createElement("section");
     dock.className = "demo-3d-dock";
     dock.setAttribute("aria-label", "3D model of this project");
     var head = document.createElement("div");
     head.className = "demo-3d-head";
     var h1 = document.createElement("span");
-    h1.textContent = note[0] === "3D MODEL" ? "3D MODEL · LIVE VIEW" : "3D MODEL · " + note[0];
+    h1.textContent = note[0] === "ILLUSTRATIVE 3D" ? "3D MODEL · LIVE VIEW" : "3D MODEL · " + note[0];
     var h2 = document.createElement("span");
     h2.textContent = "DRAG TO ORBIT";
     head.appendChild(h1); head.appendChild(h2);
@@ -58,11 +58,12 @@
     var canvas = document.createElement("canvas");
     canvas.className = "demo-3d-canvas";
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", "3D model for this project: " + note[1]);
+    canvas.tabIndex = 0;
+    canvas.setAttribute("aria-label", "3D model for this project: " + note[1] + " Drag, or use arrow keys, to orbit.");
     var fb = document.createElement("p");
     fb.className = "demo-3d-fallback";
     fb.hidden = true;
-    fb.textContent = "The 3D view needs WebGL in this browser. The live simulation below still runs.";
+    fb.textContent = "The 3D view could not load here. The live simulation below still runs.";
     body.appendChild(canvas); body.appendChild(fb);
     var cap = document.createElement("p");
     cap.className = "demo-3d-cap";
@@ -75,11 +76,22 @@
     else main.insertBefore(dock, main.firstChild);
 
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var url = new URL("../../assets/models/project-model.js", document.baseURI).href;
-    import(url)
-      .then(function (lib) { return lib.mountProjectModel(canvas, { slug: slug, compact: false, reduced: reduced }); })
-      .then(function (handle) { if (!handle) fb.hidden = false; })
-      .catch(function () { fb.hidden = false; });
+    var url = new URL("../../assets/models/project-model.js?v=2", document.baseURI).href;
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      import(url)
+        .then(function (lib) { return lib.mountProjectModel(canvas, { slug: slug, compact: false, reduced: reduced }); })
+        .then(function (handle) { if (!handle) fb.hidden = false; })
+        .catch(function () { fb.hidden = false; });
+    }
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }
+      }, { rootMargin: "240px 0px" });
+      io.observe(dock);
+    } else start();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", inject);

@@ -1,8 +1,9 @@
 {
   "models": {
-    "imu-arm": "imu-arm.glb",
-    "haptic-joint": "haptic-joint.glb",
+    "imu-robotic-arm": "imu-arm.glb",
+    "joint-cad-fea": "haptic-joint.glb",
     "bldc-driver-board": "bldc-driver-board.glb",
     "motor-test-rig": "motor-test-rig.glb"
-  }
+  },
+  "note": "Keys are project slugs, matching the GLB map in project-model.js. The other fourteen projects use illustrative procedural three.js models, not GLB files."
 }

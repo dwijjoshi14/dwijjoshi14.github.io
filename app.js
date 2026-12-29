@@ -108,7 +108,6 @@ const CATS = {
   tools: { label: "Tools" },
   leadership: { label: "Leadership" },
 };
-const FILTER_ORDER = ["all", "firmware", "control", "hardware", "cad", "web", "ai", "tools", "leadership"];
 
 /* ── projects ──────────────────────────────────────────────────── */
 const PROJECTS = [];
@@ -239,7 +238,7 @@ PROJECTS.push({
   cats: ["firmware", "hardware", "control"],
   year: "2026",
   short: "Seven CAN 2.0A messages, one DBC contract. A structured text PLC, watchdogs and a latching emergency stop.",
-  proves: "Proves a CAN contract, watchdogs, a latching emergency stop and bench acceptance tests.",
+  proves: "Proves a CAN contract, watchdogs, a latching emergency stop and simulator acceptance tests.",
   summary: "A PLC program, a drive node and an I/O node with a latching emergency stop, talking over seven CAN 2.0A messages at 250 kbit/s. The byte layout lives in one DBC file. 76 tests and 26 acceptance checks.",
   problem: "A motor rig needs one message contract that the PLC, the drive and the tests all agree on. Prose is not a contract.",
   build: [
@@ -303,7 +302,7 @@ PROJECTS.push({
   image: { src: "motor-test-rig.png", alt: "Isometric render of the Motor Test Rig: a base plate, blue bearing uprights, orange clamp cradle, gold torque arm on a grey load cell, green driver board mount and purple sensor bracket", cap: "OpenSCAD render of the bench fixture." },
   demoTag: "duty step sweep",
   demoAlt: "Animated sketch of the Motor Test Rig step test readout with current, temperature and torque steps and a pass verdict",
-  demoCaption: "<b>Bench sweep.</b> A sweep of the six duty steps, plus a 3D rig view rebuilt in CadQuery: 42 mm motor, blue bearing uprights, orange clamp sleeve, 80 mm gold torque arm, bar load cell, driver mount and tach bracket. CAD: OpenSCAD source, STL and render. Analysis: Python step test and the browser readout on the same capture.",
+  demoCaption: "<b>Simulated sweep.</b> A sweep of the six duty steps, plus a 3D rig view rebuilt in CadQuery: 42 mm motor, blue bearing uprights, orange clamp sleeve, 80 mm gold torque arm, bar load cell, driver mount and tach bracket. CAD: OpenSCAD source, STL and render. Analysis: Python step test and the browser readout on the same capture.",
 });
 
 PROJECTS.push({
@@ -387,14 +386,14 @@ PROJECTS.push({
   build: [
     "Five parts, base bracket, jaw A, jaw B, flexure and cap, built headless in CadQuery as the solid assembly behind the 3D viewer, exported as GLB and STEP and checked against the committed mass table. The assembly checks six mates and fifteen clearances over the jaw stroke.",
     "The tightest clearance, pivot pin in the bracket bore, is 0.200 mm with zero margin. Fixing the foot with two M3 screws in clearance holes eats the gap entirely at -0.100 mm; two dowels and a 6.6 mm hole hold it at 0.266 mm.",
-    "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz, clear of the loop and the anti resonance band, and six A3 drawing sheets with 77 dimensions measured on the built solid and twenty ISO 1101 feature control frames.",
+    "Three static load cases on three meshes each in CalculiX, first mode at 73.37 Hz, clear of the loop and the anti resonance band, and six A3 drawing sheets with 77 dimensions measured on the modelled solid and twenty ISO 1101 feature control frames.",
     "A live single degree of freedom jaw model in the browser with the five-part 3D assembly, a torque loop and the force at the 60 mm jaw tips. Jaws A and B swing about the pivot pin from the page sliders; its FEA strip plots the CalculiX static safety factors and a load scale what if.",
   ],
   works: [
     "Five parts scripted headless in FreeCAD, and the parallel jaw assembly rebuilt in CadQuery as GLB and STEP.",
     "Tightest clearance 0.200 mm with zero margin.",
     "Three static load cases on three meshes; first mode 73.37 Hz; moving mass 0.194 kg.",
-    "Six A3 GD&T sheets, 77 dimensions measured on the built solid, twenty ISO 1101 feature control frames.",
+    "Six A3 GD&T sheets, 77 dimensions measured on the modelled solid, twenty ISO 1101 feature control frames.",
     "Live panel: five named parts, moving parallel jaws, stiffness and damping loop, force at the jaw tips and CalculiX safety factor check.",
     "Tolerance fit check in the live panel: as drawn 0.200 mm with zero margin, 2 x M3 clearance holes fail at -0.100 mm, 2 dowels and a 6.6 mm pivot bore hold at 0.266 mm.",
   ],
@@ -442,7 +441,7 @@ PROJECTS.push({
   image: { src: "tandem-control-step.svg", alt: "Simulated 0.2 rad position step response on both gain sets", cap: "Committed figure: simulated 0.2 rad position step response on both gain sets." },
   demoTag: "live cascade loop",
   demoAlt: "Live cascade loop panel with step response, current trace, gain sliders and computed settling time and overshoot",
-  demoCaption: "<b>Live panel above.</b> Browser port of the cascade and dq plant. Move the gains or load the shared Tandem capture; settling time and overshoot recompute live.",
+  demoCaption: "<b>Live panel below.</b> Browser port of the cascade and dq plant. Move the gains or load the shared Tandem capture; settling time and overshoot recompute live.",
 });
 
 PROJECTS.push({
@@ -452,7 +451,7 @@ PROJECTS.push({
   kicker: "machine learning · python · fastapi · 2026",
   cats: ["web", "ai"],
   year: "2026",
-  short: "Failure prediction with physics features and a cost based alarm threshold. AP 0.773, ROC AUC 0.952.",
+  short: "Failure prediction with physics features and a cost based alarm threshold, on a synthetic dataset. AP 0.773, ROC AUC 0.952.",
   proves: "Proves a Python model with a time ordered split, a cost based alarm threshold and a deployed API.",
   summary: "Machine failure prediction from process telemetry, with physics features, a time ordered split and an alarm threshold chosen from a maintenance cost model. Average precision 0.773, ROC AUC 0.952, 46 tests and a live FastAPI demo.",
   problem: "The classifier was the easy part. The split, the features and the decision the alarm triggers are where the work was.",
@@ -488,9 +487,9 @@ PROJECTS.push({
   cats: ["firmware", "control", "hardware"],
   year: "2026",
   status: "in progress",
-  short: "A gesture controlled three axis servo arm on STM32, with a complementary filter and FreeRTOS.",
+  short: "In progress: STM32 gesture arm firmware with a complementary filter and FreeRTOS, tested in simulation and Wokwi before hardware.",
   proves: "Proves STM32 sensor firmware with a complementary filter, FreeRTOS tasks and a Wokwi circuit.",
-  summary: "A gesture controlled three axis servo arm on an STM32F103 Blue Pill. A complementary filter fuses MPU-6050 data over I2C for stable angle estimation; three FreeRTOS tasks run on PlatformIO, tested in simulation before hardware.",
+  summary: "An in progress gesture controlled three axis servo arm for an STM32F103 Blue Pill. A complementary filter fuses MPU-6050 data over I2C for stable angle estimation; three FreeRTOS tasks run on PlatformIO, tested in simulation and Wokwi before any hardware build.",
   problem: "The MPU-6050 gives you an accelerometer that is noisy and a gyroscope that drifts. The arm needs one stable angle, fast, without dragging a Kalman filter onto the chip.",
   build: [
     "A complementary filter fuses the two over I2C, which is enough for a stable angle at under 10 ms without a heavy estimator on the chip.",
@@ -499,7 +498,7 @@ PROJECTS.push({
   ],
   works: [
     "Complementary filter fuses accelerometer and gyroscope over I2C on STM32F103.",
-    "Three axes driven by SG90 servos over PWM; under 10 ms latency.",
+    "Three SG90 servo outputs over PWM in the firmware and Wokwi circuit; under 10 ms latency in simulation, not measured on hardware.",
     "FreeRTOS tasks split sensor read, angle estimation and servo drive; PlatformIO build.",
     "Control logic runs under a POSIX simulation layer first.",
     "An articulated five-body arm model: 260 x 220 mm base plate, orange pedestal and pocketed links, dark shoulder, elbow and wrist housings, servo cans, riveted brackets, gripper fingers, cable looms and an IMU board, built in CadQuery and exported as GLB and STEP.",
@@ -510,7 +509,7 @@ PROJECTS.push({
   links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484357180806489089", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/imu-robotic-arm" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/imu-robotic-arm/tree/main/wokwi" }],
   demoTag: "3-axis servo arm",
   demoAlt: "Interactive three axis arm sketch driven by base, shoulder and elbow sliders",
-  demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. The 3D viewer above is a CadQuery solid assembly with orange links, dark joint housings, servo cans, gripper and base plate, driven by the same three angles. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO.",
+  demoCaption: "<b>Interactive kinematics sketch.</b> Move the base, shoulder and elbow sliders. The 3D viewer above is a CadQuery solid assembly with orange links, dark joint housings, servo cans, gripper and base plate, shown as a static CAD assembly; drag to orbit it. The sliders drive the sketch, not the CAD model. Firmware target: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, FreeRTOS and PlatformIO.",
   viewer: "3D arm, three axis SG90 servo arm",
 });
 
@@ -543,7 +542,7 @@ PROJECTS.push({
   image: { src: "dc-circuit-analyzer.png", alt: "DC Circuit Analyzer card showing a Wheatstone bridge with node voltages and passing KCL and power checks", cap: "The tool on a Wheatstone bridge: node voltages, KCL and a power balance check." },
   demoTag: "bridge solver sketch",
   demoAlt: "Interactive Wheatstone bridge with editable resistors and source voltage, showing solved node voltages and the KCL residual",
-  demoCaption: "<b>Interactive model.</b> Edit R1 to R5 or Vs and it solves the bridge. The full C++17 solver runs on the netlist editor above with the parser and report. Tool: 153 checks, KCL residual 3.9e−18 A.",
+  demoCaption: "<b>Interactive model.</b> Edit R1 to R5 or Vs and it solves the bridge. The full C++17 solver runs in the live panel below with the parser and report. Tool: 153 checks, KCL residual 3.9e−18 A.",
 });
 
 PROJECTS.push({
@@ -619,7 +618,7 @@ PROJECTS.push({
   kicker: "gitlab duo agent · orbit · jun 2026",
   cats: ["web", "ai"],
   year: "2026",
-  short: "A GitLab Duo custom agent that walks Orbit from a merge request and posts a blast radius brief as an MR note.",
+  short: "A GitLab Duo custom agent built to walk Orbit from a merge request and post a blast radius brief as an MR note; the panel replays sample data.",
   proves: "Proves a GitLab Duo agent that traces merge request blast radius and posts a review brief.",
   summary: "Sentinel is a custom agent for the GitLab Duo Agent Platform, built on GitLab Orbit. Run /sentinel on a merge request and it walks the knowledge graph for changed files, downstream imports, definitions, pipelines, open vulnerabilities and recent contributors, then posts a structured impact brief as an MR note. The repo holds the prompt, skill, flow and query set.",
   problem: "Every reviewer has the same question: what else does this merge request touch? A clean diff does not show the downstream projects, the failing pipeline or the open finding.",
@@ -644,7 +643,7 @@ PROJECTS.push({
   ],
   demoTag: "rule replay",
   demoAlt: "Live rule replay panel with event stream, decision path and outcome for sample MR !247",
-  demoCaption: "<b>Rule replay above.</b> Press Run /sentinel to stream the sample events, follow the decision path and read the outcome. Built for GitLab Duo Agent Platform and Orbit.",
+  demoCaption: "<b>Rule replay below.</b> Press Run /sentinel to stream the sample events, follow the decision path and read the outcome. Built for GitLab Duo Agent Platform and Orbit.",
 });
 
 PROJECTS.push({
@@ -2221,8 +2220,8 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
     io.observe(canvas);
   }
   if (REDUCED) {
-    for (let i = 0; i < 420; i++) inst.draw(ctx, w, h, i * 0.05, 0.05);
-    inst.draw(ctx, w, h, 21, 0.016);
+    for (let i = 0; i < 180; i++) inst.draw(ctx, w, h, i * 0.05, 0.05);
+    inst.draw(ctx, w, h, 9, 0.016);
   } else {
     const frame = (now) => {
       raf = requestAnimationFrame(frame);
@@ -2243,17 +2242,10 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
   };
 }
 
-/* ── project grid + filters ────────────────────────────────────── */
-/* ── piece-two viewers ─────────────────────────────────────────
-   Six stories swap their old 2D sketch for an interactive viewer
-   from viewers.js (one lazy-loaded module). Each of the six also
-   runs a compact version on its work card. Every entry carries a
-   text fallback and an honest note on what it runs on.
-──────────────────────────────────────────────────────────────── */
-/* ── real Wokwi circuits ─────────────────────────────────────────
-   Two stories run a real circuit and firmware in Wokwi. The image
-   is an actual Wokwi run stored in each repo's wokwi/ folder, and
-   the buttons open the public Wokwi project plus the files in the repo.
+/* ── Wokwi circuit simulations ───────────────────────────────────
+   Three stories link a public Wokwi circuit simulation running the
+   repo sketch. The image is a Wokwi run stored in each repo's wokwi/
+   folder, and the buttons open the public project plus repo files.
 ──────────────────────────────────────────────────────────────── */
 const WOKWI = {
   "heat-management-system": {
@@ -2263,7 +2255,7 @@ const WOKWI = {
     imgW: 519, imgH: 693,
     alt: "Wokwi run of the heat management system at 70 C with the LCD showing Temp 69.7C and Fan 70 percent and the NeoPixel strip yellow",
     figcap: "Actual Wokwi run: TMP36 slider at 70 C. LCD reads Temp: 69.7C and Fan: 70%.",
-    lede: "This is a real Wokwi circuit you can press play on. It runs the same sketch as arduino/heat_management_system.ino on an Arduino Uno with a TMP36 on A0, the 16x2 LCD, the 80 pixel NeoPixel strip and the fan PWM on D6.",
+    lede: "This is a public Wokwi circuit simulation you can press play on. It runs the same sketch as arduino/heat_management_system.ino on an Arduino Uno with a TMP36 on A0, the 16x2 LCD, the 80 pixel NeoPixel strip and the fan PWM on D6.",
     points: [
       "Press Start, click the TMP36 breakout and move the temperature slider.",
       "At the default 25 C the LCD reads Temp: 24.8C and Fan: 0% and the strip is blue. At 70 C the LCD reads Temp: 69.7C and Fan: 70% and the strip turns yellow.",
@@ -2283,7 +2275,7 @@ const WOKWI = {
     imgW: 884, imgH: 693,
     alt: "Wokwi run of the IMU robotic arm with the Blue Pill, MPU6050 and three servos, and the serial monitor showing roll 56.3, pitch 0.0, base 146, shoulder 90, elbow 118",
     figcap: "Actual Wokwi run: accelY 1.5 g. Serial monitor reads roll 56.3, pitch 0.0, base 146, shoulder 90, elbow 118.",
-    lede: "This is a real Wokwi circuit you can press play on. It runs on an STM32F103 Blue Pill with an MPU6050 on PB6 and PB7 and three SG90 servos on PA6, PA7 and PB0. The reference firmware reads the sensor at 200 Hz, runs the complementary filter and updates the servos at 50 Hz.",
+    lede: "This is a public Wokwi circuit simulation you can press play on. It runs on an STM32F103 Blue Pill with an MPU6050 on PB6 and PB7 and three SG90 servos on PA6, PA7 and PB0. The reference firmware reads the sensor at 200 Hz, runs the complementary filter and updates the servos at 50 Hz.",
     points: [
       "Press Start, click the MPU6050 and change accelX, accelY, rotationX or rotationY. The servos move and the serial monitor prints roll, pitch and the three servo angles.",
       "accelX 2 g gives pitch -63.4 and servos at base 90, shoulder 30, elbow 60. accelY 1.5 g gives roll 56.3 and servos at base 146, shoulder 90, elbow 118.",
@@ -2302,9 +2294,9 @@ const WOKWI = {
     title: "Run the parking circuit in Wokwi",
     img: "https://raw.githubusercontent.com/dwijjoshi14/smart-parking-assistant/main/wokwi/smart-parking/screenshot.png",
     imgW: 1400, imgH: 900,
-    alt: "Real Wokwi run of the two bay parking circuit: Arduino Uno, LCD reading FREE 2 / 2 and B1 FREE B2 FREE, two HC-SR04 sensors at 60 cm, four bay LEDs with green lit, a servo gate and serial monitor lines showing free=2/2 gate=OPEN",
+    alt: "Wokwi simulation run of the two bay parking circuit: Arduino Uno, LCD reading FREE 2 / 2 and B1 FREE B2 FREE, two HC-SR04 sensors at 60 cm, four bay LEDs with green lit, a servo gate and serial monitor lines showing free=2/2 gate=OPEN",
     figcap: "Actual Wokwi run: both sensors at 60 cm. LCD reads FREE 2 / 2 and B1 FREE B2 FREE, serial prints free=2/2 gate=OPEN.",
-    lede: "This is a real Wokwi circuit you can press play on. It is a two bay Arduino Uno parking assistant with one HC-SR04 per bay, green and red LEDs, a gate servo on D10, a 16x2 LCD on A0 to A5 and a serial readout every 500 ms. The wiring is my two bay reference layout for the Uno.",
+    lede: "This is a public Wokwi circuit simulation you can press play on. It is a two bay Arduino Uno parking assistant with one HC-SR04 per bay, green and red LEDs, a gate servo on D10, a 16x2 LCD on A0 to A5 and a serial readout every 500 ms. The wiring is my two bay reference layout for the Uno.",
     what: "At the default 60 cm both bays are free: the LCD reads FREE 2 / 2 and B1 FREE B2 FREE, both green LEDs are on, the gate servo sits at 90 degrees, and the serial monitor prints bay1=60cm bay2=60cm free=2/2 gate=OPEN. Drop a bay below 30 cm and its red LED turns on, the free count falls by one and the gate stays open. Drop both and the LCD reads FREE 0 / 2 and the gate closes to 0 degrees.",
     points: [
       "Press Start, click a bay HC-SR04 and move its distance slider. Below 30 cm that bay is occupied: red LED on, green LED off, free count down by one.",
@@ -2743,206 +2735,6 @@ const HONEST = {
   }
 };
 
-const MODELWHY = {};
-
-const VIEWERS = {
-  "tandem-sim": {
-    key: "tandem", tag: "TANDEM-SIM", title: "TANDEM-SIM",
-    alt: "Live coupled joint pair with sliders for coupling gain, load, disturbance and link delay. Joint A and joint B angles are plotted over time with the gap in radians.",
-    fallback: "Two joints are coupled over a delayed link, each with a passivity controller. Sliders set gain, load, disturbance and link delay; the pair resets every 3.2 s. At 40 N m/rad and 8 ms the repo's twin ends 0.696 rad apart without passivity and 0.111 rad with it; this viewer runs a simplified lumped model of the same pair.",
-    fallbackShort: "Coupled joints, delayed link: 0.696 rad apart without passivity, 0.111 rad with it.",
-    noteTag: "Documented model",
-    note: "Runs on a documented lumped model using the repo's constants (J 0.000586 kg m², hand spring 0.45 N m/rad, hand damping 0.02, stall torque 1.03 N m, 0.34 N m joint), not the C11/C++20 switching twin. Repo twin result at 8 ms, 40 N m/rad: 0.696 rad apart, 0.111 rad with passivity.",
-  },
-  "bldc-drive": {
-    key: "bldc", tag: "BLDC FOC", title: "BLDC Drive",
-    alt: "Field oriented control viewer: speed step response, d and q currents and three phase current waveforms for a 20 kHz drive, with sliders for speed setpoint and load torque.",
-    fallback: "A 20 kHz dq field oriented drive runs on the repo's motor constants: R 0.35 Ω, L 0.35 mH, Kt = Ke 0.043, J 1.2e−5 kg m², 4 pole pairs, 19.5 V bus, 5 A limit. Sliders set speed setpoint and load torque. Dead time compensation cuts the ripple in this model.",
-    fallbackShort: "20 kHz FOC on repo motor constants: R 0.35 Ω, L 0.35 mH, 4 pole pairs, 19.5 V bus.",
-    noteTag: "Documented model",
-    note: "The compiled firmware runs in the Live demo panel above. This viewer stays because it shows the dq currents and the dead time effect as a clean teaching picture. It runs on a documented dq motor model with the repo's motor.json constants. The repo has software in the loop results only (dead time error at 2 A: 0.0271 to 0.0049 A rms, 1000 rpm step, 0.02 N m load step, 44 tests). No bench data.",
-  },
-  "plc-can-motor-rig": {
-    key: "plc", tag: "PLC · CAN", title: "PLC/CAN Motor Rig",
-    alt: "PLC scan cycle with two ladder rungs and three CAN nodes: PLC, drive and I/O. CAN frames travel on a 250 kbit/s bus, and a fault injection button cuts the bus to show the safe state.",
-    fallback: "A PLC drives a motor over CAN at 250 kbit/s with the seven DBC messages: speed command 0x100 every 100 ms, drive status 0x180, emergency stop 0x020, fault reset 0x101, heartbeat 0x010. Cut the bus and the drive latches fault 3 after a 1.0 s command timeout. The emergency stop latches fault 4, and releasing it does not restart the motor: hold Reset for 0.5 s, then Start.",
-    fallbackShort: "Seven CAN frames at 250 kbit/s, emergency stop latch, 1.0 s timeout, 0.5 s reset hold.",
-    noteTag: "Documented model",
-    note: "The live replay sits in the Live demo panel above. This viewer stays because it slows the CAN frame flow down enough to read each message, and it runs on a documented model built from the repo's DBC and timing table (250 kbit/s, 1.0 s command timeout, 1.5 s heartbeat watchdog, 0.5 s reset hold, 1200 rpm/s ramp). No real CAN frames from hardware are in the repo.",
-  },
-  "imu-robotic-arm": {
-    key: "imu", tag: "3D · CAD", title: "IMU Arm, 3D",
-    alt: "Interactive 3D CAD arm with base, shoulder and elbow joints driven by a 200 Hz MPU-6050 signal through a complementary filter. Move the pointer over the canvas to tilt it.",
-    panelLabel: "INTERACTIVE MODEL",
-    fallback: "The 3D arm viewer drives a 200 Hz MPU-6050 signal with accelerometer noise and a 3 °/s gyro bias through a complementary filter that drives three servos: base, shoulder and elbow. Smoothing is the filter time constant, 10 to 300 ms. Firmware: STM32F103 Blue Pill, MPU-6050 over I2C, SG90 servos, 200 Hz IMU task, 50 Hz servo PWM.",
-    fallbackShort: "200 Hz MPU-6050 model signal, complementary filter, three-servo arm.",
-    noteTag: "Documented model + CadQuery CAD",
-    note: "Runs on a documented model: a simulated MPU-6050 stream, not captured sensor data. The arm is a CadQuery solid assembly (GLB here, STEP in site/assets/models/step): 260 x 220 mm base plate, orange pedestal and pocketed links, dark joint housings, servo cans, gripper, cables and IMU board. Base yaw, shoulder and elbow angles follow the filter output. The repo firmware is in progress with no hardware captures, so servo calibration and end stops are not shown. The real Wokwi circuit sits in the panel above.",
-  },
-  "heat-management-system": {
-    key: "heat", tag: "THERMAL", title: "Heat Management System",
-    alt: "Thermal model with sliders for ambient temperature, heat load and fan speed, a live temperature curve with the repo's fan threshold bands and a time to steady state readout.",
-    panelLabel: "INTERACTIVE MODEL",
-    fallback: "A first order thermal plant with sliders for ambient, load and fan. Fan thresholds from the repo: at or below 30 °C off, 30 to 60 °C 47%, 60 to 85 °C 70%, above 85 °C 100%. Turn on the inverted PMOS bug and the duty falls as temperature rises. Time to steady state is the 95% settling time of the curve.",
-    fallbackShort: "Thermal model with repo fan bands at 30, 60 and 85 °C, and the inverted PMOS bug.",
-    noteTag: "Documented model + repo thresholds",
-    note: "Runs on a first order thermal model with the repo's fan threshold bands and the inverted PMOS PWM bug (255 − duty). The thermal constants are illustrative: the repo gives no plant constants, and the ±2 °C result belongs to the MTE301 group build and is not measured again here. The real Wokwi circuit sits in the panel above.",
-  },
-};
-
-let viewerModPromise = null;
-const viewerState = new WeakMap();
-function loadViewerModule() {
-  if (!viewerModPromise) {
-    viewerModPromise = import("./viewers.js?v=5").catch((err) => {
-      viewerModPromise = null;
-      throw err;
-    });
-  }
-  return viewerModPromise;
-}
-function wokwiPanelHTML(slug) {
-  const w = WOKWI[slug];
-  if (!w) return "";
-  return (
-    '<section class="demo-panel wokwi-panel" aria-label="Real Wokwi circuit">' +
-      '<div class="demo-head mono"><span>REAL CIRCUIT · WOKWI</span><span>' + esc(w.tag) + "</span></div>" +
-      '<figure class="wokwi-figure">' +
-        '<img src="' + esc(w.img) + '" alt="' + esc(w.alt) + '" loading="lazy" decoding="async" width="' + w.imgW + '" height="' + w.imgH + '" />' +
-        '<figcaption>' + esc(w.figcap) + "</figcaption>" +
-      "</figure>" +
-      '<div class="wokwi-copy">' +
-        '<h3 class="wokwi-title">' + esc(w.title) + "</h3>" +
-        "<p>" + esc(w.lede) + "</p>" +
-        (w.what ? '<p class="wokwi-what"><span class="vn-tag">What you will see</span>' + esc(w.what) + "</p>" : "") +
-        '<ul class="wokwi-points">' + w.points.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
-        '<div class="wokwi-actions">' +
-          '<a class="story-link is-live" href="' + esc(w.runHref) + '" target="_blank" rel="noopener">' + esc(w.runLabel) + ' <span aria-hidden="true">↗</span></a>' +
-          '<a class="story-link" href="' + esc(w.filesHref) + '" target="_blank" rel="noopener">Wokwi files on GitHub <span aria-hidden="true">↗</span></a>' +
-        "</div>" +
-      "</div>" +
-      '<div class="wokwi-notes">' +
-        '<p><span class="vn-tag">How to run</span>' + esc(w.steps) + "</p>" +
-      "</div>" +
-    "</section>"
-  );
-}
-function liveDemoPanelHTML(slug) {
-  const d = LIVEDEMOS[slug];
-  if (!d) return "";
-  const embedStyle = d.embed && (d.embedHeight || d.embedHeightMobile)
-    ? ' style="--embed-h:' + Number(d.embedHeight || 760) + 'px;--embed-h-mobile:' + Number(d.embedHeightMobile || 1180) + 'px"'
-    : "";
-  const media = d.embed
-    ? '<div class="live-embed"' + embedStyle + '><iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy"></iframe></div>'
-    : '<figure class="wokwi-figure">' +
-        '<img src="' + esc(d.img) + '" alt="' + esc(d.alt) + '" loading="lazy" decoding="async" />' +
-        '<figcaption>' + esc(d.figcap) + "</figcaption>" +
-      "</figure>";
-  return (
-    '<section class="demo-panel wokwi-panel live-panel" aria-label="Live demo">' +
-      '<div class="demo-head mono"><span>' + esc(d.head || "LIVE DEMO") + "</span><span>" + esc(d.tag) + "</span></div>" +
-      media +
-      '<div class="wokwi-copy">' +
-        '<h3 class="wokwi-title">' + esc(d.title) + "</h3>" +
-        "<p>" + esc(d.lede) + "</p>" +
-        '<ul class="wokwi-points">' + d.points.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul>" +
-        '<div class="wokwi-actions">' +
-          '<a class="story-link is-live" href="' + esc(d.runHref) + '" target="_blank" rel="noopener">' + esc(d.runLabel) + ' <span aria-hidden="true">↗</span></a>' +
-          '<a class="story-link" href="' + esc(d.filesHref) + '" target="_blank" rel="noopener">' + esc(d.filesLabel || "Repo on GitHub") + ' <span aria-hidden="true">↗</span></a>' +
-        "</div>" +
-      "</div>" +
-      '<div class="wokwi-notes">' +
-        '<p><span class="vn-tag">What is inside</span>' + esc(d.real) + "</p>" +
-        '<p><span class="vn-tag">How to run</span>' + esc(d.steps) + "</p>" +
-      "</div>" +
-    "</section>"
-  );
-}
-function viewerPanelHTML(p, v, catLabel) {
-  return (
-    '<section class="demo-panel viewer-panel" data-viewer="' + v.key + '" data-mode="full" aria-label="Interactive viewer">' +
-      '<div class="demo-head mono"><span>' + (v.panelLabel || "INTERACTIVE MODEL") + " · " + esc(v.tag) + '</span><span>' + esc(catLabel) + " · " + esc(p.year) + "</span></div>" +
-      '<div class="demo-canvas viewer-stage">' +
-        '<canvas role="img" aria-label="' + esc(v.alt) + '"></canvas>' +
-        '<p class="viewer-fallback"><b>' + esc(v.title) + "</b> " + esc(v.fallback) + ' <span class="vf-status">Loading the interactive viewer…</span></p>' +
-      "</div>" +
-      '<div class="viewer-readout" data-viewer-readout></div>' +
-      '<div class="demo-controls viewer-controls" data-viewer-controls></div>' +
-    "</section>"
-  );
-}
-function failViewer(el, msg) {
-  el.classList.add("is-failed");
-  const s = el.querySelector(".vf-status");
-  if (s) s.textContent = msg;
-}
-async function mountViewerEl(el) {
-  const st = viewerState.get(el);
-  if (!st || st.loading || st.api) return;
-  st.loading = true;
-  let mod = null;
-  try { mod = await loadViewerModule(); } catch (err) { console.warn("Viewer module failed to load.", err); }
-  if (!mod) { st.loading = false; failViewer(el, "The interactive viewer could not load in this browser."); return; }
-  if (!document.contains(el) || viewerState.get(el) !== st) { st.loading = false; return; }
-  const api = await mod.mountViewer(el, { reduced: REDUCED });
-  st.loading = false;
-  if (!api) { failViewer(el, "The interactive viewer is not available in this browser."); return; }
-  if (!document.contains(el) || viewerState.get(el) !== st) { api.destroy(); return; }
-  st.api = api;
-  el.classList.remove("is-failed");
-  el.classList.add("is-live");
-  const status = el.querySelector(".vf-status");
-  if (status) status.textContent = "";
-  if (st.visible && !st.paused && !(storyOpen && el.dataset.mode === "compact")) api.start();
-}
-function initViewers(root) {
-  if (!root || !("IntersectionObserver" in window)) return;
-  const els = $$("[data-viewer]", root).filter((el) => !viewerState.has(el));
-  els.forEach((el) => {
-    const st = { api: null, loading: false, visible: false, paused: false, io: null };
-    viewerState.set(el, st);
-    st.io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (en.target !== el) return;
-        st.visible = en.isIntersecting;
-        if (en.isIntersecting) {
-          if (!st.api && !st.loading) mountViewerEl(el);
-          else if (st.api && !st.paused && !(storyOpen && el.dataset.mode === "compact")) st.api.start();
-        } else if (st.api) st.api.stop();
-      });
-    }, { rootMargin: "120px 0px" });
-    st.io.observe(el);
-    // Full story viewers mount as soon as the story opens so the 3D model is
-    // ready before it scrolls into view; animation still starts only on screen.
-    if (el.dataset.mode !== "compact") mountViewerEl(el);
-  });
-}
-function destroyViewers(root) {
-  if (!root) return;
-  $$("[data-viewer]", root).forEach((el) => {
-    const st = viewerState.get(el);
-    if (!st) return;
-    if (st.io) st.io.disconnect();
-    if (st.api) st.api.destroy();
-    viewerState.delete(el);
-  });
-}
-function pauseCompacts(pause) {
-  $$("[data-viewer][data-mode='compact']").forEach((el) => {
-    const st = viewerState.get(el);
-    if (!st || !st.api) return;
-    if (pause) {
-      if (!st.paused) { st.paused = true; st.api.stop(); }
-    } else if (st.paused) {
-      st.paused = false;
-      if (st.visible) st.api.start();
-    }
-  });
-}
-
-let activeFilter = "all";
-
 /* ── project showcase: the Star Stream map ───────────────────────
    Eighteen projects are grouped into four constellations. The map
    picks one star; one blue scenario window shows its live look,
@@ -3006,30 +2798,30 @@ let showcaseDemo = null;
 /* Short model notes shown next to each live 3D view (kept in sync with project-model.js). */
 const MODEL_NOTE = {
   "bldc-driver-board": { kind: "CAD · GLB", cap: "CadQuery solid CAD of the rev B 6-layer board: XT60 input, six MOSFETs, gate driver, MCU, shunts and motor terminal." },
-  "bldc-drive": { kind: "3D MODEL", cap: "Three-phase BLDC motor and FOC inverter board with a spinning rotor, six MOSFETs and three phase leads." },
-  "tandem-sim": { kind: "3D MODEL", cap: "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair." },
-  "plc-can-motor-rig": { kind: "3D MODEL", cap: "Bench rig with PLC, drive and I/O nodes on a CAN bus, plus the motor under test." },
+  "bldc-drive": { kind: "ILLUSTRATIVE 3D", cap: "Three-phase BLDC motor and FOC inverter board with a spinning rotor, six MOSFETs and three phase leads." },
+  "tandem-sim": { kind: "ILLUSTRATIVE 3D", cap: "Two handled joints on a delayed spring link, the machine side of the TANDEM-SIM pair." },
+  "plc-can-motor-rig": { kind: "ILLUSTRATIVE 3D", cap: "Bench rig with PLC, drive and I/O nodes on a CAN bus, plus the motor under test." },
   "motor-test-rig": { kind: "CAD · GLB", cap: "CadQuery solid CAD of the bench fixture: 42 mm motor, blue bearing uprights, torque arm, load cell and tach bracket." },
-  "fpga-uart-spi": { kind: "3D MODEL", cap: "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs." },
-  "rtos-task-scheduler": { kind: "3D MODEL", cap: "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED." },
+  "fpga-uart-spi": { kind: "ILLUSTRATIVE 3D", cap: "iCE40 UP5K FPGA board with the UART and SPI bridge, shared register bank and status LEDs." },
+  "rtos-task-scheduler": { kind: "ILLUSTRATIVE 3D", cap: "Thermal plant, heatsink and fan with three RTOS task blocks and a live watchdog LED." },
   "joint-cad-fea": { kind: "CAD · GLB", cap: "CadQuery five-part parallel jaw joint: base bracket, jaws A and B, flexure, cap and pivot pin." },
-  "tandem-control-model": { kind: "3D MODEL", cap: "Cascade control blocks: position, velocity and current loops feeding the dq plant." },
-  "predictive-maintenance-ml": { kind: "3D MODEL", cap: "Machine spindle with vibration sensor, warning beacon and a live feature stream." },
+  "tandem-control-model": { kind: "ILLUSTRATIVE 3D", cap: "Cascade control blocks: position, velocity and current loops feeding the dq plant." },
+  "predictive-maintenance-ml": { kind: "ILLUSTRATIVE 3D", cap: "Machine spindle with vibration sensor, warning beacon and a live feature stream." },
   "imu-robotic-arm": { kind: "CAD · GLB", cap: "CadQuery solid CAD of the three-axis SG90 arm: base plate, orange links, joint housings, gripper and IMU board." },
-  "dc-circuit-analyzer": { kind: "3D MODEL", cap: "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes." },
-  "parallax-research": { kind: "3D MODEL", cap: "Layered front pages around the daily brief ring: the same facts from different positions." },
-  "clearshift": { kind: "3D MODEL", cap: "Stacked shift handoff cards with the urgency flag and beacon." },
-  "sentinel": { kind: "3D MODEL", cap: "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths." },
-  "clause-check": { kind: "3D MODEL", cap: "Contract stack, moving clause scanner and a browser-only shield." },
-  "heat-management-system": { kind: "3D MODEL", cap: "Thermal rig with heater, fan, TMP36 sensor, LCD and NeoPixel strip." },
-  "smart-parking-assistant": { kind: "3D MODEL", cap: "Two-bay lot with HC-SR04 sensors, bay LEDs, two cars and a servo gate." },
+  "dc-circuit-analyzer": { kind: "ILLUSTRATIVE 3D", cap: "Wheatstone resistor bridge on a board with source, five resistors and glowing node probes." },
+  "parallax-research": { kind: "ILLUSTRATIVE 3D", cap: "Layered front pages around the daily brief ring: the same facts from different positions." },
+  "clearshift": { kind: "ILLUSTRATIVE 3D", cap: "Stacked shift handoff cards with the urgency flag and beacon." },
+  "sentinel": { kind: "ILLUSTRATIVE 3D", cap: "Merge request at the centre of a dependency graph, with downstream nodes and flagged paths." },
+  "clause-check": { kind: "ILLUSTRATIVE 3D", cap: "Contract stack, moving clause scanner and a browser-only shield." },
+  "heat-management-system": { kind: "ILLUSTRATIVE 3D", cap: "Thermal rig with heater, fan, TMP36 sensor, LCD and NeoPixel strip." },
+  "smart-parking-assistant": { kind: "ILLUSTRATIVE 3D", cap: "Two-bay lot with HC-SR04 sensors, bay LEDs, two cars and a servo gate." },
 };
 
 /* Lazy local three.js model loader. The module imports the locally hosted three build. */
 let modelLibPromise = null;
 function loadModelLib() {
   if (!modelLibPromise) {
-    modelLibPromise = import("./assets/models/project-model.js").catch((err) => { modelLibPromise = null; throw err; });
+    modelLibPromise = import("./assets/models/project-model.js?v=2").catch((err) => { modelLibPromise = null; throw err; });
   }
   return modelLibPromise;
 }
@@ -3086,39 +2878,15 @@ function showcaseStar(p, active) {
   );
 }
 
-const LIVE_SITE_SLUGS = new Set(["clearshift", "parallax-research", "clause-check", "predictive-maintenance-ml"]);
-
-function showcaseProof(p) {
-  const w = WOKWI[p.slug];
-  const d = LIVEDEMOS[p.slug];
-  if (w && w.img) return { src: w.img, alt: w.alt, tag: "REAL WOKWI CIRCUIT", kind: "WOKWI CIRCUIT", cap: w.figcap };
-  if (d && d.img) {
-    const kind = LIVE_SITE_SLUGS.has(p.slug) ? "LIVE SITE" : d.embed ? "INTERACTIVE DEMO" : "LIVE DEMO";
-    return { src: d.img, alt: d.alt, tag: kind, kind, cap: d.figcap };
-  }
-  if (p.image) return { src: p.image.src, alt: p.image.alt, tag: "CAD / MODEL", kind: "MODEL", cap: p.image.cap };
-  return null;
-}
-
-function showcaseProofHTML(pr) {
-  return (
-    '<figure class="sw-proof-figure">' +
-      '<img src="' + esc(pr.src) + '" alt="' + esc(pr.alt) + '" decoding="async" />' +
-      '<span class="sw-proof-badge mono">' + esc(pr.tag) + "</span>" +
-      '<figcaption class="sw-proof-cap">' + esc(pr.cap) + "</figcaption>" +
-    "</figure>"
-  );
-}
-
 function showcaseLabHTML(p) {
-  const note = MODEL_NOTE[p.slug] || { kind: "3D MODEL", cap: "Live 3D model of this build." };
+  const note = MODEL_NOTE[p.slug] || { kind: "ILLUSTRATIVE 3D", cap: "Live 3D model of this build." };
   return (
     '<div class="showcase-lab">' +
       '<div class="show-pane show-model">' +
         '<div class="show-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="show-pane-tag">DRAG TO ORBIT</span></div>' +
         '<div class="show-pane-body">' +
-          '<canvas class="project-model-canvas" id="showcaseModel" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap) + '"></canvas>' +
-          '<span class="lab-fallback mono" id="showcaseModelFallback" hidden>3D view needs WebGL in this browser.</span>' +
+          '<canvas class="project-model-canvas" id="showcaseModel" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, or use arrow keys, to orbit.") + '"></canvas>' +
+          '<span class="lab-fallback mono" id="showcaseModelFallback" hidden>3D view could not load here. The simulation and story still work.</span>' +
         '</div>' +
       '</div>' +
       '<div class="show-pane show-sim">' +
@@ -3135,7 +2903,7 @@ function showcaseWindowHTML(p) {
   const i = PROJECTS.findIndex((x) => x.slug === p.slug);
   const next = PROJECTS[(i + 1) % n];
   const ext = p.links.find((l) => l.live);
-  const note = MODEL_NOTE[p.slug] || { kind: "3D MODEL" };
+  const note = MODEL_NOTE[p.slug] || { kind: "ILLUSTRATIVE 3D" };
   const kind = note.kind + " + LIVE SIM";
   const tech = p.stack.slice(0, 5).map((s) => "<li>" + esc(s) + "</li>").join("");
   const fact = p.facts[0] ? p.facts[0][0].toUpperCase() + " · " + p.facts[0][1] : "";
@@ -3233,7 +3001,6 @@ function selectShowcase(slug) {
   $$(".map-lines polyline", root).forEach((line) => line.classList.toggle("is-on", line.dataset.line === g.key));
   const win = $("#scenarioWindow", root);
   if (win) {
-    destroyViewers(win);
     if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
     destroyShowcaseModel();
     win.innerHTML = showcaseWindowHTML(p);
@@ -3302,7 +3069,7 @@ let lastFocus = null;
 let fromSite = false;
 
 function labPanelHTML(p, catLabel) {
-  const note = MODEL_NOTE[p.slug] || { kind: "3D MODEL", cap: "Live 3D model of this build." };
+  const note = MODEL_NOTE[p.slug] || { kind: "ILLUSTRATIVE 3D", cap: "Live 3D model of this build." };
   return (
     '<section class="demo-panel project-lab" aria-label="3D model and live simulation">' +
       '<div class="demo-head mono"><span>PROJECT LAB · 3D MODEL + LIVE SIMULATION</span><span>' + esc(catLabel) + " · " + esc(p.year) + '</span></div>' +
@@ -3310,8 +3077,8 @@ function labPanelHTML(p, catLabel) {
         '<div class="lab-pane lab-model">' +
           '<div class="lab-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="lab-tag">DRAG TO ORBIT</span></div>' +
           '<div class="lab-stage">' +
-            '<canvas id="storyModel" class="project-model-canvas" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap) + '"></canvas>' +
-            '<span class="lab-fallback mono" id="storyModelFallback" hidden>3D view needs WebGL in this browser.</span>' +
+            '<canvas id="storyModel" class="project-model-canvas" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, or use arrow keys, to orbit.") + '"></canvas>' +
+            '<span class="lab-fallback mono" id="storyModelFallback" hidden>3D view could not load here. The simulation and story still work.</span>' +
           '</div>' +
           '<p class="lab-cap"><b>3D MODEL.</b> ' + esc(note.cap) + '</p>' +
         '</div>' +
@@ -3347,7 +3114,7 @@ function storyHTML(p, i) {
     '<div class="story-layout">' +
       '<div class="story-main">' +
         labPanel +
-        (honesty ? '<p class="story-honesty" role="note" aria-label="Build and model"><span class="hon-tag">Real</span><span class="hon-real">' + esc(honesty.real) + '</span>' + (honesty.sim ? '<span class="hon-tag">Model</span><span class="hon-sim">' + esc(honesty.sim) + '</span>' : '') + '</p>' : '') +
+        (honesty ? '<p class="story-honesty" role="note" aria-label="Build and model"><span class="hon-tag">In the repo / live</span><span class="hon-real">' + esc(honesty.real) + '</span>' + (honesty.sim ? '<span class="hon-tag">Model</span><span class="hon-sim">' + esc(honesty.sim) + '</span>' : '') + '</p>' : '') +
         wokwiPanel +
         livePanel +
         (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
@@ -3377,20 +3144,18 @@ function openStory(slug, push) {
   if (i < 0 || !story || !storyBody) return;
   const p = PROJECTS[i];
   if (currentDemo) currentDemo.destroy();
-  destroyViewers(storyBody);
   destroyStoryModel();
   storyBody.innerHTML = storyHTML(p, i);
   story.hidden = false;
   story.setAttribute("aria-hidden", "false");
+  $$("header.top, main, .rail, .guide").forEach((el) => { el.inert = true; });
   document.documentElement.classList.add("story-open");
   storyOpen = true;
   currentSlug = slug;
-  pauseCompacts(true);
   if (storyCount) storyCount.textContent = pad2(i + 1) + " / " + PROJECTS.length;
   if (storyScroll) storyScroll.scrollTop = 0;
   currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false);
   mountStoryModel(slug, storyBody);
-  initViewers(storyBody);
   if (push && location.hash !== "#/work/" + slug) history.replaceState(null, "", "#/work/" + slug);
   const title = $("#storyTitle", storyBody);
   if (title) title.focus({ preventScroll: true });
@@ -3405,14 +3170,13 @@ function closeStoryNow() {
   if (!story || story.hidden) return;
   story.hidden = true;
   story.setAttribute("aria-hidden", "true");
+  $$("header.top, main, .rail, .guide").forEach((el) => { el.inert = false; });
   document.documentElement.classList.remove("story-open");
   storyOpen = false;
-  pauseCompacts(false);
   if (currentDemo) currentDemo.destroy();
   currentDemo = null;
   currentSlug = null;
   destroyStoryModel();
-  destroyViewers(storyBody);
   if (storyBody) storyBody.innerHTML = "";
   if (lastFocus && document.contains(lastFocus)) lastFocus.focus({ preventScroll: true });
   else document.getElementById("work")?.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
@@ -3438,7 +3202,7 @@ function route(source) {
   const m = location.hash.match(/^#\/work\/([a-z0-9-]+)$/);
   if (m) {
     if (story.hidden) {
-      lastFocus = document.querySelector('.card[data-slug="' + m[1] + '"]') || document.activeElement;
+      lastFocus = document.querySelector('.lab-card[data-slug="' + m[1] + '"]') || document.activeElement;
     }
     if (source === "hash") fromSite = true;
     if (currentSlug !== m[1] || story.hidden) openStory(m[1], false);
@@ -3626,17 +3390,17 @@ const CONSOLE_RULES = [
   [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five-part parallel jaw assembly (base bracket, jaw A, jaw B, flexure, cap) rebuilt as CadQuery GLB and STEP, with CalculiX FEA at a first mode of 73.37 Hz and six A3 GD&T sheets. The 0.200 mm pivot gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
   [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e−05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
   [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.773, ROC AUC 0.952, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
-  [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency, tested in simulation first. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
+  [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Under 10 ms latency in simulation; no hardware build yet. In progress. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
   [/circuit|netlist|nodal|kirchhoff|\bkcl\b|\bkvl\b|ohm|bridge/, "DC Circuit Analyzer: a C++17 solver that parses netlists and solves arbitrary resistor networks by modified nodal analysis, then checks KCL and a power balance. 153 checks. The demo on this page really solves a bridge in your browser. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github ↗</a>"],
   [/parallax|research group|brief/, "Parallax Research Group: co-founded in 2026. Dwij runs the technology desk (AI infrastructure, hardware supply chains) and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase. <a href='https://www.parallaxresearchgroup.ca' target='_blank' rel='noopener'>read the brief ↗</a>"],
   [/clearshift|clinical|handoff|shift/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and writes a plain English summary with the Claude API. Next.js, Supabase, live on Vercel, built in one weekend at Mind the Product World Product Day. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
   [/sentinel|orbit|blast.radius|knowledge graph|gitlab/, "Sentinel: a custom agent for the GitLab Duo Agent Platform, built on Orbit. Run /sentinel and it walks the graph for downstream imports, definitions, pipelines, open vulnerabilities and contributors, then posts an impact brief as an MR note. The story panel replays the rules on the documented sample. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
   [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 31 patterns, three severities, plain English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
   [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
-  [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms. Ten edge cases took reliability from 65 to 88%."],
+  [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a proximity feedback parking aid with 95% detection accuracy from 5 to 100 cm and a loop under 50 ms in the original capstone. Ten edge cases took reliability from 65 to 88%."],
   [/kicad|pcb|bldc driver board|gate driver|mosfet|gerber|schematic/, "BLDC Driver Board: a real KiCad design for a 24 V three phase motor driver with an STM32F103C8T6, a DRV8301 gate driver, six IPD90N04S4-04 MOSFETs and two 2 mOhm shunts. ERC 0, DRC 0 violations and 0 unconnected items. The board is not built or tested. <a href='https://github.com/dwijjoshi14/bldc-driver-board' target='_blank' rel='noopener'>view on github ↗</a>"],
   [/project|built|build|github|repo/, "Eighteen projects, best first: TANDEM-SIM, BLDC Drive, BLDC Driver Board, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live panel, a browser demo, a Wokwi circuit or a live repo link on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
-  [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, MATLAB, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
+  [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
   [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
   [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
   [/coop|intern|hire|available|recruit|summer/, "Looking for a Summer 2027 internship, May to August 2027: embedded systems, controls or test automation. Based in Toronto, Ontario. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>"],
@@ -3669,7 +3433,6 @@ function initConsole() {
     const q = String(text || "").trim();
     if (!q) return;
     add("user", q);
-    if (chips) chips.style.display = "none";
     const dots = document.createElement("div");
     dots.className = "typing";
     dots.innerHTML = "<i></i><i></i><i></i>";
@@ -3702,6 +3465,8 @@ function initChrome() {
     if (!sheet) return;
     sheet.classList.toggle("is-open", open);
     sheet.setAttribute("aria-hidden", String(!open));
+    sheet.inert = !open;
+    $$("header.top, main, .rail, .guide").forEach((el) => { el.inert = open; });
     menuBtn?.setAttribute("aria-expanded", String(open));
     menuBtn?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     document.documentElement.style.overflow = open ? "hidden" : "";

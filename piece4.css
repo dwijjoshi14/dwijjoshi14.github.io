@@ -1118,3 +1118,18 @@ button.story-link { font: inherit; cursor: pointer; }
 @media print {
   .lab-deck { display: none !important; }
 }
+
+
+/* audit polish: short viewports, keyboard orbit focus, story limits */
+.story-limits { border-left: 3px solid var(--red-bright); padding-left: 14px; }
+.project-model-canvas:focus-visible, .demo-3d-canvas:focus-visible {
+  outline: 2px solid var(--gold-bright); outline-offset: -2px;
+}
+@media (max-height: 720px) and (min-width: 901px) {
+  .hero { min-height: 0; padding-top: 76px; }
+  .op-stage { aspect-ratio: 4 / 2.9; }
+}
+@media (max-width: 420px) {
+  .show-pane-head, .lab-pane-head { white-space: normal; }
+  .show-pane-tag, .lab-tag { display: none; }
+}
