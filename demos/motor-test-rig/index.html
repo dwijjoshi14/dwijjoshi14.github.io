@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#050507" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="canonical" href="https://dwijjoshi14.github.io/demos/motor-test-rig/" />
+<meta property="og:title" content="Motor Test Rig: step test readout" />
+<meta property="og:description" content="Step test readout for the Motor Test Rig step analysis. Press Run step test to sweep the sample capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dwijjoshi14.github.io/demos/motor-test-rig/" />
+<meta property="og:image" content="https://dwijjoshi14.github.io/assets/holo-hero.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=3" data-slug="motor-test-rig"></script>
+<script defer src="../shared/demo-model.js?v=4" data-slug="motor-test-rig"></script>
 <title>Motor Test Rig: step test readout</title>
 <meta name="description" content="Step test readout for the Motor Test Rig step analysis. Press Run step test to sweep the sample capture and see current, torque, temperature, torque constant, efficiency and a pass verdict." />
 <style>
@@ -612,7 +623,7 @@
   function ensureRig() {
     if (rigViewer) return Promise.resolve(rigViewer);
     if (!rigPromise) {
-      rigPromise = import("../../assets/models/model-viewer.js?v=3").then(function (mod) {
+      rigPromise = import("../../assets/models/model-viewer.js?v=4").then(function (mod) {
         return mod.mountModelViewer({ canvas: $("rig3d"), src: "../../assets/models/motor-test-rig.glb", radius: 0.168, center: [0, 0.045, 0], yaw: 0.62, pitch: 0.58, spin: 0.16, arc: 0.4 });
       }).then(function (v) { rigViewer = v; return v; }).catch(function (err) { rigPromise = null; throw err; });
     }

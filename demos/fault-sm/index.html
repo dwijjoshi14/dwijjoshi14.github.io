@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#050507" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="canonical" href="https://dwijjoshi14.github.io/demos/fault-sm/" />
+<meta property="og:title" content="Bench interlock state machine: C11 rules and live trace" />
+<meta property="og:description" content="Live trace of the rev B bench interlock state machine: supply qualification, precharge, PWM enable, latched fault and clear rules. C11 source and 22 host assertions in the repo. Browser trace is a JavaScript port with simulated inputs." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dwijjoshi14.github.io/demos/fault-sm/" />
+<meta property="og:image" content="https://dwijjoshi14.github.io/assets/holo-hero.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=3" data-slug="bldc-driver-board"></script>
+<script defer src="../shared/demo-model.js?v=4" data-slug="bldc-driver-board"></script>
 <title>Bench interlock state machine: C11 rules and live trace</title>
 <meta name="description" content="Live trace of the rev B bench interlock state machine: supply qualification, precharge, PWM enable, latched fault and clear rules. C11 source and 22 host assertions in the repo. Browser trace is a JavaScript port with simulated inputs." />
 <style>
@@ -100,6 +111,7 @@
     .stage, .side, .log-wrap { padding-left: 10px; padding-right: 10px; }
     canvas { height: 224px; }
   }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>

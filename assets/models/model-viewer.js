@@ -85,12 +85,15 @@ export async function mountModelViewer(opts) {
 
   let az = opts.yaw == null ? 0.55 : opts.yaw;
   let el = opts.pitch == null ? 0.52 : opts.pitch;
-  let targetAz = az, userAz = false, last = null, raf = 0, running = true;
-  const baseAz = az;
+  let targetAz = az, userAz = false, last = null, raf = 0, running = false, dead = false;
+  let velAz = 0, velEl = 0, zoom = 1, inView = true;
+  const baseAz = az, baseEl = el;
+  const pointers = new Map();
+  let pinchDist = 0;
   function fitDistance() {
     const v = 32 * Math.PI / 180;
     const h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-    return (radius / Math.sin(Math.min(v, h) / 2)) * 1.02;
+    return (radius / Math.sin(Math.min(v, h) / 2)) * 1.02 * zoom;
   }
   function placeCamera() {
     const d = fitDistance();
@@ -109,46 +112,130 @@ export async function mountModelViewer(opts) {
     camera.updateProjectionMatrix();
     render();
   }
-  canvas.addEventListener("pointerdown", (e) => { userAz = true; last = { x: e.clientX, y: e.clientY }; canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); });
-  canvas.addEventListener("pointermove", (e) => {
+  function onDown(e) {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    userAz = true; last = { x: e.clientX, y: e.clientY }; velAz = 0; velEl = 0;
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    canvas.classList.add("is-dragging");
+  }
+  function onMove(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && d > 0) zoom = Math.max(0.55, Math.min(1.9, zoom * (pinchDist / d)));
+      pinchDist = d; render(); return;
+    }
     if (!last) return;
-    az -= (e.clientX - last.x) * 0.008;
-    el = Math.max(0.08, Math.min(1.25, el + (e.clientY - last.y) * 0.006));
+    const daz = -(e.clientX - last.x) * 0.008;
+    const del = (e.clientY - last.y) * 0.006;
+    az += daz;
+    el = Math.max(0.08, Math.min(1.25, el + del));
+    velAz = daz; velEl = del;
     last = { x: e.clientX, y: e.clientY };
     render();
-  });
-  function endDrag() { last = null; }
-  canvas.addEventListener("pointerup", endDrag); canvas.addEventListener("pointercancel", endDrag);
-  canvas.tabIndex = 0;
-  canvas.addEventListener("keydown", (e) => {
+  }
+  function endDrag(e) {
+    if (e && e.pointerId !== undefined) pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      last = null; pinchDist = 0;
+      canvas.classList.remove("is-dragging");
+      if (opts.reduced) { velAz = 0; velEl = 0; }
+      else start();
+    }
+  }
+  function onWheel(e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    zoom = Math.max(0.55, Math.min(1.9, zoom * (e.deltaY > 0 ? 1.09 : 0.92)));
+    render();
+  }
+  function resetView() { az = baseAz; el = baseEl; zoom = 1; velAz = 0; velEl = 0; userAz = false; render(); }
+  function onKey(e) {
     const step = 0.14;
     if (e.key === "ArrowLeft") az += step;
     else if (e.key === "ArrowRight") az -= step;
     else if (e.key === "ArrowUp") el = Math.min(1.25, el + step * 0.7);
     else if (e.key === "ArrowDown") el = Math.max(0.08, el - step * 0.7);
+    else if (e.key === "+" || e.key === "=") zoom = Math.max(0.55, zoom * 0.88);
+    else if (e.key === "-" || e.key === "_") zoom = Math.min(1.9, zoom * 1.14);
+    else if (e.key === "Home" || e.key === "0") { resetView(); e.preventDefault(); return; }
     else return;
     e.preventDefault(); userAz = true; render();
-  });
-  if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas); else window.addEventListener("resize", resize);
-
-  let inView = true;
+  }
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
+  canvas.addEventListener("dblclick", resetView);
+  canvas.tabIndex = 0;
+  canvas.style.touchAction = "pan-y";
+  canvas.addEventListener("keydown", onKey);
+  let ro = null, io = null;
+  if (window.ResizeObserver) { ro = new ResizeObserver(resize); ro.observe(canvas); }
+  else window.addEventListener("resize", resize);
   if (window.IntersectionObserver) {
-    new IntersectionObserver((es) => { inView = es.some((e) => e.isIntersecting); }, { threshold: 0.02 }).observe(canvas);
+    io = new IntersectionObserver((es) => {
+      inView = es.some((e) => e.isIntersecting);
+      if (inView) start(); else stop();
+    }, { threshold: 0.02 });
+    io.observe(canvas);
   }
   function loop() {
-    if (!running) return;
+    raf = 0;
+    if (!running || dead) return;
     raf = requestAnimationFrame(loop);
     if (document.hidden || !inView) return;
     if (!last && !opts.reduced) {
-      targetAz = baseAz + Math.sin(performance.now() / 1000 * (opts.spin || 0.22)) * (opts.arc == null ? 0.35 : opts.arc);
-      if (!userAz || Math.abs(az - targetAz) > 0.002) az += (targetAz - az) * 0.025;
+      if (Math.abs(velAz) > 0.0004 || Math.abs(velEl) > 0.0004) {
+        az += velAz;
+        el = Math.max(0.08, Math.min(1.25, el + velEl));
+        velAz *= 0.94; velEl *= 0.94;
+      } else if (!userAz) {
+        targetAz = baseAz + Math.sin(performance.now() / 1000 * (opts.spin || 0.22)) * (opts.arc == null ? 0.35 : opts.arc);
+        az += (targetAz - az) * 0.025;
+      }
     }
     render();
   }
+  function start() {
+    if (opts.reduced || running || dead || !inView || document.hidden) return;
+    running = true; raf = requestAnimationFrame(loop);
+  }
+  function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  const onVisibility = () => { if (document.hidden) stop(); else start(); };
+  document.addEventListener("visibilitychange", onVisibility);
   resize();
-  if (opts.reduced) render(); else loop();
+  if (opts.reduced) render(); else start();
   return {
     render, resize,
-    dispose() { running = false; cancelAnimationFrame(raf); renderer.dispose(); },
+    dispose() {
+      if (dead) return;
+      dead = true; stop();
+      if (ro) ro.disconnect();
+      if (io) io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", endDrag);
+      canvas.removeEventListener("pointercancel", endDrag);
+      canvas.removeEventListener("wheel", onWheel);
+      canvas.removeEventListener("dblclick", resetView);
+      canvas.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", resize);
+      if (scene.environment) scene.environment.dispose();
+      scene.traverse((o) => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m && m.map) m.map.dispose(); if (m && m.dispose) m.dispose(); });
+      });
+      renderer.dispose();
+      if (renderer.forceContextLoss) { try { renderer.forceContextLoss(); } catch (err) {} }
+    },
   };
 }

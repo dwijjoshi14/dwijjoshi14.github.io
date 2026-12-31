@@ -7,6 +7,9 @@
 (function () {
   var script = document.currentScript;
   var slug = script && script.getAttribute("data-slug");
+  /* Story pages already show the CAD model in the Project Lab, so an
+     embedded demo must not load and render a second copy of it. */
+  if (new URLSearchParams(location.search).has("embed")) return;
   if (!slug || window.__demoModelDock) return;
   window.__demoModelDock = true;
 
@@ -43,6 +46,14 @@
     ".demo-3d-fallback[hidden]{display:none}",
     ".demo-3d-cap{margin:0;padding:10px 13px 11px;border-top:1px dashed rgba(134,170,255,.2);font:12px/1.55 system-ui,-apple-system,'Segoe UI',Arial,sans-serif;color:rgba(244,239,226,.76)}",
     ".demo-3d-cap b{color:#ffe7ad;font-weight:600}",
+    ".demo-3d-loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:18px;text-align:center;color:#ffe7ad;font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(100deg,transparent 30%,rgba(255,90,110,.13) 50%,transparent 70%),radial-gradient(60% 60% at 50% 42%,rgba(217,20,44,.16),transparent 72%);background-size:220% 100%,100% 100%;animation:demo3dSkeleton 1.5s linear infinite;pointer-events:none}",
+    ".demo-3d-loading[hidden]{display:none}",
+    "@keyframes demo3dSkeleton{from{background-position:130% 0,0 0}to{background-position:-90% 0,0 0}}",
+    ".demo-3d-canvas{opacity:0;transition:opacity .55s ease}",
+    ".demo-3d-canvas[data-model-state=ready]{opacity:1}",
+    ".demo-3d-canvas:focus-visible{outline:3px solid #ffe7ad;outline-offset:-3px}",
+    ".demo-3d-retry{margin-top:12px;min-height:40px;padding:8px 18px;cursor:pointer;color:#fff;background:#c40f27;border:1px solid #ff2e45;border-radius:999px;font:600 11px ui-monospace,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase}",
+    "@media(prefers-reduced-motion:reduce){.demo-3d-loading{animation:none}.demo-3d-canvas{transition:none}}",
     "@media(max-width:640px){.demo-3d-canvas{height:230px}.demo-3d-dock{margin:14px 0 18px}}",
   ].join("");
   document.head.appendChild(style);
@@ -60,7 +71,7 @@
     var h1 = document.createElement("span");
     h1.textContent = "3D MODEL · " + note[0];
     var h2 = document.createElement("span");
-    h2.textContent = "DRAG TO ORBIT";
+    h2.textContent = "DRAG · ARROWS · +/−";
     head.appendChild(h1); head.appendChild(h2);
     var body = document.createElement("div");
     body.className = "demo-3d-body";
@@ -68,12 +79,22 @@
     canvas.className = "demo-3d-canvas";
     canvas.setAttribute("role", "img");
     canvas.tabIndex = 0;
-    canvas.setAttribute("aria-label", "3D model for this project: " + note[1] + " Drag, or use arrow keys, to orbit.");
+    canvas.setAttribute("aria-label", "3D model for this project: " + note[1] + " Drag, arrow keys, plus and minus, or Home to orbit and zoom.");
     var fb = document.createElement("p");
     fb.className = "demo-3d-fallback";
     fb.hidden = true;
-    fb.textContent = "The 3D view could not load here. The live simulation below still runs.";
-    body.appendChild(canvas); body.appendChild(fb);
+    var fbText = document.createElement("span");
+    fbText.textContent = "The 3D view could not load here. The live simulation below still runs.";
+    var retry = document.createElement("button");
+    retry.type = "button";
+    retry.className = "demo-3d-retry";
+    retry.textContent = "Retry 3D model";
+    fb.appendChild(fbText); fb.appendChild(retry);
+    var loading = document.createElement("p");
+    loading.className = "demo-3d-loading";
+    loading.setAttribute("aria-hidden", "true");
+    loading.textContent = "Loading CAD model";
+    body.appendChild(canvas); body.appendChild(loading); body.appendChild(fb);
     var cap = document.createElement("p");
     cap.className = "demo-3d-cap";
     var b = document.createElement("b");
@@ -85,22 +106,32 @@
     step.setAttribute("download", "");
     step.textContent = "STEP (.gz) ↓";
     step.style.cssText = "color:#ffe7ad;font:600 10.5px ui-monospace,Consolas,monospace;letter-spacing:.08em;text-decoration:none;border:1px solid rgba(255,90,110,.4);border-radius:999px;padding:3px 10px;white-space:nowrap";
+    var glb = document.createElement("a");
+    glb.href = "../../assets/models/" + slug + ".glb";
+    glb.setAttribute("download", "");
+    glb.textContent = "GLB ↓";
+    glb.style.cssText = step.style.cssText;
+    cap.appendChild(glb);
+    cap.appendChild(document.createTextNode(" "));
     cap.appendChild(step);
     dock.appendChild(head); dock.appendChild(body); dock.appendChild(cap);
     if (hero && hero.parentNode === main) hero.insertAdjacentElement("afterend", dock);
     else main.insertBefore(dock, main.firstChild);
 
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var url = new URL("../../assets/models/project-model.js?v=3", document.baseURI).href;
+    var url = new URL("../../assets/models/project-model.js?v=4", document.baseURI).href;
     var started = false;
     function start() {
       if (started) return;
       started = true;
+      fb.hidden = true;
+      loading.hidden = false;
       import(url)
         .then(function (lib) { return lib.mountProjectModel(canvas, { slug: slug, compact: false, reduced: reduced }); })
-        .then(function (handle) { if (!handle) fb.hidden = false; })
-        .catch(function () { fb.hidden = false; });
+        .then(function (handle) { loading.hidden = true; if (!handle) fb.hidden = false; })
+        .catch(function () { loading.hidden = true; fb.hidden = false; });
     }
+    retry.addEventListener("click", function () { started = false; start(); });
     if ("IntersectionObserver" in window) {
       var io = new IntersectionObserver(function (es) {
         if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); start(); }

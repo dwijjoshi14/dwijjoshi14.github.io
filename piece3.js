@@ -27,7 +27,7 @@ function initBackdrop() {
   let lastT = 0;
 
   function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1);
     W = window.innerWidth;
     H = window.innerHeight;
     c.width = Math.round(W * dpr);
@@ -185,8 +185,11 @@ function initBackdrop() {
   function frame(ts) {
     if (!running) return;
     raf = requestAnimationFrame(frame);
-    if (ts - (frame.t || 0) < 50) return;
+    if (ts - (frame.t || 0) < 66) return;
     frame.t = ts;
+    /* A story or menu covers the backdrop: spend nothing under it. */
+    if (document.documentElement.classList.contains("story-open")) return;
+    if (document.documentElement.style.overflow === "hidden") return;
     draw(ts);
   }
 
@@ -438,6 +441,8 @@ function initGuide() {
   function closeBubble() {
     bubbleOpen = false;
     bubble.classList.remove("is-on");
+    bubble.setAttribute("aria-hidden", "true");
+    bubble.inert = true;
     bot.setAttribute("aria-expanded", "false");
     clearTimeout(hideTimer);
     hideTimer = 0;
@@ -465,6 +470,8 @@ function initGuide() {
     setGy(target);
     guide.classList.remove("is-shy");
     bubble.classList.add("is-on");
+    bubble.removeAttribute("aria-hidden");
+    bubble.inert = false;
     bubbleOpen = true;
     bot.setAttribute("aria-expanded", "true");
     clearTimeout(hideTimer);
@@ -495,9 +502,16 @@ function initGuide() {
     guide.classList.remove("is-shy");
   }
 
+  let lastCheck = 0, checkTimer = 0;
   function scheduleCheck() {
-    if (checkRaf || off) return;
-    checkRaf = requestAnimationFrame(check);
+    if (checkRaf || checkTimer || off) return;
+    /* Placement scans hundreds of rects; 140 ms is plenty for a
+       guide that glides, and keeps scrolling free of layout work. */
+    const wait = Math.max(0, 140 - (performance.now() - lastCheck));
+    checkTimer = setTimeout(() => {
+      checkTimer = 0;
+      checkRaf = requestAnimationFrame(() => { lastCheck = performance.now(); check(); });
+    }, wait);
   }
 
   function activeSection() {
@@ -585,8 +599,7 @@ function initGuide() {
   scheduleCheck();
 }
 
-/* ── boot ─────────────────────────────────────────────────────── */
-initBackdrop();
-initStoryStrip();
-initHeroParallax();
-initGuide();
+/* ── boot: isolated, one failing layer never stops the rest ───── */
+[initBackdrop, initStoryStrip, initHeroParallax, initGuide].forEach((step) => {
+  try { step(); } catch (err) { console.error(err); }
+});

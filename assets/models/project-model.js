@@ -68,7 +68,7 @@ export async function mountProjectModel(canvas, opts = {}) {
   const compact = !!opts.compact, reduced = !!opts.reduced;
   const mobile = window.innerWidth < 641;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", (opts.label || info.alt) + ". " + info.caption + " Drag, or use arrow keys, to orbit.");
+  canvas.setAttribute("aria-label", (opts.label || info.alt) + ". " + info.caption + " Drag, arrow keys, plus and minus, or Home to orbit and zoom.");
   canvas.dataset.modelSlug = slug;
   canvas.dataset.modelState = "loading";
   let renderer;
@@ -93,7 +93,9 @@ export async function mountProjectModel(canvas, opts = {}) {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
   let group;
   try {
-    const gltf = await new GLTFLoader().loadAsync(modelUrl(slug));
+    const gltf = await new GLTFLoader().loadAsync(modelUrl(slug), (ev) => {
+      if (ev && ev.total) canvas.dataset.modelProgress = String(Math.round((ev.loaded / ev.total) * 100));
+    });
     group = gltf.scene; tuneGltf(group); group.updateMatrixWorld(true);
   } catch (err) { canvas.dataset.modelState = "failed"; renderer.dispose(); return null; }
   const root = new THREE.Group(); scene.add(root); root.add(group); root.updateMatrixWorld(true);
@@ -118,11 +120,14 @@ export async function mountProjectModel(canvas, opts = {}) {
 
   const target = finalCenter.clone(), baseYaw = 0.55, basePitch = 0.46;
   let yaw = baseYaw, pitch = basePitch, dragging = false, last = null, lastInteract = 0;
+  let swayCentre = baseYaw, velYaw = 0, velPitch = 0, zoom = 1;
+  const pointers = new Map();
+  let pinchDist = 0;
   let raf = 0, running = false, dead = false, inView = true, ro = null, io = null;
   const t0 = performance.now();
   function render() {
     const v = (32 * Math.PI) / 180, h = 2 * Math.atan(Math.tan(v / 2) * camera.aspect);
-    const d = (radius / Math.sin(Math.min(v, h) / 2)) * 1.02;
+    const d = (radius / Math.sin(Math.min(v, h) / 2)) * 1.02 * zoom;
     const ce = Math.cos(pitch), se = Math.sin(pitch);
     camera.position.set(target.x + d * Math.sin(yaw) * ce, target.y + d * se, target.z + d * Math.cos(yaw) * ce);
     camera.lookAt(target); renderer.render(scene, camera);
@@ -140,8 +145,18 @@ export async function mountProjectModel(canvas, opts = {}) {
     if (!running || dead) return;
     raf = requestAnimationFrame(loop);
     if (document.hidden || !inView) return;
-    if (!dragging && now - lastInteract > 2200) {
-      yaw += (baseYaw + Math.sin(((now - t0) / 1000) * 0.22) * 0.32 - yaw) * 0.025;
+    /* A story covers the showcase: do not render underneath it. */
+    if (compact && document.documentElement.classList.contains("story-open")) return;
+    if (!dragging && (Math.abs(velYaw) > 0.0004 || Math.abs(velPitch) > 0.0004)) {
+      /* Inertia: a flick keeps gliding, then settles where it lands.
+         The idle sway recentres on the visitor's own angle instead
+         of snapping the model back to the opening pose. */
+      yaw += velYaw;
+      pitch = Math.max(0.08, Math.min(1.2, pitch + velPitch));
+      velYaw *= 0.94; velPitch *= 0.94;
+      swayCentre = yaw;
+    } else if (!dragging && now - lastInteract > 2600) {
+      yaw += (swayCentre + Math.sin(((now - t0) / 1000) * 0.22) * 0.3 - yaw) * 0.02;
     }
     render();
   }
@@ -153,27 +168,74 @@ export async function mountProjectModel(canvas, opts = {}) {
   function onVisibility() { if (document.hidden) stop(); else start(); }
   canvas.style.touchAction = "pan-y";
   function onDown(e) {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     dragging = true; last = { x: e.clientX, y: e.clientY }; lastInteract = performance.now();
+    velYaw = 0; velPitch = 0;
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
     try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
     canvas.classList.add("is-dragging");
   }
   function onMove(e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    lastInteract = performance.now();
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && d > 0) zoom = Math.max(0.55, Math.min(1.9, zoom * (pinchDist / d)));
+      pinchDist = d;
+      if (!running) render();
+      return;
+    }
     if (!dragging || !last) return;
-    yaw -= (e.clientX - last.x) * 0.008;
-    pitch = Math.max(0.08, Math.min(1.2, pitch + (e.clientY - last.y) * 0.006));
-    last = { x: e.clientX, y: e.clientY }; lastInteract = performance.now();
+    const dyaw = -(e.clientX - last.x) * 0.008;
+    const dpitch = (e.clientY - last.y) * 0.006;
+    yaw += dyaw;
+    pitch = Math.max(0.08, Math.min(1.2, pitch + dpitch));
+    velYaw = dyaw; velPitch = dpitch;
+    swayCentre = yaw;
+    last = { x: e.clientX, y: e.clientY };
     if (!running) render();
   }
-  function onUp() { dragging = false; last = null; lastInteract = performance.now(); canvas.classList.remove("is-dragging"); }
+  function onUp(e) {
+    if (e && e.pointerId !== undefined) pointers.delete(e.pointerId);
+    if (pointers.size === 0) {
+      dragging = false; last = null; pinchDist = 0;
+      lastInteract = performance.now();
+      canvas.classList.remove("is-dragging");
+      if (reduced) { velYaw = 0; velPitch = 0; }
+      else if (!running && (Math.abs(velYaw) > 0.0004 || Math.abs(velPitch) > 0.0004)) start();
+    }
+  }
+  function onWheel(e) {
+    /* Plain wheel keeps scrolling the page; ctrl/cmd wheel zooms,
+       matching map and CAD viewer conventions. */
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    zoom = Math.max(0.55, Math.min(1.9, zoom * (e.deltaY > 0 ? 1.09 : 0.92)));
+    lastInteract = performance.now();
+    if (!running) render();
+  }
+  function resetView() {
+    yaw = baseYaw; pitch = basePitch; swayCentre = baseYaw;
+    velYaw = 0; velPitch = 0; zoom = 1;
+    lastInteract = performance.now();
+    if (!running) render();
+  }
   function onKey(e) {
     const step = 0.14;
     if (e.key === "ArrowLeft") yaw += step;
     else if (e.key === "ArrowRight") yaw -= step;
     else if (e.key === "ArrowUp") pitch = Math.min(1.2, pitch + step * 0.7);
     else if (e.key === "ArrowDown") pitch = Math.max(0.08, pitch - step * 0.7);
-    else if (e.key === "Home") { yaw = baseYaw; pitch = basePitch; }
+    else if (e.key === "+" || e.key === "=") zoom = Math.max(0.55, zoom * 0.88);
+    else if (e.key === "-" || e.key === "_") zoom = Math.min(1.9, zoom * 1.14);
+    else if (e.key === "Home" || e.key === "0") { resetView(); e.preventDefault(); return; }
     else return;
-    e.preventDefault(); lastInteract = performance.now();
+    e.preventDefault(); lastInteract = performance.now(); swayCentre = yaw;
     if (!running) render();
   }
   canvas.addEventListener("keydown", onKey);
@@ -181,6 +243,10 @@ export async function mountProjectModel(canvas, opts = {}) {
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("wheel", onWheel, { passive: false });
+  canvas.addEventListener("dblclick", resetView);
+  const onContextLost = (e) => { e.preventDefault(); canvas.dataset.modelState = "failed"; stop(); };
+  canvas.addEventListener("webglcontextlost", onContextLost);
   document.addEventListener("visibilitychange", onVisibility);
   if ("ResizeObserver" in window) { ro = new ResizeObserver(resize); ro.observe(canvas); }
   else window.addEventListener("resize", resize);
@@ -193,14 +259,14 @@ export async function mountProjectModel(canvas, opts = {}) {
   }
   resize();
   if (reduced) render(); else start();
-  canvas.dataset.modelState = "ready"; canvas.dataset.modelReady = "1";
+  canvas.dataset.modelState = "ready"; canvas.dataset.modelReady = "1"; delete canvas.dataset.modelProgress;
   return {
     slug, render, resize,
     get running() { return running; },
     destroy() {
       if (dead) return;
       dead = true; stop();
-      delete canvas.dataset.modelReady; delete canvas.dataset.modelState; delete canvas.dataset.modelSlug;
+      delete canvas.dataset.modelReady; delete canvas.dataset.modelState; delete canvas.dataset.modelSlug; delete canvas.dataset.modelProgress;
       if (ro) ro.disconnect();
       if (io) io.disconnect();
       document.removeEventListener("visibilitychange", onVisibility);
@@ -209,6 +275,9 @@ export async function mountProjectModel(canvas, opts = {}) {
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("wheel", onWheel);
+      canvas.removeEventListener("dblclick", resetView);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       window.removeEventListener("resize", resize);
       if (scene.environment) scene.environment.dispose();
       scene.traverse((o) => {

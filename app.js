@@ -291,7 +291,7 @@ PROJECTS.push({
     "Four unit tests cover the pass path, a hot fail, a lossy fail and the report and CSV output.",
   ],
   next: "Print and machine the fixture parts, fit the load cell and tach, then run the six-step test on a motor and compare it against the synthetic capture the analysis already passes.",
-  facts: [["rig", "42 mm BLDC"], ["torque arm", "80 mm"], ["steps", "6 duty steps"], ["sample capture", "240 samples"], ["checks", "5"], ["CAD", "OpenSCAD + CadQuery"]],
+  facts: [["rig", "42 mm BLDC"], ["torque arm", "80 mm"], ["steps", "6 duty steps"], ["sample capture", "240 samples"], ["checks", "5"], ["mean Kt", "0.0403"], ["peak efficiency", "85.3% in simulation"], ["CAD", "OpenSCAD + CadQuery"]],
   stack: ["OpenSCAD", "CadQuery", "GLB", "STEP", "Python 3", "CSV", "unittest", "JavaScript", "HTML canvas", "BLDC motor", "load cell", "torque arm"],
   links: [
     { label: "run the live demo", href: "https://dwijjoshi14.github.io/demos/motor-test-rig/", live: true },
@@ -420,22 +420,22 @@ PROJECTS.push({
   year: "2026",
   short: "A position, velocity and current cascade built in Xcos and Python. The two agree to 1.0e−05 rad.",
   proves: "Proves a position, velocity and current cascade checked against an Xcos diagram to 1.0e−05 rad.",
-  summary: "A block diagram control model of the TANDEM-SIM joint, built with free tools. A position, velocity and current cascade agrees with the Python run to 1.0e−05 rad of position. 68 tests, with live gain sliders and a shared capture with Tandem Sim.",
+  summary: "A block diagram control model of the TANDEM-SIM joint, built with free tools. A position, velocity and current cascade agrees with the Python run to 1.0e−05 rad of position. 69 tests, with live gain sliders and a shared capture with Tandem Sim.",
   problem: "The joint's control model runs on free tools, and the Xcos diagram is generated from code so it stays in step with the Python model.",
   build: [
     "A block diagram control model of the TANDEM-SIM haptic joint built with free tools. The reference plant is checked open loop against the twin's own plant, then written a second time in the rotor frame.",
     "A position, velocity and current cascade runs over it with the twin's own sample to actuation delay, back EMF and cross coupling feed forward. The Xcos diagram is built from code on both gain sets and agrees with the matching Python run to 1.0e−05 rad of position.",
-    "CI regenerates the figure and fails if the committed file has drifted. 68 tests.",
+    "CI regenerates the figure and fails if the committed file has drifted. 69 tests.",
   ],
   works: [
     "Reference plant checked open loop against the twin's own plant, then written again in the rotor frame.",
     "Position, velocity and current cascade with the twin's sample to actuation delay, back EMF and cross coupling feedforward.",
     "Xcos diagram agrees with the Python run to 1.0e−05 rad of position on both gain sets.",
-    "68 tests. CI regenerates the figure and fails if the committed file drifts.",
+    "69 tests. CI regenerates the figure and fails if the committed file drifts.",
     "Live panel runs the browser port of the cascade and dq plant with gain sliders, computed settling time and overshoot, and the shared Tandem capture.",
   ],
   next: "Run the cascade on the joint plant and compare the step response against the Xcos and Python traces that already agree to 1.0e-05 rad.",
-  facts: [["tests", "68"], ["agreement", "1.0e−05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
+  facts: [["tests", "69"], ["agreement", "1.0e−05 rad"], ["tools", "Xcos + Python"], ["licence", "none needed"]],
   stack: ["Python", "Xcos", "cascade control", "feedforward", "plant modelling", "CI figure checks"],
   links: [{ label: "view on github", href: "https://github.com/dwijjoshi14/tandem-control-model" }],
   image: { src: "tandem-control-step.svg", alt: "Simulated 0.2 rad position step response on both gain sets", cap: "Committed figure: simulated 0.2 rad position step response on both gain sets." },
@@ -699,11 +699,12 @@ PROJECTS.push({
   works: [
     "TMP36 through the ADC; PID style fan duty through a PMOS high side driver.",
     "Held within ±2 °C in the group build.",
+    "Closed loop simulation: 64.73 °C mean and 65.15 °C peak.",
     "16×2 LCD readout and an 80 LED NeoPixel strip for state at a glance.",
     "Caught inverted PWM logic from the PMOS driver in Tinkercad during simulation.",
   ],
   next: "Repeat the thermal soak with logged fan duty, and publish the curve beside the Wokwi circuit so the loop tuning is easy to follow.",
-  facts: [["course", "MTE301"], ["sensor", "TMP36"], ["output", "PWM fan via PMOS"], ["display", "16×2 LCD + 80 NeoPixel"], ["accuracy", "±2 °C"]],
+  facts: [["course", "MTE301"], ["sensor", "TMP36"], ["output", "PWM fan via PMOS"], ["display", "16×2 LCD + 80 NeoPixel"], ["accuracy", "±2 °C"], ["sim mean / peak", "64.73 / 65.15 °C"]],
   stack: ["C++", "Arduino", "TMP36", "PWM", "PMOS", "NeoPixel", "LCD"],
   links: [{ label: "run it in Wokwi", href: "https://wokwi.com/projects/484356379622019073", live: true }, { label: "view on github", href: "https://github.com/dwijjoshi14/heat-management-system" }, { label: "Wokwi circuit files", href: "https://github.com/dwijjoshi14/heat-management-system/tree/main/wokwi" }],
   demoTag: "thermal loop + PWM bug",
@@ -1132,7 +1133,7 @@ DEMOS["tandem-control-model"] = {
       });
       const note = document.createElement("p");
       note.className = "ctl-note";
-      note.textContent = "Xcos diagram = Python run to 1.0e−05 rad of position, on both gain sets. 68 tests.";
+      note.textContent = "Xcos diagram = Python run to 1.0e−05 rad of position, on both gain sets. 69 tests.";
       api.ctrl.append(wrap, note);
     }
     return {
@@ -1247,7 +1248,7 @@ DEMOS["predictive-maintenance-ml"] = {
         ctx.stroke();
         txt(ctx, "RECALL (SKETCH)", (x0 + x1) / 2, y1 + fs * 1.6, { size: fs * 0.82, color: C.dim, align: "center" });
         txt(ctx, "PRECISION", x0, y0 - 7, { size: fs * 0.8, color: C.dim });
-        txt(ctx, "REAL: AP 0.7733 · ROC AUC 0.9518 · BASE RATE 0.020", x0, h - fs * 1.1, { size: fs * 0.82, color: C.white, weight: 500 });
+        txt(ctx, "HELD OUT: AP 0.7733 · ROC AUC 0.9518 · BASE RATE 0.020", x0, h - fs * 1.1, { size: fs * 0.82, color: C.white, weight: 500 });
       },
     };
   },
@@ -1721,7 +1722,7 @@ DEMOS["clause-check"] = {
           ctx.fill();
           txt(ctx, "NO SERVER", w - pad, h * 0.52 + fs * 0.35, { size: fs * 0.84, color: C.dim, align: "right" });
         }
-        txt(ctx, "31 PATTERNS · 0 DEPENDENCIES · 40 KB · CSP", pad, h - fs * 1.1, { size: fs * 0.8, color: C.white, weight: 500 });
+        txt(ctx, "34 PATTERNS · 0 DEPENDENCIES · 40 KB · CSP", pad, h - fs * 1.1, { size: fs * 0.8, color: C.white, weight: 500 });
       },
     };
   },
@@ -2107,10 +2108,11 @@ DEMOS["bldc-driver-board"] = {
       i2.addEventListener("input", () => { st.ambient = +i2.value; o2.textContent = st.ambient + " °C"; api.redraw(); });
       api.ctrl.append(s1, s2);
     }
-    // IPC-2221 external trace width (2 oz copper, 10 C rise) plus a small board thermal model.
+    // IPC 2221 external width on 2 oz, scaled to the live panel table
+    // (4.52 mm at 16 A, 6.14 mm at 20 A, 10.75 mm at 30 A), plus a
+    // small board thermal sketch model.
     const calc = (I, amb) => {
-      const area = Math.pow(I / (0.048 * Math.pow(10, 0.44)), 1 / 0.725);
-      const widthMm = (area / (1.378 * 2)) * 0.0254;
+      const widthMm = 0.0985 * Math.pow(I, 1 / 0.725);
       let Tj = amb, cond = 0, sw = 0, shunt = 0;
       for (let k = 0; k < 12; k++) {
         const rds = 0.0037 * (1 + 0.006 * (Tj - 25));
@@ -2120,7 +2122,7 @@ DEMOS["bldc-driver-board"] = {
         Tj = amb + (cond + sw + shunt) * 14;
       }
       const total = cond + sw + shunt;
-      const status = Tj > 120 || widthMm > 16 ? "OVER LIMIT" : Tj > 95 || widthMm > 14 ? "WARN" : "PASS";
+      const status = Tj > 175 ? "OVER 175 °C" : Tj > 125 ? "HOT" : "WITHIN LIMIT";
       return { widthMm, cond, sw, shunt, total, Tj, status };
     };
     return {
@@ -2130,7 +2132,7 @@ DEMOS["bldc-driver-board"] = {
         const I = api.mini ? 9 + 21 * (0.5 - 0.5 * Math.cos(t * 0.55)) : st.current;
         const amb = api.mini ? 25 : st.ambient;
         const r = calc(I, amb);
-        const ok = r.status === "PASS", warn = r.status === "WARN";
+        const ok = r.status === "WITHIN LIMIT", warn = r.status === "HOT";
         txt(ctx, api.mini ? "BLDC DRIVER BOARD" : "BLDC DRIVER BOARD · 24 V · 20 kHz", pad, fs * 1.55, { size: fs, color: C.white, weight: 600 });
         txt(ctx, r.status, w - pad, fs * 1.55, { size: fs, color: ok ? C.blue : warn ? "#f0c56a" : C.red, weight: 600, align: "right" });
         // board top view
@@ -2172,15 +2174,15 @@ DEMOS["bldc-driver-board"] = {
         row("P COND", r.cond.toFixed(2) + " W", C.blue);
         row("P SWITCH", r.sw.toFixed(2) + " W", C.blue);
         row("P SHUNT", r.shunt.toFixed(2) + " W", C.blue);
-        row("T JUNCTION", r.Tj.toFixed(0) + " °C", r.Tj > 120 ? C.red : r.Tj > 95 ? "#f0c56a" : C.white);
-        row("IPC WIDTH", r.widthMm.toFixed(1) + " / 14 mm", r.widthMm > 14 ? C.red : C.white);
+        row("T JUNCTION", r.Tj.toFixed(0) + " °C", r.Tj > 175 ? C.red : r.Tj > 125 ? "#f0c56a" : C.white);
+        row("IPC WIDTH REQ", r.widthMm.toFixed(2) + " mm", r.widthMm > 4.6 ? "#f0c56a" : C.white);
         // junction temperature bar
         const barX = lx, barW = w - pad - lx, barY = ly + 2, barH = Math.max(3, fs * 0.34);
         ctx.fillStyle = "rgba(147,180,255,.16)"; ctx.fillRect(barX, barY, barW, barH);
-        const frac = clamp(r.Tj / 130, 0, 1);
-        ctx.fillStyle = r.Tj > 120 ? C.red : r.Tj > 95 ? "#f0c56a" : C.blue; ctx.fillRect(barX, barY, barW * frac, barH);
+        const frac = clamp(r.Tj / 175, 0, 1);
+        ctx.fillStyle = r.Tj > 175 ? C.red : r.Tj > 125 ? "#f0c56a" : C.blue; ctx.fillRect(barX, barY, barW * frac, barH);
         txt(ctx, "P TOTAL " + r.total.toFixed(2) + " W", lx, barY + barH + fs * 0.95, { size: fs * 0.62, color: C.dim });
-        txt(ctx, api.mini ? "2 oz pour · 14 °C/W" : "2 oz outer copper · 14 mm pour · 14 °C/W · pass < 95 °C", pad, h - pad * 0.5, { size: fs * 0.62, color: C.dim });
+        txt(ctx, api.mini ? "4.6 mm buses · solid planes" : "4.6 mm power buses + solid planes · 2 oz copper · sketch loss model", pad, h - pad * 0.5, { size: fs * 0.62, color: C.dim });
       },
     };
   },
@@ -2192,52 +2194,76 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
   if (!def || !canvas) return null;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  let w = 1, h = 1, inst = null;
+  let w = 1, h = 1, inst = null, dead = false, failed = false;
+  const drawSafe = (now, dt) => {
+    if (!inst || dead || failed) return;
+    try { inst.draw(ctx, w, h, now, dt); }
+    catch (err) { failed = true; stop(); console.error("demo " + slug, err); }
+  };
   const resize = () => {
     const r = canvas.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return;
     const dpr = Math.min(window.devicePixelRatio || 1, mini ? 1.5 : 2);
-    w = Math.round(r.width);
-    h = Math.round(r.height);
+    const nw = Math.round(r.width), nh = Math.round(r.height);
+    if (nw === w && nh === h && canvas.width) return;
+    w = nw; h = nh;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (REDUCED && inst) inst.draw(ctx, w, h, performance.now() / 1000, 0.04);
+    if (REDUCED) drawSafe(9, 0.016);
+    else if (!running) drawSafe(performance.now() / 1000, 0.016);
   };
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
-  resize();
   const api = {
     mini,
     el: canvas,
     ctrl: mini ? null : ctrlHost,
-    redraw() { if (inst) inst.draw(ctx, w, h, performance.now() / 1000, 0.04); },
+    redraw() { drawSafe(performance.now() / 1000, 0.04); },
   };
-  inst = def.create(api);
-  let raf = 0, io = null, visible = true, last = performance.now();
+  try { inst = def.create(api); } catch (err) { console.error("demo " + slug, err); ro.disconnect(); return null; }
+  resize();
+  /* The RAF loop only exists while the canvas is on screen, the tab
+     is visible and (for card minis) no story covers the page. Eighteen
+     deck cards must never mean eighteen idle animation loops. */
+  let raf = 0, io = null, running = false, inView = true, last = performance.now();
+  const covered = () => mini && storyOpen;
+  const frame = (now) => {
+    raf = 0;
+    if (!running || dead) return;
+    raf = requestAnimationFrame(frame);
+    const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+    last = now;
+    if (covered()) return;
+    drawSafe(now / 1000, dt);
+  };
+  function start() {
+    if (REDUCED || running || dead || failed || !inView || document.hidden) return;
+    running = true; last = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+  const onVisibility = () => { if (document.hidden) stop(); else start(); };
+  document.addEventListener("visibilitychange", onVisibility);
   if ("IntersectionObserver" in window) {
-    io = new IntersectionObserver((es) => { visible = es[0].isIntersecting; }, { rootMargin: "100px 0px" });
+    io = new IntersectionObserver((es) => {
+      inView = es.some((e) => e.isIntersecting);
+      if (inView) start(); else stop();
+    }, { rootMargin: "120px 0px" });
     io.observe(canvas);
   }
   if (REDUCED) {
-    for (let i = 0; i < 180; i++) inst.draw(ctx, w, h, i * 0.05, 0.05);
-    inst.draw(ctx, w, h, 9, 0.016);
-  } else {
-    const frame = (now) => {
-      raf = requestAnimationFrame(frame);
-      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
-      last = now;
-      if (!visible || document.hidden) return;
-      if (mini && storyOpen) return;
-      inst.draw(ctx, w, h, now / 1000, dt);
-    };
-    raf = requestAnimationFrame(frame);
-  }
+    /* Settle stateful sketches to a representative still frame in
+       48 steps instead of 180 synchronous draws per card. */
+    for (let i = 0; i < 48; i++) drawSafe(i * 0.19, 0.19);
+    drawSafe(9, 0.016);
+  } else start();
   return {
     destroy() {
-      cancelAnimationFrame(raf);
+      dead = true; stop();
       ro.disconnect();
       if (io) io.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
     },
   };
 }
@@ -2323,7 +2349,7 @@ const LIVEDEMOS = {
     head: "LIVE PANEL · DESIGN VIEWER AND LOSS CALCULATION",
     tag: "KICAD BOARD · IPC 2221 · LOSS MODEL",
     title: "Explore the driver board",
-    embed: "demos/bldc-driver-board/index.html?embed=1&v=5",
+    embed: "demos/bldc-driver-board/index.html?embed=1&v=6",
     embedTitle: "BLDC Driver Board design viewer, 3D CAD board and loss calculation",
     embedHeight: 1520,
     embedHeightMobile: 2280,
@@ -2435,7 +2461,7 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · STEP TEST READOUT",
     tag: "PYTHON ANALYSIS · STEP TEST",
     title: "Run the step test readout",
-    embed: "demos/motor-test-rig/index.html?embed=1&v=3",
+    embed: "demos/motor-test-rig/index.html?embed=1&v=6",
     embedTitle: "Motor Test Rig step test readout and 3D rig view",
     img: "demos/motor-test-rig/screenshot.png",
     alt: "Motor Test Rig step test readout with current, temperature and torque plots, mean Kt, peak efficiency, checks and a pass verdict",
@@ -2561,7 +2587,7 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · BROWSER PORT OF THE CASCADE MODEL",
     tag: "CASCADE LOOP · PYTHON PORT · MODEL",
     title: "Run the design side loop",
-    embed: "demos/tandem-control-model/index.html?embed=1&v=2",
+    embed: "demos/tandem-control-model/index.html?embed=1&v=6",
     embedTitle: "Tandem Control Model live cascade loop",
     embedHeight: 850,
     embedHeightMobile: 1505,
@@ -2574,7 +2600,7 @@ const LIVEDEMOS = {
       "Design gains: settled in 22.2 ms, 1.82 percent overshoot, peak Iq 0.298 A, peak voltage 0.437 V.",
       "Turn Feed forward off and the twin set settles at 29.6 ms instead of 25.2 ms. The shared capture loads the twin gains and the 0.2 rad control step.",
     ],
-    real: "A browser port of model/control.py and the dq average plant from tandem-control-model: the same cascade, loop rates, 50 us transport delay, back EMF and cross coupling feed forward and limits. The Python model, Xcos diagram and 68 tests are in the repo.",
+    real: "A browser port of model/control.py and the dq average plant from tandem-control-model: the same cascade, loop rates, 50 us transport delay, back EMF and cross coupling feed forward and limits. The Python model, Xcos diagram and 69 tests are in the repo.",
     honest: "Method: cascade and dq plant simulation, with settling time, overshoot and peaks computed live from the trace. The machine side, TANDEM-SIM, shares the same capture file.",
     steps: "Change gains with the sliders or presets, tick feed forward off, or press Load shared capture. The standalone page and analysis.js are in the repo demo folder.",
     runLabel: "Open the demo in a new tab",
@@ -2586,7 +2612,7 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · REDUCED MACHINE MODEL IN YOUR BROWSER",
     tag: "TWO JOINTS · DELAYED LINK · MODEL",
     title: "Run the tandem pair",
-    embed: "demos/tandem-sim/index.html?embed=1&v=2",
+    embed: "demos/tandem-sim/index.html?embed=1&v=6",
     embedTitle: "Tandem Sim live two joint machine model",
     embedHeight: 810,
     embedHeightMobile: 1430,
@@ -2611,7 +2637,7 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · JOINT MODEL AND REPO FEA DATA",
     tag: "STIFFNESS · DAMPING · CALCULIX",
     title: "Feel the five-part joint at the jaws",
-    embed: "demos/haptic-joint/index.html?embed=1&v=4",
+    embed: "demos/haptic-joint/index.html?embed=1&v=6",
     embedTitle: "Haptic Joint live five-part assembly, stiffness, damping, FEA and tolerance fit check",
     embedHeight: 1540,
     embedHeightMobile: 2880,
@@ -2637,7 +2663,7 @@ const LIVEDEMOS = {
     head: "LIVE DEMO · RULE REPLAY ON SAMPLE DATA",
     tag: "EVENT STREAM · DECISION PATH · OUTCOME",
     title: "Run the rule replay",
-    embed: "demos/sentinel/index.html?embed=1&v=2",
+    embed: "demos/sentinel/index.html?embed=1&v=6",
     embedTitle: "Sentinel rule replay on sample MR data",
     embedHeight: 750,
     embedHeightMobile: 1530,
@@ -2694,7 +2720,7 @@ const HONEST = {
     sim: "The five-part 3D assembly and jaw torque use the repo dimensions and stiffness. The FEA strip plots the repo static safety factors, and load scale is a linear what if. The tolerance panel recomputes the repo stack."
   },
   "tandem-control-model": {
-    real: "The Python cascade model, dq plant, Xcos diagram and 68 tests in the repo. The live panel is a browser port of that same model and plant.",
+    real: "The Python cascade model, dq plant, Xcos diagram and 69 tests in the repo. The live panel is a browser port of that same model and plant.",
     sim: "The panel runs the same cascade model and dq plant over a 0.2 rad step; gains, settling time and overshoot follow the model trace."
   },
   "predictive-maintenance-ml": {
@@ -2749,8 +2775,8 @@ function groupOf(slug) {
 function cadDownloadsHTML(p, cls) {
   return (
     '<span class="cad-downloads ' + (cls || "") + '">' +
-      '<a href="assets/models/' + p.slug + '.glb" download>GLB ↓</a>' +
-      '<a href="assets/models/step/' + p.slug + '.step.gz" download>STEP (.gz) ↓</a>' +
+      '<a href="assets/models/' + p.slug + '.glb" download aria-label="Download the ' + esc(p.title) + ' CAD model as GLB">GLB ↓</a>' +
+      '<a href="assets/models/step/' + p.slug + '.step.gz" download aria-label="Download the ' + esc(p.title) + ' CAD model as STEP, gzip compressed">STEP (.gz) ↓</a>' +
     "</span>"
   );
 }
@@ -2841,46 +2867,59 @@ const MODEL_NOTE = {
 let modelLibPromise = null;
 function loadModelLib() {
   if (!modelLibPromise) {
-    modelLibPromise = import("./assets/models/project-model.js?v=3").catch((err) => { modelLibPromise = null; throw err; });
+    modelLibPromise = import("./assets/models/project-model.js?v=4").catch((err) => { modelLibPromise = null; throw err; });
   }
   return modelLibPromise;
 }
-let showcaseModel = null, showcaseModelSeq = 0, storyModel = null, storyModelSeq = 0;
+function mountModelInto(slug, canvas, fb, loading, compact, seqRef) {
+  if (loading) loading.hidden = false;
+  if (fb) fb.hidden = true;
+  const seq = seqRef.value;
+  loadModelLib()
+    .then((lib) => lib.mountProjectModel(canvas, { slug, compact, reduced: REDUCED }))
+    .then((h) => {
+      if (seq !== seqRef.value) { if (h) h.destroy(); return null; }
+      if (loading) loading.hidden = true;
+      if (!h) { if (fb) fb.hidden = false; return null; }
+      if (fb) fb.hidden = true;
+      return h;
+    })
+    .catch(() => {
+      if (seq !== seqRef.value) return null;
+      if (loading) loading.hidden = true;
+      if (fb) fb.hidden = false;
+      return null;
+    })
+    .then((h) => { if (h && seq === seqRef.value) seqRef.handle = h; });
+}
+const showcaseSeq = { value: 0, handle: null };
+const storySeq = { value: 0, handle: null };
 function destroyShowcaseModel() {
-  showcaseModelSeq++;
-  if (showcaseModel) { try { showcaseModel.destroy(); } catch (err) {} showcaseModel = null; }
+  showcaseSeq.value++;
+  if (showcaseSeq.handle) { try { showcaseSeq.handle.destroy(); } catch (err) {} showcaseSeq.handle = null; }
 }
 function destroyStoryModel() {
-  storyModelSeq++;
-  if (storyModel) { try { storyModel.destroy(); } catch (err) {} storyModel = null; }
+  storySeq.value++;
+  if (storySeq.handle) { try { storySeq.handle.destroy(); } catch (err) {} storySeq.handle = null; }
+}
+function wireModelRetry(rootEl, slug, compact, seqRef, remount) {
+  const btn = rootEl ? $(".model-retry", rootEl) : null;
+  if (btn && !btn.dataset.bound) {
+    btn.dataset.bound = "1";
+    btn.addEventListener("click", () => remount(slug));
+  }
 }
 function mountShowcaseModel(slug, root) {
   destroyShowcaseModel();
-  const seq = ++showcaseModelSeq;
-  const canvas = $("#showcaseModel", root), fb = $("#showcaseModelFallback", root);
-  loadModelLib()
-    .then((lib) => lib.mountProjectModel(canvas, { slug, compact: true, reduced: REDUCED }))
-    .then((h) => {
-      if (seq !== showcaseModelSeq) { if (h) h.destroy(); return; }
-      if (!h) { if (fb) fb.hidden = false; return; }
-      showcaseModel = h;
-      if (fb) fb.hidden = true;
-    })
-    .catch(() => { if (seq === showcaseModelSeq && fb) fb.hidden = false; });
+  showcaseSeq.value++;
+  mountModelInto(slug, $("#showcaseModel", root), $("#showcaseModelFallback", root), $("#showcaseModelLoading", root), true, showcaseSeq);
+  wireModelRetry(root, slug, true, showcaseSeq, (s) => mountShowcaseModel(s, root));
 }
 function mountStoryModel(slug, body) {
   destroyStoryModel();
-  const seq = ++storyModelSeq;
-  const canvas = $("#storyModel", body), fb = $("#storyModelFallback", body);
-  loadModelLib()
-    .then((lib) => lib.mountProjectModel(canvas, { slug, reduced: REDUCED }))
-    .then((h) => {
-      if (seq !== storyModelSeq) { if (h) h.destroy(); return; }
-      if (!h) { if (fb) fb.hidden = false; return; }
-      storyModel = h;
-      if (fb) fb.hidden = true;
-    })
-    .catch(() => { if (seq === storyModelSeq && fb) fb.hidden = false; });
+  storySeq.value++;
+  mountModelInto(slug, $("#storyModel", body), $("#storyModelFallback", body), $("#storyModelLoading", body), false, storySeq);
+  wireModelRetry(body, slug, false, storySeq, (s) => mountStoryModel(s, body));
 }
 
 function groupForSlug(slug) {
@@ -2903,10 +2942,11 @@ function showcaseLabHTML(p) {
   return (
     '<div class="showcase-lab">' +
       '<div class="show-pane show-model">' +
-        '<div class="show-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="show-pane-tag">DRAG TO ORBIT</span></div>' +
+        '<div class="show-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="show-pane-tag">DRAG · ARROWS · +/−</span></div>' +
         '<div class="show-pane-body">' +
-          '<canvas class="project-model-canvas" id="showcaseModel" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, or use arrow keys, to orbit.") + '"></canvas>' +
-          '<span class="lab-fallback mono" id="showcaseModelFallback" hidden>3D view could not load here. The simulation and story still work.</span>' +
+          '<canvas class="project-model-canvas" id="showcaseModel" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, arrow keys, plus and minus, or Home to orbit and zoom.") + '"></canvas>' +
+          '<span class="model-loading" id="showcaseModelLoading" aria-hidden="true">Loading CAD model</span>' +
+          '<span class="lab-fallback mono" id="showcaseModelFallback" hidden><span>3D view could not load here. The simulation and story still work.</span><button type="button" class="model-retry">Retry 3D model</button></span>' +
         '</div>' +
       '</div>' +
       '<div class="show-pane show-sim">' +
@@ -3003,19 +3043,46 @@ function showcaseHTML(activeSlug) {
   );
 }
 
+let showcaseNear = false, showcaseObserver = null;
 function mountShowcaseLive(p) {
   const root = $("#projectShowcase");
   const stage = root ? $("#showcaseStage", root) : null;
   if (!stage) return;
   if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
-  mountShowcaseModel(p.slug, root);
-  showcaseDemo = mountDemo(p.slug, $("#showcaseSim", stage), null, true);
+  destroyShowcaseModel();
+  /* Cold load stays light: three.js and the first GLB (about 1.2 MB
+     together) only load when the showcase is near the viewport. */
+  const start = () => {
+    mountShowcaseModel(p.slug, root);
+    showcaseDemo = mountDemo(p.slug, $("#showcaseSim", stage), null, true);
+  };
+  if (showcaseNear || !("IntersectionObserver" in window)) { showcaseNear = true; start(); return; }
+  if (showcaseObserver) showcaseObserver.disconnect();
+  showcaseObserver = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    showcaseNear = true;
+    showcaseObserver.disconnect();
+    const cur = PROJECTS.find((x) => x.slug === showcaseActive) || p;
+    const curStage = $("#showcaseStage", root);
+    if (!curStage) return;
+    if (showcaseDemo) { showcaseDemo.destroy(); showcaseDemo = null; }
+    mountShowcaseModel(cur.slug, root);
+    showcaseDemo = mountDemo(cur.slug, $("#showcaseSim", curStage), null, true);
+  }, { rootMargin: "480px 0px" });
+  showcaseObserver.observe(root);
 }
 
 function selectShowcase(slug) {
   const root = $("#projectShowcase");
   const p = PROJECTS.find((x) => x.slug === slug);
-  if (!root || !p || slug === showcaseActive) return;
+  if (!root || !p) return;
+  if (slug === showcaseActive) {
+    const win0 = $("#scenarioWindow", root);
+    if (win0 && window.matchMedia("(max-width: 920px)").matches) {
+      win0.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+    }
+    return;
+  }
   showcaseActive = slug;
   $$("[data-pick]", root).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pick === slug)));
   const g = groupForSlug(slug);
@@ -3045,7 +3112,7 @@ function deckOrder() {
   };
   return [...PROJECTS].sort((x, y) => rank(x) - rank(y));
 }
-function applyDeckFilter() {
+function applyDeckFilter(animate) {
   const grid = $("#projectDeckGrid");
   if (!grid) return;
   let shown = 0;
@@ -3055,6 +3122,11 @@ function applyDeckFilter() {
     if (on) shown++;
   });
   $$("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === deckFilter)));
+  if (animate && !REDUCED) {
+    grid.classList.remove("is-filtering");
+    void grid.offsetWidth;
+    grid.classList.add("is-filtering");
+  }
   const count = $("#deckCount");
   if (count) count.textContent = shown + " / " + PROJECTS.length + " builds";
   const live = $("#deckLive");
@@ -3068,12 +3140,12 @@ function renderDeck() {
   if (!grid) return;
   deckDemos.forEach((d) => { try { d.destroy(); } catch (err) {} });
   deckDemos = [];
-  grid.innerHTML = deckOrder().map((p) => {
+  grid.innerHTML = deckOrder().map((p, orderIdx) => {
     const i = PROJECTS.indexOf(p);
     const g = groupOf(p.slug);
     const featured = FEATURED.includes(p.slug);
     return (
-      '<a class="lab-card' + (featured ? " is-featured" : "") + '" data-slug="' + p.slug + '" data-group="' + g.key + '" href="#/work/' + p.slug + '" aria-label="' + esc(p.title + ": open the CAD model, live simulation and story") + '">' +
+      '<a class="lab-card' + (featured ? " is-featured" : "") + '" style="--i:' + orderIdx + '" data-slug="' + p.slug + '" data-group="' + g.key + '" href="#/work/' + p.slug + '" aria-label="' + esc(p.title + ": open the CAD model, live simulation and story") + '">' +
         '<span class="lab-card-head mono"><span>' + pad2(i + 1) + " · " + esc(g.label) + '</span>' + (featured ? '<span class="lab-card-star">FEATURED</span>' : "") + "</span>" +
         '<span class="lab-card-title">' + esc(p.title) + "</span>" +
         '<span class="lab-card-sub">' + esc(p.subtitle) + "</span>" +
@@ -3100,7 +3172,19 @@ function renderDeck() {
   $$("[data-filter]").forEach((b) => {
     if (b.dataset.bound) return;
     b.dataset.bound = "1";
-    b.addEventListener("click", () => { deckFilter = b.dataset.filter; applyDeckFilter(); });
+    b.addEventListener("click", () => { deckFilter = b.dataset.filter; applyDeckFilter(true); });
+    b.addEventListener("keydown", (e) => {
+      if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+      const btns = $$("[data-filter]");
+      const i = btns.indexOf(b);
+      const next = e.key === "Home" ? btns[0]
+        : e.key === "End" ? btns[btns.length - 1]
+        : btns[(i + (e.key === "ArrowRight" ? 1 : -1) + btns.length) % btns.length];
+      e.preventDefault();
+      next.focus();
+      deckFilter = next.dataset.filter;
+      applyDeckFilter(true);
+    });
   });
   applyDeckFilter();
 }
@@ -3127,6 +3211,43 @@ let currentSlug = null;
 let currentDemo = null;
 let lastFocus = null;
 let fromSite = false;
+
+
+/* Intrinsic sizes for local story images: width/height attributes
+   reserve the box before the file arrives, so stories never jump. */
+const IMG_DIMS = {
+  "bldc-drive.png": [2400, 1350],
+  "bldc-driver-board.png": [1344, 1040],
+  "clause-check-demo.png": [1440, 900],
+  "dc-circuit-analyzer.png": [1200, 675],
+  "demos/bldc-drive/screenshot.png": [1425, 1266],
+  "demos/bldc-driver-board/board_bottom.png": [1344, 1040],
+  "demos/bldc-driver-board/board_top.png": [1344, 1040],
+  "demos/bldc-driver-board/power_thermal.png": [1650, 630],
+  "demos/dc-circuit-analyzer/screenshot.png": [1425, 1201],
+  "demos/fpga-uart-spi/screenshot.png": [1440, 1180],
+  "demos/haptic-joint/screenshot.png": [1201, 730],
+  "demos/motor-test-rig/screenshot.png": [1185, 1335],
+  "demos/rtos-task-scheduler/screenshot.png": [1425, 1281],
+  "demos/sentinel/screenshot.png": [1256, 473],
+  "demos/tandem-control-model/screenshot.png": [1201, 610],
+  "demos/tandem-sim/screenshot.png": [1201, 525],
+  "haptic-joint.png": [2400, 720],
+  "motor-test-rig.png": [1600, 1100],
+  "parallax-research-demo.png": [1440, 900],
+  "parallax-research.jpg": [1200, 600],
+  "plc-can-motor-rig-demo.png": [1440, 900],
+  "plc-can-motor-rig.png": [1920, 1080],
+  "predictive-maintenance-demo.png": [1440, 900],
+  "predictive-maintenance.png": [840, 588],
+  "rtos-thermal-response.png": [1200, 619],
+  "screenshot.png": [1261, 630],
+  "tandem-sim-pair.png": [1500, 960],
+};
+function imgDims(src) {
+  const d = IMG_DIMS[src];
+  return d ? ' width="' + d[0] + '" height="' + d[1] + '"' : "";
+}
 
 function wokwiPanelHTML(slug) {
   const d = WOKWI[slug];
@@ -3162,9 +3283,9 @@ function liveDemoPanelHTML(slug) {
   if (!d) return "";
   const media = d.embed
     ? '<div class="live-embed" style="--embed-h:' + (d.embedHeight || 760) + 'px;--embed-h-mobile:' + (d.embedHeightMobile || 1180) + 'px">' +
-        '<iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy"></iframe></div>'
+        '<iframe src="' + esc(d.embed) + '" title="' + esc(d.embedTitle || d.title) + '" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>'
     : (d.img
-      ? '<figure class="wokwi-figure"><img src="' + esc(d.img) + '" alt="' + esc(d.alt || "") + '" loading="lazy" decoding="async" />' +
+      ? '<figure class="wokwi-figure"><img src="' + esc(d.img) + '"' + imgDims(d.img) + ' alt="' + esc(d.alt || "") + '" loading="lazy" decoding="async" />' +
         '<figcaption>' + esc(d.figcap || "") + '</figcaption></figure>'
       : "");
   return (
@@ -3196,10 +3317,11 @@ function labPanelHTML(p, catLabel) {
       '<div class="demo-head mono"><span>PROJECT LAB · CAD MODEL + LIVE SIMULATION</span><span>' + esc(groupOf(p.slug).label) + '</span></div>' +
       '<div class="lab-grid">' +
         '<div class="lab-pane lab-model">' +
-          '<div class="lab-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="lab-tag">DRAG TO ORBIT</span></div>' +
+          '<div class="lab-pane-head mono"><span>01 · 3D MODEL · ' + esc(note.kind) + '</span><span class="lab-tag">DRAG · ARROWS · +/−</span></div>' +
           '<div class="lab-stage">' +
-            '<canvas id="storyModel" class="project-model-canvas" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, or use arrow keys, to orbit.") + '"></canvas>' +
-            '<span class="lab-fallback mono" id="storyModelFallback" hidden>3D view could not load here. The simulation and story still work.</span>' +
+            '<canvas id="storyModel" class="project-model-canvas" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, arrow keys, plus and minus, or Home to orbit and zoom.") + '"></canvas>' +
+            '<span class="model-loading" id="storyModelLoading" aria-hidden="true">Loading CAD model</span>' +
+            '<span class="lab-fallback mono" id="storyModelFallback" hidden><span>3D view could not load here. The simulation and story still work.</span><button type="button" class="model-retry">Retry 3D model</button></span>' +
           '</div>' +
           '<p class="lab-cap"><b>CAD MODEL.</b> ' + esc(note.cap) + " " + cadDownloadsHTML(p) + '</p>' +
         '</div>' +
@@ -3238,7 +3360,7 @@ function storyHTML(p, i) {
         (honesty ? '<p class="story-honesty" role="note" aria-label="Build and model"><span class="hon-tag">In the repo / live</span><span class="hon-real">' + esc(honesty.real) + '</span>' + (honesty.sim ? '<span class="hon-tag">Method</span><span class="hon-sim">' + esc(honesty.sim) + '</span>' : '') + '</p>' : '') +
         wokwiPanel +
         livePanel +
-        (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
+        (p.image ? '<figure class="story-figure"><img src="' + esc(p.image.src) + '"' + imgDims(p.image.src) + ' alt="' + esc(p.image.alt) + '" loading="lazy" decoding="async" /><figcaption>' + esc(p.image.cap) + "</figcaption></figure>" : "") +
         '<section class="story-sec"><h3>Problem</h3><p>' + esc(p.problem) + "</p></section>" +
         '<section class="story-sec"><h3>How I built it</h3>' + p.build.map((x) => "<p>" + esc(x) + "</p>").join("") + "</section>" +
         '<section class="story-sec"><h3>Validation</h3><ul class="checks">' + p.works.map((x) => "<li>" + esc(x) + "</li>").join("") + "</ul></section>" +
@@ -3270,7 +3392,8 @@ function openStory(slug, push) {
   storyBody.innerHTML = storyHTML(p, i);
   story.hidden = false;
   story.setAttribute("aria-hidden", "false");
-  $$("header.top, main, .rail, .guide").forEach((el) => { el.inert = true; });
+  $$("header.top, main, .rail, .guide, .skip, .sheet, .scroll-progress").forEach((el) => { el.inert = true; });
+  document.title = p.title + " · Dwij Joshi";
   document.documentElement.classList.add("story-open");
   storyOpen = true;
   currentSlug = slug;
@@ -3278,11 +3401,13 @@ function openStory(slug, push) {
   if (storyScroll) storyScroll.scrollTop = 0;
   currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false);
   mountStoryModel(slug, storyBody);
-  if (push && location.hash !== "#/work/" + slug) history.replaceState(null, "", "#/work/" + slug);
+  if (push && location.hash !== "#/work/" + slug) history.pushState(null, "", "#/work/" + slug);
+  const prog = $("#storyProgress");
+  if (prog) prog.style.transform = "scaleX(0)";
   const title = $("#storyTitle", storyBody);
   if (title) title.focus({ preventScroll: true });
   $$("[data-go]", storyBody).forEach((b) => {
-    b.addEventListener("click", () => openStory(b.dataset.go, true));
+    b.addEventListener("click", () => { fromSite = true; openStory(b.dataset.go, true); });
   });
 }
 
@@ -3292,7 +3417,10 @@ function closeStoryNow() {
   if (!story || story.hidden) return;
   story.hidden = true;
   story.setAttribute("aria-hidden", "true");
-  $$("header.top, main, .rail, .guide").forEach((el) => { el.inert = false; });
+  $$("header.top, main, .rail, .guide, .skip, .scroll-progress").forEach((el) => { el.inert = false; });
+  const sheetEl = $("#sheet");
+  if (sheetEl && !sheetEl.classList.contains("is-open")) sheetEl.inert = true;
+  document.title = "Dwij Joshi, Mechatronics Engineering";
   document.documentElement.classList.remove("story-open");
   storyOpen = false;
   if (currentDemo) currentDemo.destroy();
@@ -3305,16 +3433,17 @@ function closeStoryNow() {
   lastFocus = null;
 }
 
-function requestClose() {
+function requestClose(exit) {
   const story = $("#story");
   if (!story || story.hidden) return;
-  if (fromSite) {
-    fromSite = false;
+  if (!exit && fromSite) {
+    /* Back / Escape step through the story history the pager built. */
     history.back();
   } else {
+    /* Close always leaves the story, however deep the pager went. */
+    fromSite = false;
     closeStoryNow();
     history.replaceState(null, "", "#work");
-    document.getElementById("work")?.scrollIntoView({ block: "start", behavior: REDUCED ? "auto" : "smooth" });
   }
 }
 
@@ -3322,7 +3451,7 @@ function route(source) {
   const story = $("#story");
   if (!story) return;
   const m = location.hash.match(/^#\/work\/([a-z0-9-]+)$/);
-  if (m) {
+  if (m && PROJECTS.some((p) => p.slug === m[1])) {
     if (story.hidden) {
       lastFocus = document.querySelector('.lab-card[data-slug="' + m[1] + '"]') || document.activeElement;
     }
@@ -3334,8 +3463,23 @@ function route(source) {
 }
 
 function initStory() {
-  $("#storyClose")?.addEventListener("click", requestClose);
-  $("#storyBack")?.addEventListener("click", requestClose);
+  $("#storyClose")?.addEventListener("click", () => requestClose(true));
+  $("#storyBack")?.addEventListener("click", () => requestClose(false));
+  const storyScrollEl = $("#storyScroll");
+  if (storyScrollEl) {
+    let progTick = false;
+    storyScrollEl.addEventListener("scroll", () => {
+      if (progTick) return;
+      progTick = true;
+      requestAnimationFrame(() => {
+        progTick = false;
+        const prog = $("#storyProgress");
+        if (!prog) return;
+        const max = storyScrollEl.scrollHeight - storyScrollEl.clientHeight;
+        prog.style.transform = "scaleX(" + (max > 0 ? clamp(storyScrollEl.scrollTop / max, 0, 1).toFixed(4) : 0) + ")";
+      });
+    }, { passive: true });
+  }
   window.addEventListener("hashchange", () => route("hash"));
   window.addEventListener("popstate", () => route("pop"));
   /* open directly on click too, so a same-hash click or a missed
@@ -3354,10 +3498,10 @@ function initStory() {
   document.addEventListener("keydown", (e) => {
     const story = $("#story");
     if (!story || story.hidden) return;
-    if (e.key === "Escape") { e.preventDefault(); requestClose(); return; }
+    if (e.key === "Escape") { e.preventDefault(); requestClose(false); return; }
     if (e.key !== "Tab") return;
     const focusables = $$('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])', story)
-      .filter((el) => el.offsetParent !== null);
+      .filter((el) => el.getClientRects().length > 0);
     if (!focusables.length) return;
     const first = focusables[0], last = focusables[focusables.length - 1];
     if (e.shiftKey && (document.activeElement === first || !story.contains(document.activeElement))) {
@@ -3515,34 +3659,44 @@ function renderTimeline() {
 }
 
 /* ── quick answers console (rules, not AI) ─────────────────────── */
+/* Specific rules first, word boundaries throughout: "what can he do"
+   must reach skills, not the CAN bus, and "BLDC driver board" must
+   reach the board, not the drive firmware. */
 const CONSOLE_RULES = [
-  [/tandem|digital twin|haptic joint|passivity/, "TANDEM-SIM: a switching level twin of a haptic joint with unmodified C11 field oriented control firmware inside it. 8,271 of 16,384 bytes, a 20 kHz current loop inside a 1 MHz inverter, 46 test cases. Two joints over one UDP socket end 0.696 rad apart at 8 ms of delay; a passivity controller holds them to 0.111 rad. <a href='https://github.com/dwijjoshi14/Tandem-Sim' target='_blank' rel='noopener'>github ↗</a>"],
-  [/motor.test|test rig|step.test|torque.constant|load.cell/, "Motor Test Rig: an OpenSCAD bench fixture for a 42 mm BLDC motor with a torque arm against an 80 mm load cell, plus a Python step test. The synthetic capture comes from the repo motor model, and the live demo runs the same analysis the Python step test uses. <a href='https://dwijjoshi14.github.io/demos/motor-test-rig/' target='_blank' rel='noopener'>open the demo ↗</a>"],
-  [/bldc|dead.time|field.oriented|space vector|\bfoc\b/, "BLDC Drive: a 20 kHz field oriented drive in C11 for a 24 V motor. Dead time compensation cuts simulated current error at 2 A from 0.0271 to 0.0049 A rms. Latched protection covers five faults; 44 tests, software in the loop. <a href='https://github.com/dwijjoshi14/bldc-drive' target='_blank' rel='noopener'>github ↗</a>"],
-  [/\bplc\b|\bcan\b|motor rig|\bdbc\b|e-?stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching emergency stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
-  [/fpga|uart|spi|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four register bank. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. An async FIFO version adds two 16 byte queues between 12 MHz and 24 MHz clocks and passes 32 checks. Both run in a cycle accurate browser demo, and the plain bridge is synthesised for iCE40 UP5K. <a href='https://dwijjoshi14.github.io/demos/fpga-uart-spi/' target='_blank' rel='noopener'>open the demo ↗</a>"],
-  [/rtos|freertos|semaphore|queue|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
-  [/joint|haptic|\bfea\b|cad|freecad|calculix|gd&t|gd and t/, "Haptic Joint: five-part parallel jaw assembly (base bracket, jaw A, jaw B, flexure, cap) rebuilt as CadQuery GLB and STEP, with CalculiX FEA at a first mode of 73.37 Hz and six A3 GD&T sheets. The 0.200 mm pivot gap holds with zero margin; two M3 clearance screws would eat it to minus 0.100 mm. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
-  [/xcos|control model|cascade|feedforward/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e−05 rad of position; 68 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
+  [/driver board|kicad|pcb|gate driver|mosfet|gerber|schematic|dr8301|drv8301/, "BLDC Driver Board: a KiCad design for a 24 V three phase motor driver with an STM32F103C8T6, a DRV8301 gate driver, six IPD90N04S4-04 MOSFETs and two 2 mOhm shunts. Rev B is a six layer, fabrication-ready package: ERC 0, DRC 0 violations and 0 unconnected items, gerbers, BOM, pick and place and a build guide. Design point 16 A continuous on 4.6 mm power buses. <a href='https://github.com/dwijjoshi14/bldc-driver-board' target='_blank' rel='noopener'>view on github ↗</a>"],
+  [/motor test|test rig|step test|torque constant|\bkt\b|load cell|tach/, "Motor Test Rig: an OpenSCAD bench fixture for a 42 mm BLDC motor with a torque arm against an 80 mm load cell, plus a Python step test. The synthetic capture comes from the repo motor model: mean Kt 0.0403 and 85.3% peak efficiency in simulation. The live demo runs the same analysis the Python step test uses. <a href='https://dwijjoshi14.github.io/demos/motor-test-rig/' target='_blank' rel='noopener'>open the demo ↗</a>"],
+  [/tandem control|xcos|cascade|feedforward|control model/, "Tandem Control Model: a position, velocity and current cascade modelled in Xcos and Python, no MATLAB licence. Xcos agrees with the Python run to 1.0e−05 rad of position; 69 tests. <a href='https://github.com/dwijjoshi14/tandem-control-model' target='_blank' rel='noopener'>github ↗</a>"],
+  [/tandem|digital twin|passivity/, "TANDEM-SIM: a switching level twin of a haptic joint with unmodified C11 field oriented control firmware inside it. 8,271 of 16,384 bytes, a 20 kHz current loop inside a 1 MHz inverter, 46 test cases. Two joints over one UDP socket end 0.696 rad apart at 8 ms of delay; a passivity controller holds them to 0.111 rad. <a href='https://github.com/dwijjoshi14/Tandem-Sim' target='_blank' rel='noopener'>github ↗</a>"],
+  [/\bbldc\b|dead time|field oriented|space vector|\bfoc\b|motor drive/, "BLDC Drive: a 20 kHz field oriented drive in C11 for a 24 V motor, 6,732 of 32,768 bytes. Dead time compensation cuts simulated current error at 2 A from 0.0271 to 0.0049 A rms. Latched protection covers five faults; 44 test entries. <a href='https://github.com/dwijjoshi14/bldc-drive' target='_blank' rel='noopener'>github ↗</a>"],
+  [/\bplc\b|can bus|can 2|motor rig|\bdbc\b|e-?stop|emergency stop/, "PLC/CAN Motor Rig: seven CAN 2.0A messages at 250 kbit/s in one DBC file, with a drive node, an I/O node, watchdogs and a latching emergency stop. 76 tests and 26 acceptance checks. <a href='https://dwijjoshi14.github.io/plc-can-motor-rig/' target='_blank' rel='noopener'>open the replay ↗</a>"],
+  [/fpga|uart|\bspi\b|verilog|ice40/, "FPGA UART/SPI Bridge: a UART and an SPI slave sharing one four register bank. 438 self checking checks pass; iCE40 UP5K synthesis uses 300 of 5,280 LUT4 at 59.82 MHz reported maximum against 12 MHz. An async FIFO version adds two 16 byte queues between 12 MHz and 24 MHz clocks and passes 32 checks. <a href='https://dwijjoshi14.github.io/demos/fpga-uart-spi/' target='_blank' rel='noopener'>open the demo ↗</a>"],
+  [/rtos|freertos|semaphore|mutex|hysteresis/, "RTOS Task Scheduler: three FreeRTOS tasks on a first order thermal plant, a hysteresis fan policy with a 2 °C guard band, queues, a semaphore, a mutex, a watchdog and injected sensor faults. 77 cases and 494 checks under ASan, UBSan and TSan. <a href='https://github.com/dwijjoshi14/rtos-task-scheduler' target='_blank' rel='noopener'>github ↗</a>"],
+  [/joint|haptic|\bfea\b|freecad|calculix|gd&t|gd and t|dowel/, "Haptic Joint: five-part parallel jaw assembly (base bracket, jaw A, jaw B, flexure, cap) designed in FreeCAD with scripted CAD exported to STEP, CalculiX FEA at a first mode of 73.37 Hz and six A3 GD&T sheets. The 0.200 mm pivot gap holds with zero margin; two dowels with a 6.6 mm hole give 0.266 mm with 0.066 mm margin, so that is the locating fix. <a href='https://github.com/dwijjoshi14/joint-cad-fea' target='_blank' rel='noopener'>github ↗</a>"],
   [/predict|maintenance|machine learning|sklearn|fastapi|precision/, "Predictive Maintenance ML: failure prediction with physics features, a time ordered split and an alarm threshold chosen from a cost model. On a synthetic dataset: average precision 0.7733, ROC AUC 0.9518, 46 tests, live FastAPI demo. <a href='https://predictive-maintenance-ml-black.vercel.app' target='_blank' rel='noopener'>open the demo ↗</a>"],
-  [/imu|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Firmware tests pass 21 of 21, with under 10 ms latency in simulation and a live Wokwi circuit. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
-  [/circuit|netlist|nodal|kirchhoff|\bkcl\b|\bkvl\b|ohm|bridge/, "DC Circuit Analyzer: a C++17 solver that parses netlists and solves arbitrary resistor networks by modified nodal analysis, then checks KCL and a power balance. 153 checks. The demo on this page really solves a bridge in your browser. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github ↗</a>"],
-  [/parallax|research group|brief/, "Parallax Research Group: co-founded in 2026. Dwij runs the technology desk (AI infrastructure, hardware supply chains) and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase. <a href='https://www.parallaxresearchgroup.ca' target='_blank' rel='noopener'>read the brief ↗</a>"],
-  [/clearshift|clinical|handoff|shift/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and builds a template shift brief in the browser. Next.js, Supabase, live on Vercel, built in one weekend at Mind the Product World Product Day. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
-  [/sentinel|orbit|blast.radius|knowledge graph|gitlab/, "Sentinel: a custom agent for the GitLab Duo Agent Platform, built on Orbit. Run /sentinel and it walks the graph for downstream imports, definitions, pipelines, open vulnerabilities and contributors, then posts an impact brief as an MR note. The story panel replays the rules on the documented sample. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
+  [/\bimu\b|robotic arm|mpu|gyro|servo|complementary/, "IMU Robotic Arm: an STM32F103 Blue Pill with an MPU-6050 over I2C, a complementary filter, SG90 servos and three FreeRTOS tasks, built with PlatformIO. Firmware tests pass 21 of 21, with under 10 ms latency in simulation and a live Wokwi circuit. <a href='https://github.com/dwijjoshi14/imu-robotic-arm' target='_blank' rel='noopener'>github ↗</a>"],
+  [/circuit|netlist|nodal|kirchhoff|\bkcl\b|\bkvl\b|\bohm\b|wheatstone/, "DC Circuit Analyzer: a C++17 solver that parses netlists and solves arbitrary resistor networks by modified nodal analysis, then checks KCL and a power balance. 153 checks. The demo solves a bridge in your browser. <a href='https://github.com/dwijjoshi14/dc-circuit-analyzer' target='_blank' rel='noopener'>github ↗</a>"],
+  [/parallax|research group|daily brief/, "Parallax Research Group: co-founded in 2026. Dwij runs the technology desk (AI infrastructure, hardware supply chains) and built parallaxresearchgroup.ca with Next.js, TypeScript and Supabase. <a href='https://www.parallaxresearchgroup.ca' target='_blank' rel='noopener'>read the brief ↗</a>"],
+  [/clearshift|clinical|handoff/, "ClearShift: a clinical shift handoff tool. A structured form captures what happened, flags urgency and builds a template shift brief in the browser. Next.js, Supabase, live on Vercel. <a href='https://project-ak4dq.vercel.app/' target='_blank' rel='noopener'>live demo ↗</a>"],
+  [/sentinel|orbit|blast radius|knowledge graph|gitlab/, "Sentinel: a custom agent for the GitLab Duo Agent Platform, built on Orbit, with five core node types plus reviewer lookup and 19 example queries. Run /sentinel and it walks the graph for downstream imports, definitions, pipelines, open vulnerabilities and contributors, then posts an impact brief as an MR note. <a href='https://gitlab.com/dwijjoshi14/sentinel-orbit-agent' target='_blank' rel='noopener'>gitlab ↗</a>"],
   [/clause|contract|freelance|legal/, "Clause Check: a contract reader for freelancers. 34 patterns, three severities, plain English explanations and wording to send back. Zero dependencies, zero network calls, 40 KB, and a Content Security Policy that blocks network requests. <a href='https://dwijjoshi14.github.io/clause-check/' target='_blank' rel='noopener'>open the tool ↗</a>"],
-  [/heat|fan|tmp36|neopixel|thermal|mte301/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
-  [/parking|ultrasonic|capstone/, "Smart Parking Assistant: a two-bay Arduino Uno parking assistant with median-of-three HC-SR04 ranging and a fail-closed servo gate. Monte Carlo simulation of the sketch logic: 99.75% detection accuracy across 5 to 100 cm. <a href='https://github.com/dwijjoshi14/smart-parking-assistant' target='_blank' rel='noopener'>github ↗</a>"],
-  [/kicad|pcb|bldc driver board|gate driver|mosfet|gerber|schematic/, "BLDC Driver Board: a real KiCad design for a 24 V three phase motor driver with an STM32F103C8T6, a DRV8301 gate driver, six IPD90N04S4-04 MOSFETs and two 2 mOhm shunts. ERC 0, DRC 0 violations and 0 unconnected items. The rev B package is fabrication-ready: gerbers, BOM, pick and place and a build guide. <a href='https://github.com/dwijjoshi14/bldc-driver-board' target='_blank' rel='noopener'>view on github ↗</a>"],
-  [/project|built|build|github|repo/, "Eighteen projects, best first: TANDEM-SIM, BLDC Drive, BLDC Driver Board, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a live panel, a browser demo, a Wokwi circuit or a live repo link on its story page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
-  [/skill|language|tech|cpp|c\+\+|tool|stack/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, iCE40, Yosys. Design and tools: FreeCAD, CalculiX, GD&T, KiCad, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
-  [/mcu|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
-  [/experience|work|job|role|mues|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present); Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
-  [/coop|intern|hire|available|recruit|summer/, "Looking for a Summer 2027 internship, May to August 2027: embedded systems, controls or test automation. Based in Toronto, Ontario. dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>"],
-  [/education|school|tmu|degree|study|graduate/, "BEng Mechatronics (Cooperative) at Toronto Metropolitan University, Sep 2024 to Apr 2029. Ontario Scholar. Courses include Embedded Systems, Digital Logic and Circuit Analysis. Dwij transferred from Computer Engineering."],
-  [/contact|email|reach|resume|cv/, "dwijjoshi14@gmail.com · <a href='https://linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a> · <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github ↗</a> · technical and general résumés are linked on this page."],
-  [/who|about|introduce|background|you/, "Dwij is a third year Mechatronics Engineering student at TMU, graduating April 2029, who transferred from Computer Engineering. He builds embedded firmware, motor drives and simulations in C and C++, and also builds web tools and AI agents. He is an Ontario Scholar and teaches robotics with Scratch and Dash."],
-  [/hello|hi|hey|yo\b/, "Hey. Ask about a project, a skill, a role or summer availability."],
+  [/heat|tmp36|neopixel|mte301|thermal control|fan control/, "Heat Management System (MTE301): an Arduino Uno with TMP36 sensing, a PID style PWM fan through a PMOS high side driver, a 16×2 LCD and an 80 LED NeoPixel strip, held within ±2 °C. Closed loop simulation: 64.73 °C mean and 65.15 °C peak. The inverted PWM fault was caught in Tinkercad first. <a href='https://github.com/dwijjoshi14/heat-management-system' target='_blank' rel='noopener'>github ↗</a>"],
+  [/parking|ultrasonic|capstone|hc-sr04/, "Smart Parking Assistant: a two-bay Arduino Uno parking assistant with median-of-three HC-SR04 ranging and a fail-closed servo gate. Monte Carlo simulation of the sketch logic: 99.75% detection accuracy across 5 to 100 cm, 400 trials. <a href='https://github.com/dwijjoshi14/smart-parking-assistant' target='_blank' rel='noopener'>github ↗</a>"],
+  [/\bcad\b|3d model|\bglb\b|\bstep\b|cadquery|openscad|download/, "Every one of the 18 builds has a CadQuery parametric CAD assembly on its story page: orbit the GLB in the browser, or download the GLB and the STEP (.gz). The CAD source is in the site repo under cad/, so every model is reproducible. Open any build from the deck to try it."],
+  [/wokwi|circuit simulation/, "Three builds run as public Wokwi circuit simulations with the repo sketch: Heat Management System, IMU Robotic Arm and Smart Parking Assistant. Their story pages link the live circuit and the circuit files."],
+  [/best project|featured|strongest|highlight/, "Start with the featured four: BLDC Driver Board (KiCad, fabrication-ready rev B), BLDC Drive (20 kHz field oriented control in C11), TANDEM-SIM (switching level twin with the real firmware inside) and PLC/CAN Motor Rig (seven CAN messages, 76 tests, 26 acceptance checks). All four open from the featured row above the deck."],
+  [/project|built|build|github|repo|portfolio/, "Eighteen projects, best first: BLDC Driver Board, BLDC Drive, TANDEM-SIM, PLC/CAN Motor Rig, Motor Test Rig, FPGA UART/SPI Bridge, RTOS Task Scheduler, Haptic Joint, Tandem Control Model, Predictive Maintenance ML, IMU Robotic Arm, DC Circuit Analyzer, Parallax Research, ClearShift, Sentinel, Clause Check, Heat Management System and Smart Parking Assistant. Every one has a CAD model, a live simulation and a full story on this page. <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github.com/dwijjoshi14</a>"],
+  [/what can (he|dwij|you) do|skill|language|tech stack|toolkit|tools|stack|c\+\+/, "Languages: C, C++, Python, Verilog, JavaScript, TypeScript, SQL. Embedded: STM32, Arduino, FreeRTOS, PWM, ADC, UART, I2C, SPI, CAN 2.0A, DBC, IEC 61131-3 PLC, PlatformIO. Control and FPGA: FOC, space vector modulation, passivity control, Xcos, iCE40, Yosys. Design and tools: KiCad, CadQuery, OpenSCAD, FreeCAD, CalculiX, GD&T, CMake, GitHub Actions, sanitizers, Git, Linux. Web: Next.js, Supabase, Vercel."],
+  [/\bmcu\b|webmaster|tmutron|course union/, "Dwij is the sole webmaster and developer for the Mechatronics Course Union at TMU. He built tmutron.ca (six hand coded pages on GitHub Pages) including a WebGL home page with four inverse kinematics robot arms and an Academics section with 37 courses. Hosting went from $240 to $20 a year. <a href='https://tmutron.ca' target='_blank' rel='noopener'>tmutron.ca ↗</a>"],
+  [/experience|roles?|jobs?|\bmues\b|ashrae|lifted|safss|rosalie|leacock|can crops|jam sports|internship os|teach/, "Roles: Webmaster at MCU (Jun 2026 to present); Cofounder, Technology, Parallax Research Group (2026 to present); Director of Communications, Operations and Media at MUES; Membership Lead at ASHRAE TMU; Program Leader (Take the LEAD) and Senior Assistant at LiftED (Jul 2023 to present), teaching about 15 students in grades 6 to 8; Web Designer at Can Crops; Intake Worker at SAFSS; Administrative Assistant at Rosalie Hall; Senior Program Assistant at Leacock Foundation; League Ambassador at JAM Sports; Creator of Internship OS Lite. Open the track record for the detail."],
+  [/coop|intern|hire|hiring|available|availability|recruit|summer|when can/, "Looking for a Summer 2027 internship, May to August 2027: embedded systems, controls or test automation. Based in Toronto, Ontario. dwijjoshi14@gmail.com · <a href='https://www.linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a>"],
+  [/education|school|\btmu\b|degree|study|graduate|university/, "BEng Mechatronics (Cooperative) at Toronto Metropolitan University, Sep 2024 to Apr 2029. Ontario Scholar. Dwij transferred from Computer Engineering because he kept wanting to know what the hardware was doing."],
+  [/resume|cv\b/, "Two résumés are linked on this page: the technical résumé for embedded, controls and test roles, and the general résumé for everything else. Both are in the header, the menu and the contact section."],
+  [/contact|email|reach|linkedin/, "dwijjoshi14@gmail.com · <a href='https://www.linkedin.com/in/dwij-joshi-14-tron' target='_blank' rel='noopener'>linkedin ↗</a> · <a href='https://github.com/dwijjoshi14' target='_blank' rel='noopener'>github ↗</a> · technical and general résumés are linked on this page."],
+  [/where|located|location|based|toronto|scarborough/, "Based in Toronto, Ontario, studying Mechatronics Engineering at TMU and looking for a Summer 2027 internship, May to August."],
+  [/language|hindi|gujarati|french|japanese|speak/, "English, Hindi and Gujarati fluent. French and Japanese intermediate."],
+  [/dance|drama|hobby|hobbies|off the clock|fun/, "Off the clock: drama and dance. Rehearsals, stage lights and the moment a cue lands on time. He also teaches robotics with Scratch and Dash."],
+  [/who|about|introduce|background/, "Dwij is a third year Mechatronics Engineering student at TMU, graduating April 2029, who transferred from Computer Engineering. He builds embedded firmware, motor drives, CAD assemblies and the simulations that validate them, and he teaches robotics on the side. He is an Ontario Scholar."],
+  [/^(hi|hello|hey|yo)\b/, "Hey. Ask about a project, a skill, a role or summer availability."],
 ];
 
 function initConsole() {
@@ -3557,27 +3711,34 @@ function initConsole() {
     if (role === "user") d.textContent = text;
     else d.innerHTML = text;
     log.appendChild(d);
+    while (log.children.length > 30) log.firstElementChild.remove();
     log.scrollTop = log.scrollHeight;
     return d;
   };
   const answer = (q) => {
-    const hit = CONSOLE_RULES.find(([re]) => re.test(q.toLowerCase()));
+    const hit = CONSOLE_RULES.find(([re]) => re.test(q.toLowerCase().trim()));
     return hit ? hit[1] : "Not sure I have that one. Try projects, skills, roles or summer availability, or email dwijjoshi14@gmail.com.";
   };
+  /* Answers land in the order questions were asked, even when a
+     visitor fires off three chips in a row. */
+  let queue = Promise.resolve();
   const ask = (text) => {
     const q = String(text || "").trim();
     if (!q) return;
     add("user", q);
-    const dots = document.createElement("div");
-    dots.className = "typing";
-    dots.innerHTML = "<i></i><i></i><i></i>";
-    dots.setAttribute("aria-hidden", "true");
-    log.appendChild(dots);
-    log.scrollTop = log.scrollHeight;
-    setTimeout(() => {
-      dots.remove();
-      add("bot", answer(q));
-    }, REDUCED ? 80 : 420 + Math.random() * 240);
+    queue = queue.then(() => new Promise((resolve) => {
+      const dots = document.createElement("div");
+      dots.className = "typing";
+      dots.innerHTML = "<i></i><i></i><i></i>";
+      dots.setAttribute("aria-hidden", "true");
+      log.appendChild(dots);
+      log.scrollTop = log.scrollHeight;
+      setTimeout(() => {
+        dots.remove();
+        add("bot", answer(q));
+        resolve();
+      }, REDUCED ? 60 : 380);
+    }));
   };
   add("bot", "Hi. I'm a small rules console, not an AI. Ask about Dwij's projects, skills, roles or availability.");
   form.addEventListener("submit", (e) => {
@@ -3601,7 +3762,7 @@ function initChrome() {
     sheet.classList.toggle("is-open", open);
     sheet.setAttribute("aria-hidden", String(!open));
     sheet.inert = !open;
-    $$("header.top, main, .rail, .guide").forEach((el) => { el.inert = open; });
+    $$("header.top, main, .rail, .guide, .skip, .scroll-progress").forEach((el) => { el.inert = open; });
     menuBtn?.setAttribute("aria-expanded", String(open));
     menuBtn?.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     document.documentElement.style.overflow = open ? "hidden" : "";
@@ -3609,7 +3770,25 @@ function initChrome() {
   };
   menuBtn?.addEventListener("click", () => setSheet(!sheet?.classList.contains("is-open")));
   sheetClose?.addEventListener("click", () => { setSheet(false); menuBtn?.focus({ preventScroll: true }); });
-  sheet?.addEventListener("click", (e) => { if (e.target.closest("a")) setSheet(false); });
+  sheet?.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!a) return;
+    setSheet(false);
+    const id = (a.getAttribute("href") || "").replace(/^#/, "");
+    const target = id && document.getElementById(id);
+    if (target) {
+      target.setAttribute("tabindex", "-1");
+      setTimeout(() => target.focus({ preventScroll: true }), REDUCED ? 0 : 350);
+    }
+  });
+  sheet?.addEventListener("keydown", (e) => {
+    if (e.key !== "Tab" || !sheet.classList.contains("is-open")) return;
+    const focusables = $$("a[href], button:not([disabled])", sheet).filter((el) => el.getClientRects().length > 0);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && sheet?.classList.contains("is-open")) { setSheet(false); menuBtn?.focus({ preventScroll: true }); }
   });
@@ -3659,6 +3838,7 @@ function initChrome() {
     const max = doc.scrollHeight - window.innerHeight;
     const p = max > 0 ? clamp(window.scrollY / max, 0, 1) : 0;
     if (fill) fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+    document.querySelector("header.top")?.classList.toggle("is-scrolled", window.scrollY > 24);
     rail?.style.setProperty("--p", p.toFixed(4));
     const mid = window.innerHeight * 0.38;
     let active = secs[0]?.id || "hero";

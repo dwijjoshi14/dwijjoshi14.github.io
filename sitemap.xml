@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://dwijjoshi14.github.io/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/bldc-drive/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/bldc-driver-board/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/dc-circuit-analyzer/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/fault-sm/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/fpga-uart-spi/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/haptic-joint/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/measurement-budget/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/motor-test-rig/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/rtos-task-scheduler/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/sentinel/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/tandem-control-model/</loc></url>
+  <url><loc>https://dwijjoshi14.github.io/demos/tandem-sim/</loc></url>
+</urlset>

@@ -17,7 +17,7 @@ Handwritten HTML, CSS and JavaScript. No frameworks. Live at https://dwijjoshi14
 
 Every story opens with a **Project Lab** panel: an orbitable CadQuery parametric CAD assembly next to a live browser simulation with controls and real numbers. Below it sit the **In the repo / live** and **Method** lines, the Wokwi circuit simulation or embedded full demo, and the written story: problem, how I built it, validation, and the next step.
 
-- **CAD models:** all 18 builds load a real CadQuery parametric CAD assembly as a web-optimized GLB (21.66 MB of source models quantized to 9.53 MB, named parts and triangle counts preserved, lazy-loaded per viewer). STEP files ship as gzip-compressed downloads (42.13 MB to 6.66 MB) linked from every story and demo dock. Three.js and its loaders are hosted under `assets/vendor/three/` with no CDN requests. Models orbit on drag or arrow keys, pause off screen, and draw a still frame under reduced motion.
+- **CAD models:** all 18 builds load a real CadQuery parametric CAD assembly as a web-optimized GLB (21.66 MB of source models quantized to 9.53 MB, named parts and triangle counts preserved, lazy-loaded per viewer). STEP files ship as gzip-compressed downloads (42.13 MB to 6.66 MB) linked from every story and demo dock. Three.js and its loaders are hosted under `assets/vendor/three/` with no CDN requests. Models orbit on drag, arrow keys, pinch or ctrl-wheel zoom, plus and minus, and Home or double click to reset, with inertia and a loading skeleton. They pause off screen, under a story, and in a hidden tab, and draw a still frame under reduced motion. The showcase model and three.js load only when the work section is near the viewport, so the hero never waits on them.
 - **Live simulations:** 18 total, including the driver board IPC-2221 copper width, FET loss and junction temperature calculation.
 - **Wokwi circuit simulations:** Heat Management System, IMU Robotic Arm and Smart Parking Assistant link public Wokwi projects running the repo sketch.
 - **Browser builds of repo code:** BLDC Drive, RTOS Task Scheduler and DC Circuit Analyzer run the repo's own C11 or C++17 code compiled to WebAssembly. FPGA UART/SPI runs a cycle accurate simulation of the same Verilog modules, including the async FIFO version.
@@ -33,11 +33,13 @@ Every story opens with a **Project Lab** panel: an orbitable CadQuery parametric
 - **Piece three:** scenario skin in `piece3.css` and behaviour in `piece3.js`: robot guide, backdrop field and system windows.
 - **Piece four:** Star Stream showcase in `piece4.css`.
 - **Portfolio v3 layer:** `v3.css` adds the calmer grouped filterable deck, featured-first cards, red/black background wash, scroll-reveal polish, modal transition, and mobile and short-viewport layouts, with reduced-motion support throughout.
+- **Portfolio v4 layer:** `v4.css` adds the red/black polish pass: glowing scroll progress, condensing pinned nav, featured quick jumps, living star map, staggered deck cards with shine, model loading skeletons with retry, story reading progress, and micro-interactions throughout. Content stays visible without JavaScript and still under reduced motion.
 
 ## Files
 
 - `index.html` — page shell, avatar SVG, hero art, robot guide, sections, story overlay
-- `style.css`, `piece3.css`, `piece4.css`, `v3.css` — base, scenario, Star Stream and v3 design layers
+- `style.css`, `piece3.css`, `piece4.css`, `v3.css`, `v4.css` — base, scenario, Star Stream, v3 and v4 design layers
+- `404.html`, `robots.txt`, `sitemap.xml`, `site.webmanifest`, `favicon.svg` — not-found page and discovery files
 - `piece3.js`, `hero-fx.js` — backdrop field, robot guide, hero hologram overlay
 - `app.js` — project data, 18 canvas demos, showcase, grouped filterable deck, story project lab, Wokwi and live demo panels, method map, next-step sections, story router, timeline, console
 - `assets/models/` — 18 CadQuery CAD GLBs, STEP (.gz) downloads, `index.json`, shared `project-model.js` viewer, `model-viewer.js`

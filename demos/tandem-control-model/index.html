@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#050507" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="canonical" href="https://dwijjoshi14.github.io/demos/tandem-control-model/" />
+<meta property="og:title" content="Tandem Control Model: live cascade loop" />
+<meta property="og:description" content="Live browser run of the Tandem Control Model cascade: current, speed and position loops over the dq plant from tandem-control-model, with gain sliders and live step response, settling time and overshoot." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dwijjoshi14.github.io/demos/tandem-control-model/" />
+<meta property="og:image" content="https://dwijjoshi14.github.io/assets/holo-hero.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=3" data-slug="tandem-control-model"></script>
+<script defer src="../shared/demo-model.js?v=4" data-slug="tandem-control-model"></script>
 <title>Tandem Control Model: live cascade loop</title>
 <meta name="description" content="Live browser run of the Tandem Control Model cascade: current, speed and position loops over the dq plant from tandem-control-model, with gain sliders and live step response, settling time and overshoot." />
 <style>
@@ -242,7 +253,7 @@
     </div>
     <div class="win-foot"><span>dq average plant · pole pairs 7 · bus 36 V · Kt 0.046095 N m/A · J 2.3e-6 kg m²</span><span id="footStatus">BROWSER PORT OF model/control.py</span></div>
   </section>
-  <p class="note-repo">The Python model, Xcos diagram and 68 tests live at <a href="https://github.com/dwijjoshi14/tandem-control-model">github.com/dwijjoshi14/tandem-control-model</a>. The whole machine side lives in the TANDEM-SIM story and shares this capture.</p>
+  <p class="note-repo">The Python model, Xcos diagram and 69 tests live at <a href="https://github.com/dwijjoshi14/tandem-control-model">github.com/dwijjoshi14/tandem-control-model</a>. The whole machine side lives in the TANDEM-SIM story and shares this capture.</p>
 </main>
 <script src="../shared/tandem-capture.js"></script>
 <script src="analysis.js"></script>

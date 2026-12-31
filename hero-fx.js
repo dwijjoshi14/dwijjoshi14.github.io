@@ -90,7 +90,7 @@ function initMotes() {
     if (!r.width || !r.height) return;
     w = r.width;
     h = r.height;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -106,6 +106,7 @@ function initMotes() {
   function draw(now) {
     raf = 0;
     if (!running) return;
+    if (document.documentElement.classList.contains("story-open")) { raf = requestAnimationFrame(draw); return; }
     if (!last) last = now;
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;

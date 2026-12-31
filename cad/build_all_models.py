@@ -1,6 +1,8 @@
 """Real parametric CAD solids for all 18 portfolio projects.
 
-Tool: CadQuery (OCP / OpenCASCADE kernel). Every model is a named-part solid assembly built in millimetres,
+Tool: CadQuery (OCP / OpenCASCADE kernel), the free parametric CAD route
+available in this environment. SolidWorks is not available and is never
+claimed. Every model is a named-part solid assembly built in millimetres,
 exported as GLB (metres, +Y up) and STEP (millimetres).
 
 Run:
@@ -10,7 +12,7 @@ Outputs: models/<slug>.glb and models/step/<slug>.step, plus
 build_report.json with part names and intended bounding boxes in mm.
 
 Dimension sources are stated per project in MANIFEST.md. Where a project
-is a software system, the model is a
+has no physical dimensions in its repo (software systems), the model is a
 designed enclosure / device / system representation and every dimension
 below is a design choice, stated as such in the manifest. Where a repo
 names a real part (42BLF03-class motor, Pico 2, MCP2515 module, 22 mm
@@ -410,6 +412,18 @@ def build_tandem_sim():
     m.add(rbox(86, 14, 54, 0, 78, 39, fillet=5), "link_panel", "slate")
     m.add(box(66, 2, 30, 0, 70.5, 46), "link_panel_screen", "screen")
     m.add(mkcompound([cyl(6, 8, x, 69, 24, "Y") for x in (-24, 0, 24)]), "link_panel_knobs", "dark")
+    # v4 detail: bench T-slots, panel graph, estop, supplies, cable clips
+    m.add(mkcompound([box(380, 3, 1.2, 0, y, 12.4) for y in (-60, 0, 60)]), "bench_t_slots", "dark")
+    m.add(mkcompound([box(5, 1.2, 4 + (j % 4) * 4, -27 + j * 9, 69.2, 40) for j in range(7)]), "link_panel_graph_bars", "lime")
+    m.add(cyl(9, 6, 34, 69, 24, "Y"), "link_panel_estop_collar", "amber")
+    m.add(cyl(7, 7, 34, 67, 24, "Y"), "link_panel_estop", "red")
+    for sx, nm in ((-168, "leader"), (168, "follower")):
+        m.add(rbox(54, 40, 30, sx, -78, 27, fillet=4), nm + "_power_supply", "slate")
+        m.add(mkcompound([box(44, 2, 3, sx, -99, 20 + k * 6) for k in range(4)]), nm + "_supply_vents", "dark")
+        m.add(cyl(4, 4, sx + 16, -99, 36, "Y"), nm + "_supply_led", "lime")
+        m.add(pipe([(sx, -58, 30), (sx * 0.72, -52, 26), (sx * 0.6, -60, 30)], 2.4), nm + "_supply_cable", "rubber")
+    m.add(mkcompound([box(10, 6, 4, x, -104, 15) for x in (-80, -40, 40, 80)]), "link_cable_clips", "dark")
+    m.add(mkcompound([box(30, 1.6, 8, x, -114.2, 8) for x in (-128, 128)]), "unit_name_plates", "label")
     m.add(mkcompound([box(4, 2, 4, x, 70, 64) for x in (-24, 0, 24)]), "link_panel_leds", "amber")
     return m.done()
 
@@ -591,6 +605,19 @@ def build_tandem_control():
     for i, col in enumerate(("red", "amber", "sky")):
         m.add(pipe([(cx - 66, cy + 40 - i * 36, 70), (20, 66 - i * 18, 52),
                     (-52, 52 - i * 10, 44)], 2.2), "drive_cable_%d" % (i + 1), col)
+    # v4 detail: heatsinks, terminal block, fan grill, tower light, T-slots
+    for i, (name, col) in enumerate(loops):
+        y = cy + 44 - i * 44
+        m.add(mkcompound([box(3, 26, 34, cx + 30 + k * 6, y, 12 + 96 + 36) for k in range(4)]), name + "_heatsink_fins", "alu")
+        m.add(mkcompound([box(6, 4, 10, cx - 44 + k * 11, y - 18, 12 + 96 + 16) for k in range(6)]), name + "_terminal_block", "dark")
+    m.add(mkcompound([box(3, 24, 26, cx + 30 + k * 6, cy - 58, 12 + 96 + 28) for k in range(4)]), "dq_plant_heatsink_fins", "alu")
+    m.add(torus(26, 2.2, cx, cy - 76, 58, "Y"), "cabinet_fan_grill_ring", "dark")
+    m.add(mkcompound([box(48, 1.6, 2.4, cx, cy - 76, 58 + k * 11) for k in (-2, -1, 0, 1, 2)]), "cabinet_fan_grill_bars", "dark")
+    m.add(cyl(3, 26, cx + 52, cy + 62, 12 + 96 + 13, "Z"), "status_tower_pole", "steel_dk")
+    for k, col in enumerate(("lime", "amber", "red")):
+        m.add(cyl(7, 9.5, cx + 52, cy + 62, 12 + 96 + 31.5 + k * 10, "Z"), "status_tower_" + col, col)
+    m.add(mkcompound([box(320, 3, 1.2, 0, y, 12.4) for y in (-84, 84)]), "bench_t_slots", "dark")
+    m.add(mkcompound([cyl(5, 8, cx - 40 + k * 20, cy - 74, 22, "Y") for k in range(5)]), "cable_glands", "rubber")
     m.add(pipe([(cx - 66, cy - 58, 60), (10, -30, 40), (-70, -38, 34)], 2.0),
           "encoder_feedback_cable", "rubber")
     return m.done()
@@ -787,6 +814,18 @@ def build_clearshift():
     m.add(cyl(9, 10, 132, -78, 21, "Z"), "urgency_beacon_base", "dark")
     m.add(cyl(8, 20, 132, -78, 36, "Z"), "urgency_beacon_lens", "red")
     m.add(pipe([(30, -78, 19), (74, -84, 19)], 3.2), "pen_body", "blue")
+    # v4 detail: keyboard, shift board, card tray, tablet camera, lanyard
+    m.add(rbox(118, 42, 7, -40, -72, 19.5, fillet=4), "desk_keyboard", "dark")
+    m.add(mkcompound([box(7, 6, 2.4, -92 + (k % 12) * 9.4, -84 + (k // 12) * 9, 24) for k in range(48)]), "keyboard_keys", "slate")
+    m.add(rbox(26, 40, 8, 42, -72, 20, fillet=8), "desk_mouse", "dark")
+    m.add(rbox(86, 8, 64, 104, 84, 48, fillet=4), "shift_board_frame", "slate")
+    m.add(box(74, 2, 52, 104, 79.5, 50), "shift_board_face", "label")
+    m.add(mkcompound([box(62, 1.2, 4, 104, 78.2, 34 + k * 10) for k in range(4)]), "shift_board_rows", "teal")
+    m.add(mkcompound([box(124, 4, 10, 88, -34 + dy, 21) for dy in (-42, 42)]), "card_tray_rails", "steel_dk")
+    m.add(cyl(3.4, 3, -40, 4, 163, "Y"), "tablet_camera", "dark")
+    m.add(mkcompound([box(3, 2, 3, -58 + k * 9, 2, 48) for k in range(5)]), "tablet_speaker_slots", "dark")
+    m.add(pipe([(112, 72, 34), (126, 88, 26), (140, 84, 18)], 1.8), "badge_lanyard", "violet")
+    m.add(torus(11, 1.6, 132, -78, 46, "Z"), "beacon_guard_ring", "steel_dk")
     m.add(cone(3.2, 0.8, 12, 80, -84.5, 19, "X"), "pen_tip", "steel")
     return m.done()
 
@@ -882,6 +921,20 @@ def build_clause_check():
     m.add(rbox(96, 40, 3, -96, -82, 14, fillet=3), "signature_card", "paper")
     m.add(box(64, 2.4, 1.2, -96, -86, 16), "signature_line", "ink")
     m.add(pipe([(-128, -70, 18), (-92, -76, 18)], 3.0), "pen_body", "violet")
+    # v4 detail: control panel, lid ribs, pattern dial, magnifier, vents
+    m.add(mkcompound([cyl(5, 4, -86 + k * 22, -72.5, 30, "Y") for k in range(5)]), "scanner_control_buttons", "slate")
+    m.add(mkcompound([box(4, 2, 4, -86 + k * 22, -72.5, 39) for k in range(5)]), "scanner_status_leds", "lime")
+    m.add(box(120, 2, 10, -18, -72.5, 18), "scanner_front_label", "label")
+    lid_panel = rbox(180, 132, 3, 0, 0, 0, fillet=5)
+    lid_panel = lid_panel.rotate(Vector(0, 0, 0), Vector(1, 0, 0), -58).translate(Vector(-18, 91, 86))
+    m.add(lid_panel, "scanner_lid_inner_panel", "label")
+    m.add(mkcompound([box(8, 30, 3, 76 + k * 0, -64 + k * 12, 52) for k in range(3)]), "report_unit_vents", "slate")
+    m.add(cyl(17, 5, 122, -18, 34, "Y"), "pattern_counter_dial", "amber")
+    m.add(mkcompound([box(2, 2, 5, 122 + 13 * math.cos(k * 0.785), -21, 34 + 13 * math.sin(k * 0.785)) for k in range(8)]), "pattern_dial_ticks", "ink")
+    m.add(cyl(3, 6, 122, -21, 34, "Y"), "pattern_dial_hub", "dark")
+    m.add(torus(20, 2.6, -52, 0, 64, "Z"), "clause_magnifier_ring", "steel")
+    m.add(pipe([(-36, -14, 62), (-8, -34, 40), (18, -52, 20)], 3.0), "clause_magnifier_handle", "dark")
+    m.add(mkcompound([box(10, 6, 4, x, -104, 15) for x in (-60, 0, 60)]), "desk_cable_clips", "dark")
     m.add(cone(3, 0.8, 11, -86, -77, 18, "X"), "pen_tip", "steel")
     return m.done()
 

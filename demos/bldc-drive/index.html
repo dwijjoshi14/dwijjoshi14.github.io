@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#050507" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="canonical" href="https://dwijjoshi14.github.io/demos/bldc-drive/" />
+<meta property="og:title" content="BLDC Drive: real firmware in your browser" />
+<meta property="og:description" content="Runs the BLDC Drive C11 firmware and simulator HAL as WebAssembly in the browser. Change speed and load, toggle dead time compensation, and trip an overvoltage fault." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dwijjoshi14.github.io/demos/bldc-drive/" />
+<meta property="og:image" content="https://dwijjoshi14.github.io/assets/holo-hero.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=3" data-slug="bldc-drive"></script>
+<script defer src="../shared/demo-model.js?v=4" data-slug="bldc-drive"></script>
 <title>BLDC Drive: real firmware in your browser</title>
 <meta name="description" content="Runs the BLDC Drive C11 firmware and simulator HAL as WebAssembly in the browser. Change speed and load, toggle dead time compensation, and trip an overvoltage fault." />
 <style>

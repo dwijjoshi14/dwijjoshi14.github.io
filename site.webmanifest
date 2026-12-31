@@ -1,0 +1,11 @@
+{
+  "name": "Dwij Joshi, Mechatronics Engineering",
+  "short_name": "Dwij Joshi",
+  "description": "Eighteen builds across embedded firmware, motor control, FPGA, CAD and software, each with a CadQuery CAD model, a live simulation and a full story.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#050507",
+  "theme_color": "#050507",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

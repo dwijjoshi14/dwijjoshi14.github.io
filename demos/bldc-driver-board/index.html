@@ -3,9 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="icon" href="data:," />
+<meta name="theme-color" content="#050507" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'" />
+<link rel="canonical" href="https://dwijjoshi14.github.io/demos/bldc-driver-board/" />
+<meta property="og:title" content="BLDC Driver Board rev B: board viewer, copper width and loss calculation" />
+<meta property="og:description" content="KiCad BLDC driver board rev B viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus an IPC 2221 copper width table, conduction loss and junction temperature calculation." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dwijjoshi14.github.io/demos/bldc-driver-board/" />
+<meta property="og:image" content="https://dwijjoshi14.github.io/assets/holo-hero.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
 <script type="importmap">{"imports":{"three":"../../assets/vendor/three/three.module.min.js","three/addons/":"../../assets/vendor/three/addons/"}}</script>
-<script defer src="../shared/demo-model.js?v=3" data-slug="bldc-driver-board"></script>
+<script defer src="../shared/demo-model.js?v=4" data-slug="bldc-driver-board"></script>
 <title>BLDC Driver Board rev B: board viewer, copper width and loss calculation</title>
 <meta name="description" content="KiCad BLDC driver board rev B viewer with hover labels for the input, MCU, gate driver, half bridges, current sense and connectors, plus an IPC 2221 copper width table, conduction loss and junction temperature calculation." />
 <style>
@@ -143,7 +154,7 @@
     <section class="card" aria-label="Board viewer">
       <div class="card-head"><span>Board render or 3D CAD · hover or tap a marker</span><span id="viewName">Top side</span></div>
       <div class="board-wrap" id="boardWrap">
-        <img id="boardImg" src="board_top.png" alt="Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
+        <img loading="lazy" decoding="async" id="boardImg" src="board_top.png" width="1344" height="1040" alt="Rev B top render of the BLDC driver board: XT60 input at left, three wide curved phase buses, six MOSFETs across the top, gate driver in the centre, MCU lower left, shunts centre, and headers on the right and bottom" />
         <button class="hot" style="left:21.2%;top:31.9%" data-side="left" aria-label="Input: XT60 connector and reverse protection">
           <span class="tip"><b>Input · 24 V</b>XT60 connector J1, P channel reverse polarity FET Q7, diode D1 and bulk capacitors C1 and C2.</span>
         </button>
@@ -209,7 +220,7 @@
 
   <section class="card wide" aria-label="Power and thermal plot">
     <div class="card-head"><span>Saved plot from tools/power_check.py</span><span>20 kHz · 5 to 30 A · duty 0.1, 0.5, 0.9</span></div>
-    <div class="plotbox"><img src="power_thermal.png" alt="Two plots: hottest FET loss and junction temperature estimate against phase current at duties 0.1, 0.5 and 0.9, with the 175 C limit line" loading="lazy" /></div>
+    <div class="plotbox"><img src="power_thermal.png" width="1650" height="630" alt="Two plots: hottest FET loss and junction temperature estimate against phase current at duties 0.1, 0.5 and 0.9, with the 175 C limit line" loading="lazy" /></div>
   </section>
 
   <section class="card wide" aria-label="Copper width against current">
@@ -302,7 +313,7 @@
   function ensure3d() {
     if (viewer3d) return Promise.resolve(viewer3d);
     if (!viewerPromise) {
-      viewerPromise = import("../../assets/models/model-viewer.js?v=2").then(function (mod) {
+      viewerPromise = import("../../assets/models/model-viewer.js?v=4").then(function (mod) {
         return mod.mountModelViewer({ canvas: $("board3d"), src: "../../assets/models/bldc-driver-board.glb", radius: 0.083, center: [0, 0.007, 0], yaw: 0.42, pitch: 1.02, spin: 0.16, arc: 0.42 });
       }).then(function (v) { viewer3d = v; return v; }).catch(function (err) { viewerPromise = null; throw err; });
     }
