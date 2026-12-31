@@ -2195,6 +2195,7 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
   let w = 1, h = 1, inst = null, dead = false, failed = false;
+  let raf = 0, io = null, running = false, inView = true, last = performance.now();
   const drawSafe = (now, dt) => {
     if (!inst || dead || failed) return;
     try { inst.draw(ctx, w, h, now, dt); }
@@ -2210,8 +2211,7 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (REDUCED) drawSafe(9, 0.016);
-    else if (!running) drawSafe(performance.now() / 1000, 0.016);
+    drawSafe(REDUCED ? 9 : performance.now() / 1000, 0.016);
   };
   const ro = new ResizeObserver(resize);
   ro.observe(canvas);
@@ -2226,7 +2226,6 @@ function mountDemo(slug, canvas, ctrlHost, mini) {
   /* The RAF loop only exists while the canvas is on screen, the tab
      is visible and (for card minis) no story covers the page. Eighteen
      deck cards must never mean eighteen idle animation loops. */
-  let raf = 0, io = null, running = false, inView = true, last = performance.now();
   const covered = () => mini && storyOpen;
   const frame = (now) => {
     raf = 0;
@@ -2873,21 +2872,24 @@ function loadModelLib() {
 }
 function mountModelInto(slug, canvas, fb, loading, compact, seqRef) {
   if (loading) loading.hidden = false;
-  if (fb) fb.hidden = true;
+  if (fb) { fb.hidden = true; if (fb.parentElement) fb.parentElement.classList.remove("model-failed"); }
   const seq = seqRef.value;
-  loadModelLib()
-    .then((lib) => lib.mountProjectModel(canvas, { slug, compact, reduced: REDUCED }))
+  const attempt = (tries) => Promise.race([
+      loadModelLib().then((lib) => lib.mountProjectModel(canvas, { slug, compact, reduced: REDUCED })),
+      new Promise((_, reject) => setTimeout(() => reject(new Error("model load timeout")), 20000)),
+    ]).catch((err) => { if (tries > 0 && seq === seqRef.value) return attempt(tries - 1); throw err; });
+  attempt(1)
     .then((h) => {
       if (seq !== seqRef.value) { if (h) h.destroy(); return null; }
       if (loading) loading.hidden = true;
-      if (!h) { if (fb) fb.hidden = false; return null; }
+      if (!h) { if (fb) { fb.hidden = false; if (fb.parentElement) fb.parentElement.classList.add("model-failed"); } return null; }
       if (fb) fb.hidden = true;
       return h;
     })
     .catch(() => {
       if (seq !== seqRef.value) return null;
       if (loading) loading.hidden = true;
-      if (fb) fb.hidden = false;
+      if (fb) { fb.hidden = false; if (fb.parentElement) fb.parentElement.classList.add("model-failed"); }
       return null;
     })
     .then((h) => { if (h && seq === seqRef.value) seqRef.handle = h; });
@@ -2946,7 +2948,7 @@ function showcaseLabHTML(p) {
         '<div class="show-pane-body">' +
           '<canvas class="project-model-canvas" id="showcaseModel" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, arrow keys, plus and minus, or Home to orbit and zoom.") + '"></canvas>' +
           '<span class="model-loading" id="showcaseModelLoading" aria-hidden="true">Loading CAD model</span>' +
-          '<span class="lab-fallback mono" id="showcaseModelFallback" hidden><span>3D view could not load here. The simulation and story still work.</span><button type="button" class="model-retry">Retry 3D model</button></span>' +
+          (p.image ? '<img class="model-poster" src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" />' : '') + '<span class="lab-fallback mono" id="showcaseModelFallback" hidden><span>3D view could not load here. The simulation and story still work.</span><button type="button" class="model-retry">Retry 3D model</button></span>' +
         '</div>' +
       '</div>' +
       '<div class="show-pane show-sim">' +
@@ -3159,7 +3161,7 @@ function renderDeck() {
     const c = $("canvas", card);
     if (!c || c.dataset.mounted) return;
     c.dataset.mounted = "1";
-    const d = mountDemo(card.dataset.slug, c, null, true);
+    let d = null; try { d = mountDemo(card.dataset.slug, c, null, true); } catch (err) { console.error("deck demo", err); }
     if (d) deckDemos.push(d);
   };
   const cards = $$(".lab-card", grid);
@@ -3321,7 +3323,7 @@ function labPanelHTML(p, catLabel) {
           '<div class="lab-stage">' +
             '<canvas id="storyModel" class="project-model-canvas" tabindex="0" role="img" aria-label="' + esc("3D model of " + p.title + ". " + note.cap + " Drag, arrow keys, plus and minus, or Home to orbit and zoom.") + '"></canvas>' +
             '<span class="model-loading" id="storyModelLoading" aria-hidden="true">Loading CAD model</span>' +
-            '<span class="lab-fallback mono" id="storyModelFallback" hidden><span>3D view could not load here. The simulation and story still work.</span><button type="button" class="model-retry">Retry 3D model</button></span>' +
+            (p.image ? '<img class="model-poster" src="' + esc(p.image.src) + '" alt="' + esc(p.image.alt) + '" loading="lazy" />' : '') + '<span class="lab-fallback mono" id="storyModelFallback" hidden><span>3D view could not load here. The simulation and story still work.</span><button type="button" class="model-retry">Retry 3D model</button></span>' +
           '</div>' +
           '<p class="lab-cap"><b>CAD MODEL.</b> ' + esc(note.cap) + " " + cadDownloadsHTML(p) + '</p>' +
         '</div>' +
@@ -3399,7 +3401,7 @@ function openStory(slug, push) {
   currentSlug = slug;
   if (storyCount) storyCount.textContent = pad2(i + 1) + " / " + PROJECTS.length;
   if (storyScroll) storyScroll.scrollTop = 0;
-  currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false);
+  try { currentDemo = mountDemo(slug, $("#storyCanvas", storyBody), $("#storyControls", storyBody), false); } catch (err) { console.error("story demo", err); currentDemo = null; }
   mountStoryModel(slug, storyBody);
   if (push && location.hash !== "#/work/" + slug) history.pushState(null, "", "#/work/" + slug);
   const prog = $("#storyProgress");

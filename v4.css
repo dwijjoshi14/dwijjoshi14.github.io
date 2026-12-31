@@ -281,3 +281,7 @@ p, .sec-lead, .sw-short, .story-intro { text-wrap: pretty; }
   .lab-card::after { display: none; }
   *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
+
+.model-poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.model-failed .model-poster { display: block; }
+.model-failed .lab-fallback { position: relative; z-index: 2; }
