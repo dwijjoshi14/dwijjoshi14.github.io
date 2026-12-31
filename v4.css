@@ -285,3 +285,29 @@ p, .sec-lead, .sw-short, .story-intro { text-wrap: pretty; }
 .model-poster { display: none; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .model-failed .model-poster { display: block; }
 .model-failed .lab-fallback { position: relative; z-index: 2; }
+
+/* ── landing title: bigger, balanced two-line ratio ─────────────── */
+/* DWIJ is tracked out so both lines land at near equal width, and the
+   size is capped by viewport height so the full hero, stats included,
+   stays in the first viewport on short screens. */
+.hero-name {
+  font-size: clamp(74px, min(10.6vw, 17.5vh), 168px);
+  line-height: 0.82;
+  letter-spacing: -0.008em;
+  margin-left: -0.025em;
+  text-shadow: 0.026em 0.026em 0 var(--blue-deep), 0.048em 0.048em 0 var(--red);
+}
+.hero-first { display: block; letter-spacing: 0.135em; }
+.hero-last { display: block; letter-spacing: 0.012em; }
+.hero-copy .eyebrow { margin-bottom: 14px; }
+.hero-role { margin-top: 20px; }
+@media (max-width: 720px) {
+  .hero-name { font-size: clamp(66px, 20.5vw, 98px); line-height: 0.84; }
+  .hero-first { letter-spacing: 0.12em; }
+}
+@media (max-height: 720px) and (min-width: 721px) {
+  .hero { padding-top: 78px; }
+  .hero-name { font-size: clamp(56px, min(8.2vw, 15.5vh), 112px); }
+  .op-stage { max-height: 210px; }
+  .hero-strip { margin-top: 14px; }
+}
